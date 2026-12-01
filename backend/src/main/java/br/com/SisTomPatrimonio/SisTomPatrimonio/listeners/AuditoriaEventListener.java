@@ -13,6 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import java.time.OffsetDateTime;
+import java.util.UUID;
+
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -37,14 +40,14 @@ public class AuditoriaEventListener {
                     .acao(evento.getAcao())
                     .dadosAnteriores(evento.getDadosAnteriores())
                     .dadosNovos(evento.getDadosNovos())
-                    .origem(evento.getOrigem() != null ? evento.getOrigem() : "SIPMA_BACKEND")
-                    .correlationId(evento.getCorrelationId())
-                    .ocorridoEm(evento.getTimestamp())
+                    .origem(evento.getOrigem() != null ? evento.getOrigem() : "127.0.0.1")
+                    .correlationId(evento.getCorrelationId() != null ? evento.getCorrelationId() : UUID.randomUUID())
+                    .ocorridoEm(evento.getTimestamp() != null ? evento.getTimestamp() : OffsetDateTime.now())
                     .build();
 
             auditoriaRepository.save(auditoria);
-            log.info("Auditoria gravada com sucesso: entidade={} acao={} entidadeId={}",
-                    evento.getEntidade(), evento.getAcao(), evento.getEntidadeId());
+            log.info("Auditoria Append-Only gravada: entidade={} acao={} correlationId={}",
+                    evento.getEntidade(), evento.getAcao(), auditoria.getCorrelationId());
         } catch (Exception e) {
             log.error("Falha ao registrar auditoria para entidade={}: {}", evento.getEntidade(), e.getMessage(), e);
         }

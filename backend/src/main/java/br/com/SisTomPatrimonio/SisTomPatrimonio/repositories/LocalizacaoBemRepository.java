@@ -9,4 +9,6 @@ import java.util.UUID;
 public interface LocalizacaoBemRepository extends JpaRepository<LocalizacaoBem, UUID> {
 
     Optional<LocalizacaoBem> findFirstByBemIdAndPrincipalTrue(UUID bemId);
+
+    void deleteByBemId(UUID bemId);
 }

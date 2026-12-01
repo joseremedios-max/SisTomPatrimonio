@@ -13,11 +13,12 @@ export function useBemCultural() {
       .finally(() => setLoading(false));
   }, []);
 
-  const salvar = async (bem: BemCulturalDTO) => {
+  const salvar = async (bem: BemCulturalDTO): Promise<BemCulturalDTO> => {
     setError(null);
     try {
       const salvo = await bemCulturalService.salvar(bem);
       setData((atual) => [...atual, salvo]);
+      return salvo;
     } catch (err: unknown) {
       const mensagem = err instanceof Error ? err.message : 'Falha ao salvar bem cultural.';
       setError(mensagem);
@@ -25,5 +26,30 @@ export function useBemCultural() {
     }
   };
 
-  return { data, loading, error, salvar };
+  const atualizar = async (id: string, bem: BemCulturalDTO): Promise<BemCulturalDTO> => {
+    setError(null);
+    try {
+      const atualizado = await bemCulturalService.atualizar(id, bem);
+      setData((atual) => atual.map((item) => (item.id === id ? atualizado : item)));
+      return atualizado;
+    } catch (err: unknown) {
+      const mensagem = err instanceof Error ? err.message : 'Falha ao atualizar bem cultural.';
+      setError(mensagem);
+      throw new Error(mensagem);
+    }
+  };
+
+  const excluir = async (id: string, justificativa?: string): Promise<void> => {
+    setError(null);
+    try {
+      await bemCulturalService.excluir(id, justificativa);
+      setData((atual) => atual.filter((item) => item.id !== id));
+    } catch (err: unknown) {
+      const mensagem = err instanceof Error ? err.message : 'Falha ao excluir bem cultural.';
+      setError(mensagem);
+      throw new Error(mensagem);
+    }
+  };
+
+  return { data, loading, error, salvar, atualizar, excluir };
 }

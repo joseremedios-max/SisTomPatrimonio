@@ -221,6 +221,14 @@ frontend/
 * Módulo Jurídico: Valida o formato unificado CNJ (NNNNNNN-NN.NNNN.N.NN.NNNN), controla sigilo (PUBLICO, RESTRITO, SEGREDO_JUSTICA) e registra movimentações processuais.
 * Módulo Documental: Calcula o hash SHA-256 no navegador via Web Crypto API antes do upload, confere a integridade síncrona no backend e dispara varredura assíncrona (@Async) via socket TCP no daemon ClamAV (zINSTREAM) e motor de assinaturas EICAR, bloqueando o download de arquivos marcados como REJEITADO.
 
+3.7. Portal Público Cidadão Imersivo (Vitrine Cultural, Mapa Positron e Visita Virtual 360º)
+* Layout Mestre (PublicLayout.tsx, Header.tsx, Footer.tsx): Header translúcido sobre a Hero Section na rota principal (/), barra institucional superior do Governo do Maranhão e Footer em 4 colunas.
+* Hero Section (HeroSection.tsx): Painel de 82vh inspirado na azulejaria colonial do Maranhão, título "Descubra o Patrimônio Vivo do Maranhão", chips rápidos e barra de busca semântica centralizada com log no console (console.log('[SIP-MA Busca Cultural]:', valor)).
+* Coleções em Destaque e Exposições Virtuais (Destaques.tsx & culturalMedia.ts): Cards dinâmicos alimentados por GET /api/v1/bens-culturais/publicos em CSS Grid responsivo + 3 Exposições Virtuais temáticas no estilo Europeana / Google Arts & Culture.
+* Navegação por Natureza (CategoriaNav.tsx): 4 blocos quadrados elegantes (Material Edificado, Patrimônio Imaterial, Sítios Arqueológicos e Acervos) que atualizam a URL (/?natureza=...) e filtram a vitrine e o mapa.
+* Mapa Cultural Interativo (MapaPublico.tsx, MapContainer.tsx, LeafletClusters.tsx): Tema limpo CartoDB Positron por padrão, seletores de roteiros culturais e Hover Cards estilizados (<Tooltip>) ao passar o mouse sobre os marcadores.
+* Ouvidoria Cidadã e Visita Virtual 360º (OuvidoriaCta.tsx, VisitaVirtual360.tsx, FichaPublicaPage.tsx): Banner CTA acima do rodapé + Ficha Pública transformada em Exposição Digital com Tour Panorâmico 360º interativo, hotspots clicáveis, paisagem sonora Web Audio API e galeria Masonry.
+
 4. Status de Execução das Sprints e do Roadmap Técnico
 
 4.1. Sprint 1: Fundação, Setup, Autenticação OWASP e Core HTTP — [CONCLUÍDA]
@@ -247,3 +255,11 @@ frontend/
 * [x] Painel de Auditoria Administrativa (/admin/auditoria), Gestão de Usuários (/admin/usuarios) e Configurações (/admin/configuracoes).
 * [x] Adequação de acessibilidade WCAG 2.1 AA no Portal Público.
 * [x] Suíte de testes automatizados (77 testes JUnit no Backend + Vitest + Cypress E2E no Frontend) e pipeline CI/CD no GitHub Actions (.github/workflows/ci.yml).
+
+4.5. Sprint 5: Portal Público Cidadão Imersivo (Arts & Culture, Europeana & Visita Virtual 360º) — [CONCLUÍDA]
+* [x] Layout Mestre (PublicLayout.tsx, Header.tsx, Footer.tsx) com cabeçalho translúcido e rodapé institucional em 4 colunas.
+* [x] Hero Section (HeroSection.tsx) com busca semântica centralizada, telemetria no console e chips de descoberta rápida.
+* [x] Coleções em Destaque e Exposições Virtuais (Destaques.tsx, culturalMedia.ts) integradas a GET /api/v1/bens-culturais/publicos.
+* [x] Navegação pelas 4 Naturezas do Patrimônio (CategoriaNav.tsx) sincronizada com a URL (/?natureza=...).
+* [x] Mapa Cultural Interativo (MapaPublico.tsx) com tema CartoDB Positron, roteiros culturais e Hover Cards estilizados (<Tooltip>).
+* [x] Faixa CTA da Ouvidoria Cidadã (OuvidoriaCta.tsx) e Ficha Pública Imersiva (FichaPublicaPage.tsx) com Visita Virtual 360º (VisitaVirtual360.tsx), hotspots, paisagem sonora Web Audio API e galeria Masonry.

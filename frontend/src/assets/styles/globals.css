@@ -5,3 +5,11 @@
 body { margin: 0; min-width: 320px; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; }
+
+/* Isolamento do Visualizador 360º (Photo Sphere Viewer WebGL) */
+.psv-container--fullscreen {
+  z-index: 9999 !important;
+}
+.psv-canvas-container {
+  touch-action: none;
+}

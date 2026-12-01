@@ -211,4 +211,75 @@ public class UsuarioServiceTest {
 
         Assertions.assertEquals("Usuário não encontrado.", exception.getMessage());
     }
+
+    @Test
+    public void deveBloquearAlteracaoDeEmailEDigitacaoDeSenhaNaEdicaoAdmin() {
+        UUID id = UUID.randomUUID();
+        Usuario usuario = Usuario.builder()
+                .id(id)
+                .nome("Carlos Consultor")
+                .email("carlos@secma.ma.gov.br")
+                .perfil(PerfilUsuario.CONSULTOR)
+                .ativo(true)
+                .build();
+        Mockito.when(repository.findById(id)).thenReturn(Optional.of(usuario));
+
+        // Bloqueia alteração de e-mail para manter Trilha de Auditoria imutável
+        Assertions.assertThrows(RegraNegocioRunTime.class, () -> service.atualizarAdministrativo(
+                id,
+                UsuarioDTO.builder().nome("Carlos").email("novo@secma.ma.gov.br").perfil(PerfilUsuario.TECNICO).build(),
+                "127.0.0.1"
+        ));
+
+        // Bloqueia digitação direta de senha na edição (OWASP)
+        Assertions.assertThrows(RegraNegocioRunTime.class, () -> service.atualizarAdministrativo(
+                id,
+                UsuarioDTO.builder().nome("Carlos").email("carlos@secma.ma.gov.br").senha("novaSenha").perfil(PerfilUsuario.TECNICO).build(),
+                "127.0.0.1"
+        ));
+    }
+
+    @Test
+    public void devePromoverRoleForcarResetSenhaLimpar2FaEInativarSoftDelete() {
+        UUID id = UUID.randomUUID();
+        Usuario usuario = Usuario.builder()
+                .id(id)
+                .nome("Carlos Consultor")
+                .email("carlos@secma.ma.gov.br")
+                .senha("hashAntigo")
+                .perfil(PerfilUsuario.CONSULTOR)
+                .doisFatores(true)
+                .ativo(true)
+                .build();
+        Mockito.when(repository.findById(id)).thenReturn(Optional.of(usuario));
+        Mockito.when(repository.save(Mockito.any(Usuario.class))).thenAnswer(i -> i.getArgument(0));
+        Mockito.when(passwordEncoder.encode(Mockito.anyString())).thenReturn("hashAleatorioInvalidado");
+
+        // 1. Promoção CONSULTOR -> TECNICO mantendo e-mail imutável
+        UsuarioResponseDTO promovido = service.atualizarAdministrativo(
+                id,
+                UsuarioDTO.builder()
+                        .nome("Carlos Perito Concursado")
+                        .email("carlos@secma.ma.gov.br")
+                        .perfil(PerfilUsuario.TECNICO)
+                        .telefone("(98) 99999-1111")
+                        .build(),
+                "127.0.0.1"
+        );
+        Assertions.assertEquals(PerfilUsuario.TECNICO, promovido.getPerfil());
+
+        // 2. Forçar Redefinição de Senha (invalida hash anterior)
+        var resetResp = service.forcarRedefinicaoSenha(id, "127.0.0.1");
+        Assertions.assertEquals("hashAleatorioInvalidado", usuario.getSenha());
+        Assertions.assertNotNull(resetResp.get("protocolo"));
+
+        // 3. Reset 2FA
+        UsuarioResponseDTO sem2fa = service.resetarDoisFatores(id, "127.0.0.1");
+        Assertions.assertFalse(sem2fa.getDoisFatores());
+
+        // 4. Inativação (Soft Delete — nunca Hard Delete)
+        UsuarioResponseDTO inativado = service.alterarStatusAtivo(id, false, "Fim de contrato", "127.0.0.1");
+        Assertions.assertFalse(inativado.getAtivo());
+        Mockito.verify(repository, Mockito.never()).deleteById(Mockito.any());
+    }
 }

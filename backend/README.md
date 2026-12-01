@@ -189,24 +189,58 @@ Todas as rotas estao implementadas e disponiveis para execucao direta na colecao
 * `POST /api/v1/protecoes`: Emite o registro de processo de tombamento (instrucao ou homologacao formal em Livro do Tombo com decreto).
 * `GET /api/v1/protecoes/bem/{bemId}`: Lista os processos de protecao e tombamento associados a um bem cultural.
 
-### Modulo Documentos e Midias (`/api/v1/documentos`)
-* `POST /api/v1/documentos`: Cadastra metadados de plantas, fotos e laudos validando hash criptografico SHA-256 e chave no storage externo.
-* `GET /api/v1/documentos/bem/{bemId}`: Lista todos os documentos associados a um bem cultural.
+### Modulo Documentos e Midias — Cofre Digital (`/api/v1/documentos`)
+* `POST /api/v1/documentos` / `POST /api/v1/documentos/upload`: Upload seguro com checksum **SHA-256** e varredura assincrona **ClamAV**.
+* `GET /api/v1/documentos` / `GET /api/v1/documentos/bem/{bemId}`: Lista documentos aplicando filtragem de **Segredo de Justica** por perfil RBAC.
+* `PUT /api/v1/documentos/{id}`: Edicao de metadados (`ADMIN`/`TECNICO`) e classificacao de sigilo (`JURIDICO`/`ADMIN`).
+* `GET /api/v1/documentos/quarentena-clamav` & `PATCH /api/v1/documentos/{id}/sobrepor-clamav`: Exclusivo `ADMIN` para analisar e liberar falsos-positivos da quarentena.
+* `POST /api/v1/documentos/{id}/solicitar-remocao` & `DELETE /api/v1/documentos/{id}`: Solicitacao de remocao e **Soft Delete** auditado preservando o hash **SHA-256**.
+
+### Modulo Processos Judiciais — Padrao CNJ (`/api/v1/processos-judiciais`)
+* `POST /api/v1/processos-judiciais` & `PUT /api/v1/processos-judiciais/{id}`: Autuacao e edicao com validacao obrigatoria da mascara **CNJ** (`JURIDICO`/`ADMIN`).
+* `PATCH /api/v1/processos-judiciais/{id}/segredo-justica`: Ativa/desativa **Segredo de Justica** ocultando o processo de `TECNICO`, `CONSULTOR` e `LEITOR`.
+* `POST /api/v1/processos-judiciais/{id}/movimentacoes`: Protocola movimentacoes e peticoes probatorias com hash **SHA-256**.
+* `POST /api/v1/processos-judiciais/{id}/solicitar-exclusao` & `DELETE /api/v1/processos-judiciais/{id}`: Descarte de rascunho (`JURIDICO`) ou **Soft Delete** irrestrito auditado (`ADMIN`).
+
+### Modulo Sala de Situacao — Risco e Conservacao (`/api/v1/risco`)
+* `GET /api/v1/risco/painel`: Agregador continuo de patologias (Vistorias PWA), protocolos da Ouvidoria Cidada e alertas executivos com calculo de `diasEmAberto`.
+* `POST /api/v1/risco/alerta-manual`: Insercao de alerta manual de risco extremo (ex: Defesa Civil), exclusivo `ADMIN`.
+* `PATCH /api/v1/risco/bens/{bemId}/classificacao` & `PATCH /api/v1/risco/ouvidoria/{relatoId}/triagem`: Intervencao executiva (`ADMIN`) e validacao pericial/triagem (`TECNICO`).
+* `DELETE /api/v1/risco/ocorrencias/{origem}/{referenciaId}`: Arquivamento logico de falsos alertas e encerramento de protocolo (exclusivo `ADMIN`).
+
+### Modulo Georreferenciamento GIS (`/api/v1/gis`)
+* `GET /api/v1/gis/camadas`: Retorna coordenadas exatas (`geom_exata`) em **SIRGAS 2000 (EPSG:4326)** sem mascaramento arqueologico no ambiente administrativo.
+* `PUT /api/v1/gis/camadas/{bemId}` & `DELETE /api/v1/gis/camadas/{bemId}`: Desenho de Poligonal de Tombamento/Linha/Ponto, ajuste de vertices e remocao (`TECNICO`/`ADMIN`).
+* `PATCH /api/v1/gis/camadas/{bemId}/validar` & `GET /api/v1/gis/exportar-geojson`: Validacao final e exportacao vetorial fechada em **GeoJSON** (exclusivo `ADMIN`).
+* `POST /api/v1/gis/ponto-vistoria`: Registro de ponto GPS de comprovacao de foto em vistoria (`CONSULTOR`, `TECNICO`, `ADMIN`).
+
+### Modulo Relatorios & Business Intelligence (`/api/v1/relatorios`)
+* `GET/POST/PUT/DELETE /api/v1/relatorios/templates`: Gestao de templates oficiais de BI (escrita exclusiva `ADMIN`).
+* `POST /api/v1/relatorios/consultar`: Consultas dinamicas com escopo RBAC (sigilo mapeado exclusivo `JURIDICO`; visao tunel individual para `CONSULTOR`).
+* `GET /api/v1/relatorios/exportar/tce` & `GET /api/v1/relatorios/exportar/transparencia`: Exportacoes governamentais massivas em CSV (exato para TCE e sanitizado para Dados Abertos), exclusivas `ADMIN`.
 
 ### Modulo Eventos e Linha do Tempo (`/api/eventos`)
 * `POST /api/eventos`: Registra novo evento ou intervencao na linha do tempo historica do bem (`RESTAURO`, `INTERVENCAO`, etc.).
 * `GET /api/eventos/bem/{bemId}`: Consulta a cronologia historica de intervencoes de um bem cultural.
 
-### Modulo Processos Judiciais (`/api/processos-judiciais`)
-* `POST /api/processos-judiciais`: Cadastra acao judicial de preservacao por numero unico CNJ.
-* `GET /api/processos-judiciais`: Lista todos os processos judiciais cadastrados na base.
+### Modulo Salvaguarda Imaterial (`/api/v1/salvaguardas`)
+* `POST /api/v1/salvaguardas` & `PUT /api/v1/salvaguardas/{id}`: Cadastra e atualiza planos de salvaguarda exclusivamente para bens `IMATERIAL` (**RN02**).
+* `POST /api/v1/salvaguardas/{id}/solicitar-remocao` & `DELETE /api/v1/salvaguardas/{id}`: Solicitacao (`TECNICO`) e **Soft Delete** exclusivo (`ADMIN`).
 
-### Modulo Salvaguarda Imaterial (`/api/salvaguardas`)
-* `POST /api/salvaguardas`: Cadastra plano de salvaguarda para bens imateriais (aplica a regra RN02, bloqueando bens materiais).
-* `GET /api/salvaguardas/bem/{bemId}`: Lista os planos de salvaguarda vinculados a um bem imaterial.
+### Modulo Gestao de Usuarios & Identidade (`/api/v1/administracao/usuarios` — Exclusivo `ADMIN`)
+* `GET/POST /api/v1/administracao/usuarios`: Listagem e onboarding com CPF, matricula institucional, telefone e delegacao de Role RBAC.
+* `PUT /api/v1/administracao/usuarios/{id}`: Atualiza nome, telefone, matricula e Role RBAC (e-mail imutavel; bloqueia digitacao direta de senha).
+* `POST /api/v1/administracao/usuarios/{id}/forcar-redefinicao-senha` & `POST /api/v1/administracao/usuarios/{id}/reset-2fa`: Invalida senha atual (enviando link seguro) e limpa chave 2FA.
+* `PATCH /api/v1/administracao/usuarios/{id}/ativo`: Inativacao / Soft Delete (revogacao imediata de tokens JWT no `JwtAuthenticationFilter`).
 
-### Modulo Auditoria Transacional (`/api/v1/auditorias`)
-* `GET /api/v1/auditorias/entidade/{entidade}/{entidadeId}`: Consulta paginada da trilha de auditoria e snapshots JSONB de modificacoes de uma entidade.
+### Modulo Configuracoes Globais (`/api/v1/configuracoes` — Exclusivo `ADMIN`)
+* `GET /api/v1/configuracoes` & `PUT /api/v1/configuracoes/{chave}`: Parametrizacao validada de JWT/2FA (OWASP), limite de upload, timeout ClamAV, tag de ambiente, e-mail da Ouvidoria e Modo de Manutencao com auditoria de `valorAnterior`, `valorNovo` e IP.
+* `GET /api/v1/public/status-sistema`: Status publico do Modo de Manutencao e ambiente para o Portal Cidadao.
+
+### Modulo Auditoria Forense Append-Only (`/api/v1/auditorias`)
+* `GET /api/v1/auditorias`: Listagem paginada imutavel (`@PreUpdate`/`@PreRemove` bloqueados).
+* `GET /api/v1/auditorias/investigar`: Filtros forenses por ator, entidade, ID, metodo HTTP (`GET`/`POST`/`PUT`/`DELETE`), IP, `correlationId` e termo livre.
+* `GET /api/v1/auditorias/correlacao/{correlationId}` & `GET /api/v1/auditorias/entidade/{entidade}/{entidadeId}`: Agrupamento por fio condutor (`correlationId`) e historico completo com snapshots JSONB Antes/Depois.
 
 ---
 
@@ -223,7 +257,7 @@ O SIP-MA adota uma abordagem de testes rigorosa e repetivel estruturada no padra
 3. **Testes de Persistencia e Repositorios (H2 em Memoria):**
    * Utilizam `@SpringBootTest` com `@ActiveProfiles("test")` para testar mapeamentos JPA, constraints e consultas em JPQL contra um banco em memoria isolado (`jdbc:h2:mem:sipma_test`).
 4. **Homologacao Atual**:
-   * **79 testes automatizados com 100% de sucesso (0 falhas, 0 erros)** cobrindo todos os 9 servicos de negocio, listeners de auditoria, storage e invariantes de entidades.
+   * **115 testes automatizados com 100% de sucesso (0 falhas, 0 erros)** cobrindo todos os servicos de negocio (incluindo governanca RBAC de Acervo, Vistorias, Protecoes, Salvaguarda, Processos Judiciais, Documentos/ClamAV, Risco, GIS, Relatorios, Usuarios, Configuracoes e Auditoria Append-Only), controllers REST, repositorios espaciais, listeners de auditoria, storage e invariantes de entidades.
 
 ---
 
@@ -295,7 +329,7 @@ docker compose up -d postgres-spatial
 ---
 
 ### Passo 4: Executar a Suite de Testes Automatizados
-Para rodar todos os 79 testes unitarios e de integracao sobre o banco H2 em memoria:
+Para rodar todos os 115 testes unitarios e de integracao sobre o banco H2 em memoria:
 ```bash
 ./mvnw test
 ```

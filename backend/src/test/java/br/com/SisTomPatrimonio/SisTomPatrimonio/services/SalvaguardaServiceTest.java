@@ -7,6 +7,7 @@ import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.BemCultural;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.Salvaguarda;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.Usuario;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.enums.NaturezaBem;
+import br.com.SisTomPatrimonio.SisTomPatrimonio.models.enums.PerfilUsuario;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.enums.StatusSalvaguarda;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.BemCulturalRepository;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.SalvaguardaRepository;
@@ -160,5 +161,83 @@ public class SalvaguardaServiceTest {
 
         Assertions.assertEquals(2, lista.size());
         Assertions.assertEquals("Ação 1", lista.get(0).getPlanoAcao());
+    }
+
+    @Test
+    @DisplayName("RBAC TECNICO vs ADMIN: Tecnico pode editar status para CONCLUIDO/CANCELADO e solicitar remocao, mas apenas ADMIN executa Soft Delete")
+    public void devePermitirTecnicoEditarStatusESolicitarRemocaoEBloquearExclusaoDireta() {
+        UUID planoId = UUID.randomUUID();
+        UUID bemId = UUID.randomUUID();
+        UUID tecnicoId = UUID.randomUUID();
+        UUID adminId = UUID.randomUUID();
+
+        BemCultural bem = BemCultural.builder().id(bemId).natureza("IMATERIAL").build();
+        Usuario tecnico = Usuario.builder().id(tecnicoId).email("tecnico@secma.ma.gov.br").perfil(PerfilUsuario.TECNICO).build();
+        Usuario admin = Usuario.builder().id(adminId).email("admin@secma.ma.gov.br").perfil(PerfilUsuario.ADMIN).build();
+
+        Salvaguarda plano = Salvaguarda.builder()
+                .id(planoId)
+                .bemCultural(bem)
+                .planoAcao("Oficinas de Mestres do Tambor de Crioula")
+                .status(StatusSalvaguarda.PLANEJADO)
+                .build();
+
+        Mockito.when(repository.findById(planoId)).thenReturn(Optional.of(plano));
+        Mockito.when(usuarioRepository.findById(tecnicoId)).thenReturn(Optional.of(tecnico));
+        Mockito.when(usuarioRepository.findById(adminId)).thenReturn(Optional.of(admin));
+        Mockito.when(repository.save(any(Salvaguarda.class))).thenAnswer(i -> i.getArgument(0));
+
+        // 1. TECNICO edita ciclo de vida para CONCLUIDO
+        SalvaguardaDTO updateDto = SalvaguardaDTO.builder()
+                .bemCulturalId(bemId)
+                .planoAcao("Oficinas de Mestres do Tambor de Crioula — 100% Executado")
+                .status(StatusSalvaguarda.CONCLUIDO)
+                .build();
+        SalvaguardaDTO editado = service.editarPlano(planoId, updateDto, tecnicoId);
+        Assertions.assertEquals(StatusSalvaguarda.CONCLUIDO, editado.getStatus());
+
+        // 2. TECNICO bloqueado de executar Soft Delete administrativo direto
+        Assertions.assertThrows(RegraNegocioRunTime.class, () -> {
+            service.excluirAdministrativamente(planoId, tecnicoId, "DUPLICIDADE", "Tentativa de exclusão direta pelo técnico", "10.0.0.5");
+        });
+
+        // 3. TECNICO solicita remoção lógica ao ADMIN
+        SalvaguardaDTO solicitado = service.solicitarRemocaoAdmin(
+                planoId,
+                tecnicoId,
+                "Cadastro em duplicidade detectado na revisão da parelha.");
+        Assertions.assertTrue(Boolean.TRUE.equals(solicitado.getSolicitacaoRemocaoAdmin()));
+
+        // 4. ADMIN executa o Soft Delete auditado
+        service.excluirAdministrativamente(
+                planoId,
+                adminId,
+                "DUPLICIDADE_CONFIRMADA",
+                "Exclusão administrativa autorizada pela diretoria da SECMA após solicitação técnica.",
+                "192.168.1.20");
+        Assertions.assertEquals(StatusSalvaguarda.CANCELADO, plano.getStatus());
+        Assertions.assertTrue(Boolean.TRUE.equals(plano.getAcoes().get("excluidoLogicamente")));
+    }
+
+    @Test
+    @DisplayName("RBAC Bloqueio Total: Perfis CONSULTOR, JURIDICO e LEITOR devem ser bloqueados no modulo de Salvaguarda")
+    public void deveBloquearConsultorJuridicoELeitor() {
+        UUID consultorId = UUID.randomUUID();
+        Usuario consultor = Usuario.builder().id(consultorId).perfil(PerfilUsuario.CONSULTOR).build();
+        Mockito.when(usuarioRepository.findById(consultorId)).thenReturn(Optional.of(consultor));
+
+        SalvaguardaDTO dto = new SalvaguardaDTO(
+                null,
+                UUID.randomUUID(),
+                "Plano Indevido",
+                StatusSalvaguarda.PLANEJADO,
+                LocalDate.now(),
+                LocalDate.now().plusMonths(6),
+                null,
+                consultorId);
+
+        Assertions.assertThrows(RegraNegocioRunTime.class, () -> {
+            service.criar(dto, consultorId);
+        });
     }
 }

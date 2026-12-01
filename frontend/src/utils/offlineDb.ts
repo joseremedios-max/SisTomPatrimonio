@@ -149,11 +149,11 @@ export async function limparRascunhoWizard(
 }
 
 export async function enfileirarLaudoOffline(
-  payload: Omit<OfflineLaudoRecord, 'id' | 'criadoEm'>,
+  payload: Omit<OfflineLaudoRecord, 'id' | 'criadoEm'> & { id?: string },
 ): Promise<OfflineLaudoRecord> {
   const record: OfflineLaudoRecord = {
     ...payload,
-    id: `${payload.vistoriaId}-${Date.now()}`,
+    id: payload.id || `${payload.vistoriaId}-${Date.now()}`,
     criadoEm: new Date().toISOString(),
   };
 

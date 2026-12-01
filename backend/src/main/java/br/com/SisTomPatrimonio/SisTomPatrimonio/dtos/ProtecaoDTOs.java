@@ -34,6 +34,7 @@ public class ProtecaoDTOs {
         private String atoNormativo;
         private String livroTombo;
         private String numeroInscricao;
+        private String folha;
         private String observacao;
     }
 
@@ -51,6 +52,13 @@ public class ProtecaoDTOs {
         private String tipoProtecao;
         private Boolean vigente;
         private LocalDate dataAbertura;
+        private LocalDate dataDecisao;
+        private LocalDate dataFim;
+        private String atoNormativo;
+        private String livroTombo;
+        private String numeroInscricao;
+        private String folha;
+        private String observacao;
         private OffsetDateTime criadoEm;
     }
 }

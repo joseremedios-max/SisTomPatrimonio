@@ -1,5 +1,6 @@
 import React from 'react';
 import type { EventoBemDTO } from '../../types/dtos';
+import { IconAzulejoColonial, IconRelogioHistorico } from '../icons/SipmaIcons';
 
 interface EventoBemTimelineProps {
   eventos: EventoBemDTO[];
@@ -8,7 +9,10 @@ interface EventoBemTimelineProps {
 export const EventoBemTimeline: React.FC<EventoBemTimelineProps> = ({ eventos }) => {
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
-      <h3 className="text-lg font-bold text-slate-800 border-b pb-2">Linha do Tempo Cronológica do Bem</h3>
+      <div className="flex items-center gap-2 border-b pb-2">
+        <IconRelogioHistorico size={18} className="text-[#0F2C3D]" />
+        <h3 className="text-lg font-bold text-slate-800">Linha do Tempo Cronológica do Bem</h3>
+      </div>
       {eventos.length === 0 ? (
         <p className="text-sm text-slate-400 py-4">Nenhum marco histórico ou intervenção registrada para este bem.</p>
       ) : (
@@ -17,11 +21,13 @@ export const EventoBemTimeline: React.FC<EventoBemTimelineProps> = ({ eventos })
             <div key={ev.id} className="relative group">
               <div className="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-emerald-600 border-4 border-white shadow-sm" />
               <div className="flex justify-between items-start">
-                <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
-                  {ev.tipo}
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                  <IconAzulejoColonial size={12} />
+                  <span>{ev.tipo}</span>
                 </span>
-                <span className="text-xs text-slate-400">
-                  {ev.anoInicio ? `Ano: ${ev.anoInicio}` : ev.dataInicio}
+                <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+                  <IconRelogioHistorico size={12} />
+                  <span>{ev.anoInicio ? `Ano: ${ev.anoInicio}` : ev.dataInicio}</span>
                 </span>
               </div>
               <h4 className="text-sm font-bold text-slate-800 mt-1">{ev.titulo}</h4>

@@ -1,6 +1,5 @@
 package br.com.SisTomPatrimonio.SisTomPatrimonio.dtos;
 
-
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -40,7 +39,24 @@ public class DocumentoDTOs {
         private String sha256;
         private LocalDate dataDocumento;
         private String descricao;
+        private String autoriaExterna;
         private Map<String, Object> metadados;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class AtualizacaoMetadadosRequest {
+        private String titulo;
+        private String categoria;
+        private String classificacao;
+        private String autoriaExterna;
+        private String descricao;
+        private LocalDate dataDocumento;
+        private Boolean segredoJustica;
+        private Boolean rascunhoPeticao;
+        private String processoJudicialNumero;
     }
 
     @Data
@@ -54,11 +70,28 @@ public class DocumentoDTOs {
         private String categoria;
         private String classificacao;
         private String statusValidacao;
+        private UUID bemId;
+        private String bemNome;
+        private UUID vistoriaId;
+        private UUID protecaoId;
         private String nomeArquivo;
+        private String mimeType;
+        private Long tamanhoBytes;
         private String storageKey;
         private String sha256;
         private Integer versao;
+        private String autoriaExterna;
+        private LocalDate dataDocumento;
+        private String descricao;
+        private Map<String, Object> metadados;
         private Boolean publicacaoAutorizada;
+        private Boolean segredoJustica;
+        private Boolean emQuarentenaClamAv;
+        private Boolean excluidoLogicamente;
+        private Boolean solicitacaoRemocaoAdmin;
+        private Boolean bemHomologado;
+        private Boolean vinculadoProcessoEmAndamento;
+        private Boolean rascunhoPeticao;
         private OffsetDateTime criadoEm;
     }
 }

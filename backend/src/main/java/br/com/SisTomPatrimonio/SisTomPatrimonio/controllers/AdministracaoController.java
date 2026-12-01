@@ -1,18 +1,20 @@
 package br.com.SisTomPatrimonio.SisTomPatrimonio.controllers;
 
 import br.com.SisTomPatrimonio.SisTomPatrimonio.dtos.OrganizacaoDTO;
-import br.com.SisTomPatrimonio.SisTomPatrimonio.dtos.UsuarioResponseDTO;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.dtos.UsuarioDTO;
-import br.com.SisTomPatrimonio.SisTomPatrimonio.services.UsuarioService;
+import br.com.SisTomPatrimonio.SisTomPatrimonio.dtos.UsuarioResponseDTO;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.Organizacao;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.OrganizacaoRepository;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.UsuarioRepository;
+import br.com.SisTomPatrimonio.SisTomPatrimonio.services.UsuarioService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -32,19 +34,19 @@ public class AdministracaoController {
 
     @GetMapping("/usuarios")
     public List<UsuarioResponseDTO> usuarios() {
-        return usuarioRepository.findAll().stream().map(usuario -> UsuarioResponseDTO.builder()
-                .id(usuario.getId()).nome(usuario.getNome()).email(usuario.getEmail())
-                .perfil(usuario.getPerfil()).ativo(usuario.getAtivo())
-                .criadoEm(usuario.getCriadoEm()).ultimoAcessoEm(usuario.getUltimoAcessoEm()).build()).toList();
+        return usuarioRepository.findAll().stream()
+                .map(usuarioService::converterParaResponseDTO)
+                .toList();
     }
 
     @PatchMapping("/usuarios/{id}/ativo")
-    public ResponseEntity<Void> alterarAtivo(@PathVariable UUID id, @RequestParam boolean ativo) {
-        var usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
-        usuario.setAtivo(ativo);
-        usuarioRepository.save(usuario);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<UsuarioResponseDTO> alterarAtivo(
+            @PathVariable UUID id,
+            @RequestParam boolean ativo,
+            @RequestParam(required = false) String justificativa,
+            HttpServletRequest request) {
+        String ip = request != null ? request.getRemoteAddr() : "0.0.0.0";
+        return ResponseEntity.ok(usuarioService.alterarStatusAtivo(id, ativo, justificativa, ip));
     }
 
     @PostMapping("/usuarios")
@@ -53,8 +55,28 @@ public class AdministracaoController {
     }
 
     @PutMapping("/usuarios/{id}")
-    public UsuarioResponseDTO atualizarUsuario(@PathVariable UUID id, @Valid @RequestBody UsuarioDTO dto) {
-        return usuarioService.atualizar(id, dto);
+    public UsuarioResponseDTO atualizarUsuario(
+            @PathVariable UUID id,
+            @Valid @RequestBody UsuarioDTO dto,
+            HttpServletRequest request) {
+        String ip = request != null ? request.getRemoteAddr() : "0.0.0.0";
+        return usuarioService.atualizarAdministrativo(id, dto, ip);
+    }
+
+    @PostMapping("/usuarios/{id}/forcar-redefinicao-senha")
+    public ResponseEntity<Map<String, Object>> forcarRedefinicaoSenha(
+            @PathVariable UUID id,
+            HttpServletRequest request) {
+        String ip = request != null ? request.getRemoteAddr() : "0.0.0.0";
+        return ResponseEntity.ok(usuarioService.forcarRedefinicaoSenha(id, ip));
+    }
+
+    @PostMapping("/usuarios/{id}/reset-2fa")
+    public ResponseEntity<UsuarioResponseDTO> resetarDoisFatores(
+            @PathVariable UUID id,
+            HttpServletRequest request) {
+        String ip = request != null ? request.getRemoteAddr() : "0.0.0.0";
+        return ResponseEntity.ok(usuarioService.resetarDoisFatores(id, ip));
     }
 
     @GetMapping("/organizacoes")
@@ -76,10 +98,14 @@ public class AdministracaoController {
 
     private OrganizacaoDTO toDto(Organizacao organizacao) {
         OrganizacaoDTO dto = new OrganizacaoDTO();
-        dto.setId(organizacao.getId()); dto.setNome(organizacao.getNome());
-        dto.setSigla(organizacao.getSigla()); dto.setTipo(organizacao.getTipo());
-        dto.setEsfera(organizacao.getEsfera()); dto.setCnpj(organizacao.getCnpj());
-        dto.setEmail(organizacao.getEmail()); dto.setTelefone(organizacao.getTelefone());
+        dto.setId(organizacao.getId());
+        dto.setNome(organizacao.getNome());
+        dto.setSigla(organizacao.getSigla());
+        dto.setTipo(organizacao.getTipo());
+        dto.setEsfera(organizacao.getEsfera());
+        dto.setCnpj(organizacao.getCnpj());
+        dto.setEmail(organizacao.getEmail());
+        dto.setTelefone(organizacao.getTelefone());
         dto.setAtivo(organizacao.getAtivo());
         return dto;
     }

@@ -3,6 +3,7 @@ package br.com.SisTomPatrimonio.SisTomPatrimonio.exceptions;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -91,6 +92,15 @@ public class GlobalExceptionHandler {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Conflito de integridade nos dados persistidos.");
         problemDetail.setTitle("Violação de Integridade de Banco de Dados");
         problemDetail.setType(URI.create("https://sipma.gov.br/erros/integridade-dados"));
+        problemDetail.setProperty("timestamp", OffsetDateTime.now());
+        return problemDetail;
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+        problemDetail.setTitle("Acesso Negado (RBAC)");
+        problemDetail.setType(URI.create("https://sipma.gov.br/erros/acesso-negado"));
         problemDetail.setProperty("timestamp", OffsetDateTime.now());
         return problemDetail;
     }

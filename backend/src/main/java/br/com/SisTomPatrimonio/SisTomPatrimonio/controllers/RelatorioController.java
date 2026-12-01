@@ -1,41 +1,88 @@
 package br.com.SisTomPatrimonio.SisTomPatrimonio.controllers;
 
+import br.com.SisTomPatrimonio.SisTomPatrimonio.dtos.RelatorioDTOs;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.dtos.RelatorioResumoDTO;
-import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.BemCulturalRepository;
-import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.ProcessoJudicialRepository;
-import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.VistoriaRepository;
+import br.com.SisTomPatrimonio.SisTomPatrimonio.services.RelatorioService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/relatorios")
+@RequiredArgsConstructor
 public class RelatorioController {
-    private final BemCulturalRepository bemRepository;
-    private final VistoriaRepository vistoriaRepository;
-    private final ProcessoJudicialRepository processoRepository;
 
-    public RelatorioController(BemCulturalRepository bemRepository, VistoriaRepository vistoriaRepository,
-                               ProcessoJudicialRepository processoRepository) {
-        this.bemRepository = bemRepository;
-        this.vistoriaRepository = vistoriaRepository;
-        this.processoRepository = processoRepository;
-    }
+    private final RelatorioService relatorioService;
 
     @GetMapping("/resumo")
     public RelatorioResumoDTO resumo() {
-        var bens = bemRepository.findAll();
-        var vistorias = vistoriaRepository.findAll();
-        var processos = processoRepository.findAll();
-        return RelatorioResumoDTO.builder()
-                .totalBens(bens.size())
-                .totalVistorias(vistorias.size())
-                .totalProcessos(processos.size())
-                .bensPorNatureza(bens.stream().collect(Collectors.groupingBy(b -> b.getNatureza().name(), Collectors.counting())))
-                .bensPorStatus(bens.stream().collect(Collectors.groupingBy(b -> b.getStatus(), Collectors.counting())))
-                .vistoriasPorRisco(vistorias.stream().map(v -> v.getNivelRisco() == null ? "NAO_INFORMADO" : v.getNivelRisco()).collect(Collectors.groupingBy(Function.identity(), Collectors.counting())))
-                .processosPorFase(processos.stream().collect(Collectors.groupingBy(p -> p.getFase().name(), Collectors.counting())))
-                .build();
+        return relatorioService.obterResumoPorPerfil();
+    }
+
+    @GetMapping("/templates")
+    public ResponseEntity<List<RelatorioDTOs.TemplateRelatorioDTO>> listarTemplates() {
+        return ResponseEntity.ok(relatorioService.listarTemplates());
+    }
+
+    @PostMapping("/templates")
+    public ResponseEntity<RelatorioDTOs.TemplateRelatorioDTO> criarTemplate(
+            @Valid @RequestBody RelatorioDTOs.TemplateRelatorioDTO dto,
+            HttpServletRequest request) {
+        String ip = request != null ? request.getRemoteAddr() : "0.0.0.0";
+        return ResponseEntity.status(HttpStatus.CREATED).body(relatorioService.criarTemplateAdmin(dto, ip));
+    }
+
+    @PutMapping("/templates/{id}")
+    public ResponseEntity<RelatorioDTOs.TemplateRelatorioDTO> editarTemplate(
+            @PathVariable String id,
+            @RequestBody RelatorioDTOs.TemplateRelatorioDTO dto,
+            HttpServletRequest request) {
+        String ip = request != null ? request.getRemoteAddr() : "0.0.0.0";
+        return ResponseEntity.ok(relatorioService.editarTemplateAdmin(id, dto, ip));
+    }
+
+    @DeleteMapping("/templates/{id}")
+    public ResponseEntity<Void> removerTemplate(
+            @PathVariable String id,
+            HttpServletRequest request) {
+        String ip = request != null ? request.getRemoteAddr() : "0.0.0.0";
+        relatorioService.removerTemplateAdmin(id, ip);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/consultar")
+    public ResponseEntity<RelatorioDTOs.ResultadoRelatorioDTO> consultar(
+            @Valid @RequestBody RelatorioDTOs.ConsultaRelatorioRequest req,
+            HttpServletRequest request) {
+        String ip = request != null ? request.getRemoteAddr() : "0.0.0.0";
+        return ResponseEntity.ok(relatorioService.executarConsultaDinamica(req, ip));
+    }
+
+    @GetMapping("/exportar/tce")
+    public ResponseEntity<byte[]> exportarCsvTce(HttpServletRequest request) {
+        String ip = request != null ? request.getRemoteAddr() : "0.0.0.0";
+        byte[] csvBytes = ("\uFEFF" + relatorioService.exportarCsvTceAdmin(ip)).getBytes(StandardCharsets.UTF_8);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"sipma-prestacao-contas-tce.csv\"")
+                .contentType(MediaType.parseMediaType("text/csv; charset=utf-8"))
+                .body(csvBytes);
+    }
+
+    @GetMapping("/exportar/transparencia")
+    public ResponseEntity<byte[]> exportarCsvTransparencia(HttpServletRequest request) {
+        String ip = request != null ? request.getRemoteAddr() : "0.0.0.0";
+        byte[] csvBytes = ("\uFEFF" + relatorioService.exportarCsvTransparenciaSanitizadoAdmin(ip)).getBytes(StandardCharsets.UTF_8);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"sipma-portal-transparencia-dados-abertos.csv\"")
+                .contentType(MediaType.parseMediaType("text/csv; charset=utf-8"))
+                .body(csvBytes);
     }
 }

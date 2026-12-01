@@ -6,10 +6,13 @@ import br.com.SisTomPatrimonio.SisTomPatrimonio.exceptions.RegraNegocioRunTime;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.BemCultural;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.Organizacao;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.Protecao;
+import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.Usuario;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.enums.NaturezaBem;
+import br.com.SisTomPatrimonio.SisTomPatrimonio.models.enums.PerfilUsuario;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.BemCulturalRepository;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.OrganizacaoRepository;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.ProtecaoRepository;
+import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.UsuarioRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -45,6 +48,9 @@ public class ProtecaoServiceTest {
 
     @Mock
     private OrganizacaoRepository organizacaoRepository;
+
+    @Mock
+    private UsuarioRepository usuarioRepository;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;
@@ -285,5 +291,128 @@ public class ProtecaoServiceTest {
 
         Assertions.assertEquals(1, lista.size());
         Assertions.assertEquals("P-1", lista.get(0).getNumeroProcesso());
+    }
+
+    @Test
+    @DisplayName("RBAC TECNICO: Deve permitir avancar fase de EM_ESTUDO para EM_INSTRUCAO e bloquear mudanca direta para HOMOLOGADO")
+    public void devePermitirTecnicoAvancarFaseEBloquearHomologacaoDireta() {
+        UUID tecnicoId = UUID.randomUUID();
+        Usuario tecnico = Usuario.builder()
+                .id(tecnicoId)
+                .nome("Perito IPHAN")
+                .email("perito@iphan.gov.br")
+                .perfil(PerfilUsuario.TECNICO)
+                .build();
+
+        Protecao protecao = Protecao.builder()
+                .id(protecaoId)
+                .bem(bemMock)
+                .numeroProcesso("PROC-TOMB-2026/010")
+                .fase("EM_ESTUDO")
+                .esfera("ESTADUAL")
+                .tipoProtecao("TOMBAMENTO")
+                .vigente(true)
+                .build();
+
+        Mockito.when(usuarioRepository.findById(tecnicoId)).thenReturn(Optional.of(tecnico));
+        Mockito.when(protecaoRepository.findById(protecaoId)).thenReturn(Optional.of(protecao));
+        Mockito.when(protecaoRepository.save(any(Protecao.class))).thenAnswer(i -> i.getArgument(0));
+
+        ProtecaoDTOs.Request updateInstrucao = ProtecaoDTOs.Request.builder()
+                .bemId(bemId)
+                .numeroProcesso("PROC-TOMB-2026/010")
+                .fase("EM_INSTRUCAO")
+                .observacao("Parecer técnico favorável anexado.")
+                .build();
+
+        ProtecaoDTOs.Response atualizado = service.editarProcesso(protecaoId, updateInstrucao, tecnicoId);
+        Assertions.assertEquals("EM_INSTRUCAO", atualizado.getFase());
+
+        ProtecaoDTOs.Request tentativaHomologar = ProtecaoDTOs.Request.builder()
+                .bemId(bemId)
+                .numeroProcesso("PROC-TOMB-2026/010")
+                .fase("HOMOLOGADO")
+                .build();
+
+        Assertions.assertThrows(RegraNegocioRunTime.class, () -> {
+            service.editarProcesso(protecaoId, tentativaHomologar, tecnicoId);
+        });
+    }
+
+    @Test
+    @DisplayName("RBAC TECNICO vs ADMIN: Tecnico nao pode remover processo HOMOLOGADO, mas ADMIN pode executar Destombamento Auditado")
+    public void deveBloquearTecnicoEPermitirAdminDestombarAtoHomologado() {
+        UUID tecnicoId = UUID.randomUUID();
+        UUID adminId = UUID.randomUUID();
+        Usuario tecnico = Usuario.builder()
+                .id(tecnicoId)
+                .email("perito@secma.ma.gov.br")
+                .perfil(PerfilUsuario.TECNICO)
+                .build();
+        Usuario admin = Usuario.builder()
+                .id(adminId)
+                .email("admin@secma.ma.gov.br")
+                .perfil(PerfilUsuario.ADMIN)
+                .build();
+
+        bemMock.tombar();
+        Protecao protecaoHomologada = Protecao.builder()
+                .id(protecaoId)
+                .bem(bemMock)
+                .numeroProcesso("PROC-TOMB-2026/099")
+                .fase("HOMOLOGADO")
+                .livroTombo("Livro do Tombo Histórico")
+                .numeroInscricao("INS-MA-0099")
+                .atoNormativo("Decreto Estadual 40.001/2026")
+                .vigente(true)
+                .build();
+
+        Mockito.when(protecaoRepository.findById(protecaoId)).thenReturn(Optional.of(protecaoHomologada));
+        Mockito.when(usuarioRepository.findById(tecnicoId)).thenReturn(Optional.of(tecnico));
+        Mockito.when(usuarioRepository.findById(adminId)).thenReturn(Optional.of(admin));
+
+        Assertions.assertThrows(RegraNegocioRunTime.class, () -> {
+            service.excluirComAuditoria(
+                    protecaoId,
+                    tecnicoId,
+                    "INDEFERIMENTO_TECNICO",
+                    "Tentativa indevida de remover ato já homologado.",
+                    "10.0.0.15");
+        });
+
+        service.excluirComAuditoria(
+                protecaoId,
+                adminId,
+                "DESTOMBAMENTO_DECISAO_JUDICIAL_SUPERIOR",
+                "Destombamento determinado por decisão judicial transitada em julgado no TJMA.",
+                "192.168.1.10");
+
+        Assertions.assertEquals("REVOGADO", protecaoHomologada.getFase());
+        Assertions.assertFalse(protecaoHomologada.getVigente());
+        Assertions.assertEquals("EM_REVISAO", bemMock.getStatus());
+        verify(eventPublisher, times(1)).publishEvent(any(AuditoriaEvent.class));
+    }
+
+    @Test
+    @DisplayName("RBAC Consultivo: Perfis JURIDICO, CONSULTOR e LEITOR devem ser bloqueados de criar, editar ou remover")
+    public void deveBloquearPerfisConsultivosDeAlterarProtecao() {
+        UUID juridicoId = UUID.randomUUID();
+        Usuario juridico = Usuario.builder()
+                .id(juridicoId)
+                .email("procurador@pge.ma.gov.br")
+                .perfil(PerfilUsuario.JURIDICO)
+                .build();
+
+        Mockito.when(usuarioRepository.findById(juridicoId)).thenReturn(Optional.of(juridico));
+
+        ProtecaoDTOs.Request req = ProtecaoDTOs.Request.builder()
+                .bemId(bemId)
+                .numeroProcesso("PROC-2026/777")
+                .fase("EM_ESTUDO")
+                .build();
+
+        Assertions.assertThrows(RegraNegocioRunTime.class, () -> {
+            service.criar(req, juridicoId);
+        });
     }
 }

@@ -30,17 +30,17 @@ A segregação de funções ocorre em **três camadas simultâneas**:
 | **Dashboard Executivo** | `/admin/dashboard` | `GET /api/v1/dashboard` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Bens Culturais (Listagem)** | `/admin/bens` | `GET /api/v1/bens-culturais` | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **Wizard Novo Bem Cultural** | `/admin/bens/novo` | `POST /api/v1/bens-culturais` | ✅ | ✅ | ❌ | ❌ | ❌ |
-| **Tombamento e Proteção** | `/admin/protecao` | `/api/v1/protecoes/**` | ✅ | ✅ | ❌ | ❌ | ❌ |
-| **Planos de Salvaguarda** | `/admin/salvaguarda` | `/api/v1/salvaguardas/**` | ✅ | ✅ | ❌ | ❌ | ❌ |
-| **Vistorias e Fiscalização** | `/admin/vistorias` | `/api/v1/vistorias/**` | ✅ | ✅ | ❌ | ✅ | ❌ |
-| **Módulo Jurídico (CNJ)** | `/admin/processos` | `/api/v1/processos-judiciais/**` | ✅ | ❌ | ✅ | ❌ | ❌ |
-| **Documentos e Mídias** | `/admin/documentos` | `/api/v1/documentos/**` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Risco e Conservação** | `/admin/risco` | `GET /api/v1/bens-culturais` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Georreferenciamento GIS** | `/admin/georreferenciamento` | `/api/v1/territorial/**` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Relatórios e Indicadores** | `/admin/relatorios` | `/api/v1/relatorios/**` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Trilha de Auditoria** | `/admin/auditoria` | `/api/v1/auditorias/**` | ✅ | ✅ | ❌ | ❌ | ❌ |
-| **Gestão de Usuários** | `/admin/usuarios` | `/api/v1/administracao/usuarios` | ✅ | ❌ | ❌ | ❌ | ❌ |
-| **Configurações do Sistema** | `/admin/configuracoes` | `/api/v1/configuracoes/**` | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Tombamento e Proteção** | `/admin/protecao` | `/api/v1/protecoes/**` | ✅ (Full / Homologa / Destomba) | ✅ (Instrução) | 👁️ (Consultivo) | 👁️ (Consultivo) | 👁️ (Consultivo) |
+| **Planos de Salvaguarda** | `/admin/salvaguarda` | `/api/v1/salvaguardas/**` | ✅ (Full / Soft Delete) | ✅ (Criar / Editar / Solicitar) | ❌ | ❌ | ❌ |
+| **Vistorias e Fiscalização** | `/admin/vistorias` | `/api/v1/vistorias/**` | ✅ (QA / Emergência / Soft Delete) | ✅ (Revisão / Restrito) | ❌ | ✅ (Campo PWA / Local) | ❌ |
+| **Módulo Jurídico (CNJ)** | `/admin/processos` | `/api/v1/processos-judiciais/**` | ✅ (Auditoria Sigilo / Soft Delete) | 👁️ (Públicos) | ✅ (Dono / Sigilo / Rascunho) | 👁️ (Públicos) | 👁️ (Públicos) |
+| **Documentos e Mídias** | `/admin/documentos` | `/api/v1/documentos/**` | ✅ (Full / ClamAV / Soft Delete) | ✅ (Acervo / Condicional) | ✅ (Probatório / Sigilo) | ✅ (Upload Vistoria) | 👁️ (Sem Sigilo) |
+| **Risco e Conservação** | `/admin/risco` | `/api/v1/risco/**` | ✅ (Alerta Manual / Intervenção / Arquivar) | ✅ (Triagem / Perícia) | 👁️ (Ação Jurídica) | 👁️ (Via Vistorias) | 👁️ (Auditoria TCE) |
+| **Georreferenciamento GIS** | `/admin/georreferenciamento` | `/api/v1/gis/**` | ✅ (Full / Validar / GeoJSON) | ✅ (Desenho / Vértices) | 👁️ (`geom_exata` / CNJ) | 📍 (`geom_exata` / GPS Foto) | 👁️ (`geom_exata`) |
+| **Relatórios e Indicadores** | `/admin/relatorios` | `/api/v1/relatorios/**` | ✅ (Templates / TCE / Transparência) | ✅ (Listas CSV/Excel) | ✅ (CNJ + Segredo de Justiça) | 🔒 (Produção Individual) | ✅ (Consultas TCE / PDF-CSV) |
+| **Trilha de Auditoria** | `/admin/auditoria` | `/api/v1/auditorias/**` | 🔍 (Append-Only / Forense) | 🔍 (Consulta) | ❌ | ❌ | ❌ |
+| **Gestão de Usuários** | `/admin/usuarios` | `/api/v1/administracao/usuarios` | ✅ (OWASP / 2FA / Soft Delete) | ❌ | ❌ | ❌ | ❌ |
+| **Configurações do Sistema** | `/admin/configuracoes` | `/api/v1/configuracoes/**` | ✅ (Sessão / ClamAV / Manutenção) | ❌ | ❌ | ❌ | ❌ |
 
 ---
 
@@ -88,7 +88,14 @@ A segregação de funções ocorre em **três camadas simultâneas**:
 - **Funcionalidades Homologadas:**
   - Cadastro de processos judiciais com validação estrita da numeração única **CNJ** (`0801234-55.2026.8.10.0001`), vara/comarca, nível de sigilo (`PUBLICO`, `RESTRITO`, `SEGREDO_JUSTICA`) e linha do tempo de movimentações processuais.
 
-### 3.6. Documentos e Mídias (`/admin/documentos`) e Configurações (`/admin/configuracoes`)
-- **Documentos e Mídias:** Upload multipart com cálculo local de checksum **SHA-256** via Web Crypto API, conferência síncrona no servidor e varredura assíncrona via **ClamAV (`zINSTREAM`)** / motor EICAR (`AntivirusScannerService.java`), bloqueando downloads de arquivos `REJEITADO`.
-- **Configurações e Usuários:** Gestão de parâmetros administrativos (`ConfiguracaoAdministrativaController.java`) e administração de contas e status ativo/inativo (`AdministracaoUsuarioController.java`) exclusivos para o perfil `ADMIN`.
+### 3.6. Documentos (`/admin/documentos`), Risco (`/admin/risco`), GIS (`/admin/georreferenciamento`), Relatórios BI (`/admin/relatorios`), Usuários (`/admin/usuarios`), Configurações (`/admin/configuracoes`) e Auditoria Forense (`/admin/auditoria`)
+- **Documentos e Mídias (Cofre Digital):** Upload multipart com cálculo **SHA-256**, varredura **ClamAV**, aba de **Quarentena ClamAV** com sobreposição exclusiva do `ADMIN`, flag **Segredo de Justiça** controlada pelo `JURIDICO`, remoção condicional a bens não homologados pelo `TECNICO`, upload restrito à vistoria pelo `CONSULTOR` e leitura sem sigilosos para `LEITOR`.
+- **Sala de Situação — Risco e Conservação (`/admin/risco`):** Agregador contínuo (`GET /api/v1/risco/painel`) de patologias PWA, Ouvidoria Cidadã e alertas manuais (`ADMIN`), triagem pericial (`TECNICO`), atalho jurídico (`JURIDICO`) e filtro de morosidade TCE (`LEITOR`).
+- **Georreferenciamento GIS (`/admin/georreferenciamento`):** Precisão `geom_exata` em SIRGAS 2000 (`EPSG:4326`) sobre satélite Esri World Imagery, desenho e ajuste de vértices (`TECNICO`/`ADMIN`), exportação GeoJSON e validação final (`ADMIN`), prova visual CNJ (`JURIDICO`) e registro de GPS em campo (`CONSULTOR`).
+- **Relatórios BI (`/admin/relatorios`):** Templates oficiais + CSV TCE/Transparência sanitizado (`ADMIN`), consultas TCE (`LEITOR`), listas CSV/Excel (`TECNICO`), movimentações em Segredo de Justiça exclusivas (`JURIDICO`) e visão "túnel" individual (`CONSULTOR`).
+- **Gestão de Usuários (`/admin/usuarios` — `AdministracaoController.java`):** Exclusivo `ADMIN`, onboarding com CPF/Matrícula/Telefone, e-mail imutável, Forçar Redefinição de Senha (OWASP), Reset 2FA e Inativação (Soft Delete) com revogação imediata de JWT em `JwtAuthenticationFilter.java`.
+- **Configurações Globais (`/admin/configuracoes` — `ConfiguracaoController.java`):** Exclusivo `ADMIN`, parametrização de JWT/2FA, upload máximo, timeout ClamAV, tag de ambiente, e-mail da Ouvidoria e **Modo de Manutenção** (com `GET /api/v1/public/status-sistema`).
+- **Trilha de Auditoria Forense (`/admin/auditoria` — `AuditoriaController.java`):** Banco estritamente **Append-Only** (`@PreUpdate`/`@PreRemove` bloqueados e API somente `GET`), timestamp em milissegundos, ator JWT, IP, método HTTP/endpoint, Snapshot JSON Antes × Depois e agrupamento por **Correlation ID**.
+
+> Para a especificação detalhada e completa de todas as mudanças pós-Portal do Cidadão, consulte [`11-governanca-acervo-vistorias-rbac-e-360.md`](./11-governanca-acervo-vistorias-rbac-e-360.md).
 

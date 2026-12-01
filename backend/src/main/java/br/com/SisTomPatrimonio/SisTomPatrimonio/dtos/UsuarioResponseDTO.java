@@ -19,7 +19,12 @@ public class UsuarioResponseDTO {
     private String nome;
     private String email;
     private PerfilUsuario perfil;
+    private String cpf;
+    private String matriculaInstitucional;
+    private String telefone;
+    private String registroProfissional;
     private Boolean ativo;
+    private Boolean doisFatores;
     private OffsetDateTime criadoEm;
     private OffsetDateTime ultimoAcessoEm;
     private String token;

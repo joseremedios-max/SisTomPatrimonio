@@ -19,8 +19,15 @@ public class BemCulturalResponseDTO {
     private String nome;
     private String resumoPublico;
     private String descricao;
+    private String observacoesInternas;
+    private String classificacao;
     private StatusBemCultural status;
+    private UUID organizacaoResponsavelId;
     private String organizacaoNome;
+    private UUID criadoPorId;
+    private String criadoPorNome;
+    private UUID atualizadoPorId;
+    private String atualizadoPorNome;
 
     // Coordenadas para renderização em mapas (Leaflet/MapLibre no frontend)
     private Double latitude;
@@ -28,4 +35,6 @@ public class BemCulturalResponseDTO {
 
     private Map<String, Object> dadosEspecificos;
     private OffsetDateTime criadoEm;
+    private OffsetDateTime atualizadoEm;
+    private OffsetDateTime publicadoEm;
 }

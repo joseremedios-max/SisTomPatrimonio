@@ -10,5 +10,15 @@ public record MovimentacaoJudicialDTO(
         UUID id,
         @NotNull LocalDate dataMovimentacao,
         @NotBlank String descricao,
-        String observacao) {
+        String observacao,
+        String nomeDocumento,
+        String sha256) {
+
+    public MovimentacaoJudicialDTO(
+            UUID id,
+            LocalDate dataMovimentacao,
+            String descricao,
+            String observacao) {
+        this(id, dataMovimentacao, descricao, observacao, null, null);
+    }
 }

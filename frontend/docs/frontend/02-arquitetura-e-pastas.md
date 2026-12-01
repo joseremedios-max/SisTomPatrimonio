@@ -8,7 +8,8 @@ src/
 ├── components/              # Componentes de interface reutilizáveis
 │   ├── ui/                  # Componentes atômicos (Button, Input, Modal, DataTable, Toast)
 │   ├── forms/               # Componentes de formulário (FileUploadZone.tsx, Select)
-│   ├── gis/                 # Visualização cartográfica (MapContainer, GeoJsonLayer)
+│   ├── map/                 # Visualização cartográfica (MapContainer, LeafletClusters, GeoJsonLayer)
+│   ├── public/              # Portal Público Imersivo (HeroSection, Destaques, CategoriaNav, MapaPublico, OuvidoriaCta, VisitaVirtual360, culturalMedia)
 │   ├── timeline/            # Visualizações de histórico (EventoBemTimeline.tsx)
 │   └── layout/              # Elementos visuais (Header, Sidebar, Footer)
 ├── context/                 # Provedores de estado global (AuthContext.tsx)
@@ -31,7 +32,7 @@ O sistema adota uma separação estrita em dois grandes módulos funcionais:
 
 1. **Portal Público Cidadão (`PublicLayout.tsx`):**
    - **Público-alvo:** Cidadãos, estudantes, pesquisadores e turistas.
-   - **Características:** Acesso livre sem autenticação, navegação simplificada pelo mapa estadual, busca por acervo público e fichas sanitizadas de bens culturais (com coordenadas arqueológicas exatas omitidas/generalizadas por lei).
+   - **Características:** Plataforma de Descoberta Cultural e Engajamento inspirada em *Google Arts & Culture*, *Europeana*, *Era Virtual / Visite Museu*, *UBS* e *IPHAN*. Inclui *Hero Section* com busca semântica (`HeroSection.tsx`), Coleções em Destaque e Exposições Virtuais (`Destaques.tsx`), Navegação pelas 4 Naturezas via URL (`CategoriaNav.tsx`), Mapa Cultural com tema CartoDB Positron e *Hover Cards* (`MapaPublico.tsx`), Ouvidoria Cidadã (`OuvidoriaCta.tsx`) e Ficha Pública Imersiva com **Visita Virtual 360º**, paisagem sonora Web Audio API e galeria Masonry (`FichaPublicaPage.tsx`, `VisitaVirtual360.tsx`). Coordenadas arqueológicas exatas são omitidas/generalizadas por lei (`RN03`).
 
 2. **Painel Administrativo (`AdminLayout.tsx`):**
    - **Público-alvo:** Peritos da SECMA, técnicos do IPHAN, consultores e procuradores jurídicos.

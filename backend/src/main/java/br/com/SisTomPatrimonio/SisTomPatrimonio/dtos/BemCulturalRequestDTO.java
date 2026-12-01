@@ -23,8 +23,9 @@ public class BemCulturalRequestDTO {
     private String resumoPublico;
     private String descricao;
     private String observacoesInternas;
+    private String classificacao;
+    private String status;
 
-    @NotNull(message = "A organização responsável é obrigatória.")
     private UUID organizacaoResponsavelId;
 
     // Localização Espacial

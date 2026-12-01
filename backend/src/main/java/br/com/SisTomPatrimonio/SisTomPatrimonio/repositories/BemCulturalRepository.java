@@ -26,6 +26,8 @@ public interface BemCulturalRepository extends JpaRepository<BemCultural, UUID> 
 
     Page<BemCultural> findByStatusIn(Collection<String> statuses, Pageable pageable);
 
+    Page<BemCultural> findByStatusNotIn(Collection<String> statuses, Pageable pageable);
+
     Page<BemCultural> findByStatusAndNomeContainingIgnoreCase(String status, String nome, Pageable pageable);
 
     Page<BemCultural> findByStatusInAndNomeContainingIgnoreCase(Collection<String> statuses, String nome, Pageable pageable);

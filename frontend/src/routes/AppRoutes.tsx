@@ -56,6 +56,8 @@ export default function AppRoutes() {
           <Route path="/admin" element={<DashboardPage />} />
           <Route path="/admin/dashboard" element={<DashboardPage />} />
           <Route path="/admin/bens" element={<BensPage />} />
+          <Route path="/admin/protecao" element={<ProtecaoPage />} />
+          <Route path="/admin/processos" element={<ModuloJuridicoPage />} />
           <Route path="/admin/documentos" element={<DocumentosPage />} />
           <Route path="/admin/risco" element={<RiscoPage />} />
           <Route path="/admin/georreferenciamento" element={<GeorreferenciamentoPage />} />
@@ -66,17 +68,12 @@ export default function AppRoutes() {
             <Route path="/admin/vistorias" element={<VistoriasPage />} />
           </Route>
 
-          {/* Rotas exclusivas de Tombamento, Cadastro Wizard, Salvaguarda e Auditoria (ADMIN, TECNICO) */}
+          {/* Rotas exclusivas de Cadastro Wizard, Salvaguarda e Auditoria (ADMIN, TECNICO) */}
           <Route element={<ProtectedRoute perfisPermitidos={['ADMIN', 'TECNICO']} />}>
             <Route path="/admin/bens/novo" element={<BemCulturalWizardPage />} />
-            <Route path="/admin/protecao" element={<ProtecaoPage />} />
+            <Route path="/admin/bens/:id/editar" element={<BemCulturalWizardPage />} />
             <Route path="/admin/salvaguarda" element={<SalvaguardaPage />} />
             <Route path="/admin/auditoria" element={<AuditoriaPage />} />
-          </Route>
-
-          {/* Rota exclusiva da Procuradoria / Módulo Jurídico (ADMIN, JURIDICO) */}
-          <Route element={<ProtectedRoute perfisPermitidos={['ADMIN', 'JURIDICO']} />}>
-            <Route path="/admin/processos" element={<ModuloJuridicoPage />} />
           </Route>
 
           {/* Rotas exclusivas de Governança e Administração Geral (ADMIN) */}

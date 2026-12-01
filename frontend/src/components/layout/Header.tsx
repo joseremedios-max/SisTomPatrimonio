@@ -1,43 +1,124 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import {
+  IconAzulejoColonial,
+  IconCadeado,
+  IconEscudoOuvidoria,
+  IconLupa,
+  IconTamborCrioula,
+  IconUrnaSambaqui,
+  SipmaLogoMark,
+} from '../icons/SipmaIcons';
 
 export function Header({ authenticated = false }: { authenticated?: boolean }) {
+  const location = useLocation();
+  const isHome = location.pathname === '/';
+
+  const isActive = (path: string) => {
+    if (path === '/') return location.pathname === '/';
+    return location.pathname.startsWith(path);
+  };
+
   return (
     <header
       role="banner"
-      className="flex flex-wrap items-center justify-between gap-4 bg-emerald-950 px-6 py-4 text-white"
+      className={`${
+        isHome
+          ? 'sticky top-0 z-50 border-b border-white/10 bg-black/75 backdrop-blur-md'
+          : 'sticky top-0 z-50 border-b border-white/10 bg-[#071520]/90 backdrop-blur-md'
+      } px-6 py-4 text-white transition-colors duration-300`}
     >
-      <Link
-        to="/"
-        className="text-lg font-bold tracking-tight text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
-      >
-        SisTomPatrimônio — SIP-MA
-      </Link>
-      <nav aria-label="Navegação principal" className="flex items-center gap-6 text-sm font-medium">
-        <Link to="/" className="hover:underline focus:outline-none focus:ring-2 focus:ring-amber-400">
-          Mapa Público
-        </Link>
-        <Link to="/acervo" className="hover:underline focus:outline-none focus:ring-2 focus:ring-amber-400">
-          Acervo Público
-        </Link>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
         <Link
-          to="/reportar-inconsistencia"
-          className="hover:underline focus:outline-none focus:ring-2 focus:ring-amber-400"
+          to="/"
+          aria-label="SIP-MA — Página Inicial"
+          className="group inline-flex items-center py-1 focus:outline-none"
         >
-          Reportar Inconsistência
+          <SipmaLogoMark
+            size={48}
+            className="transition-transform duration-300 group-hover:scale-105"
+          />
         </Link>
-        {authenticated ? (
-          <span className="rounded bg-emerald-800 px-3 py-1 text-xs font-semibold">
-            Painel administrativo
-          </span>
-        ) : (
+
+        <nav aria-label="Navegação principal" className="flex flex-wrap items-center gap-2 sm:gap-5 text-sm font-medium">
           <Link
-            to="/admin/login"
-            className="rounded bg-amber-400 px-3 py-1.5 font-semibold text-slate-950 hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-white"
+            to="/"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition focus:outline-none focus:ring-2 focus:ring-amber-400 ${
+              isActive('/')
+                ? 'bg-white/10 text-amber-300 font-semibold'
+                : 'text-slate-200 hover:bg-white/5 hover:text-amber-300'
+            }`}
           >
-            Acesso técnico
+            <IconAzulejoColonial size={16} className="text-amber-400" />
+            <span>Vitrine Cultural</span>
           </Link>
-        )}
-      </nav>
+
+          <Link
+            to="/acervo"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition focus:outline-none focus:ring-2 focus:ring-amber-400 ${
+              location.pathname === '/acervo'
+                ? 'bg-white/10 text-amber-300 font-semibold'
+                : 'text-slate-200 hover:bg-white/5 hover:text-amber-300'
+            }`}
+          >
+            <IconLupa size={16} className="text-emerald-400" />
+            <span>Explorar Acervo</span>
+          </Link>
+
+          <Link
+            to="/acervo/imaterial"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition focus:outline-none focus:ring-2 focus:ring-amber-400 ${
+              isActive('/acervo/imaterial')
+                ? 'bg-white/10 text-amber-300 font-semibold'
+                : 'text-slate-200 hover:bg-white/5 hover:text-amber-300'
+            }`}
+          >
+            <IconTamborCrioula size={16} className="text-amber-400" />
+            <span>Patrimônio Imaterial</span>
+          </Link>
+
+          <Link
+            to="/acervo/arqueologico"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition focus:outline-none focus:ring-2 focus:ring-amber-400 ${
+              isActive('/acervo/arqueologico')
+                ? 'bg-white/10 text-amber-300 font-semibold'
+                : 'text-slate-200 hover:bg-white/5 hover:text-amber-300'
+            }`}
+          >
+            <IconUrnaSambaqui size={16} className="text-emerald-400" />
+            <span>Arqueologia</span>
+          </Link>
+
+          <Link
+            to="/reportar-inconsistencia"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition focus:outline-none focus:ring-2 focus:ring-amber-400 ${
+              isActive('/reportar-inconsistencia') || isActive('/relatar-inconsistencia')
+                ? 'bg-white/10 text-amber-300 font-semibold'
+                : 'text-slate-200 hover:bg-white/5 hover:text-amber-300'
+            }`}
+          >
+            <IconEscudoOuvidoria size={16} className="text-amber-400" />
+            <span>Ajude a Proteger</span>
+          </Link>
+
+          {authenticated ? (
+            <Link
+              to="/admin/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-900/60 px-4 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-800"
+            >
+              <IconCadeado size={14} />
+              <span>Painel Administrativo</span>
+            </Link>
+          ) : (
+            <Link
+              to="/admin/login"
+              className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-950 shadow-sm transition hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-white"
+            >
+              <IconCadeado size={14} />
+              <span>Acesso Técnico</span>
+            </Link>
+          )}
+        </nav>
+      </div>
     </header>
   );
 }

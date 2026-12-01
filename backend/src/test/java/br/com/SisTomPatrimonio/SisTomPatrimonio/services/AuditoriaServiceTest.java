@@ -4,111 +4,76 @@ import br.com.SisTomPatrimonio.SisTomPatrimonio.dtos.AuditoriaDTO;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.Auditoria;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.Usuario;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.AuditoriaRepository;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class AuditoriaServiceTest {
-
-    @InjectMocks
-    private AuditoriaService service;
+class AuditoriaServiceTest {
 
     @Mock
     private AuditoriaRepository repository;
 
+    @InjectMocks
+    private AuditoriaService service;
+
     @Test
-    @DisplayName("Deve buscar trilha de auditoria paginada por entidade e mapear para DTO")
-    public void deveBuscarAuditoriaPorEntidadeComPaginacao() {
-        UUID entidadeId = UUID.randomUUID();
-        UUID usuarioId = UUID.randomUUID();
-        UUID correlationId = UUID.randomUUID();
-        Pageable pageable = PageRequest.of(0, 10);
+    @DisplayName("Trilha de Auditoria deve filtrar investigacao forense por metodo HTTP, IP, ator e Correlation ID")
+    void deveFiltrarInvestigacaoForensePorCenarios() {
+        UUID corrId = UUID.randomUUID();
+        UUID docId = UUID.randomUUID();
 
-        Usuario usuario = Usuario.builder()
-                .id(usuarioId)
-                .nome("Auditor Fiscal")
-                .build();
-
-        Auditoria registroAuditoria = Auditoria.builder()
+        Auditoria sabotagemDelete = Auditoria.builder()
                 .id(1L)
-                .usuario(usuario)
-                .entidade("BEM_CULTURAL")
-                .entidadeId(entidadeId)
-                .acao("CRIACAO")
-                .origem("BEM_CULTURAL_SERVICE")
-                .correlationId(correlationId)
+                .usuario(Usuario.builder().email("tecnico.silva@secma.ma.gov.br").nome("Silva").build())
                 .ocorridoEm(OffsetDateTime.now())
-                .dadosNovos(Map.of("codigo", "BEM-001", "status", "PUBLICADO"))
+                .acao("REMOCAO_DOCUMENTO_HASH")
+                .entidade("Documento")
+                .entidadeId(docId)
+                .origem("177.105.88.14")
+                .correlationId(corrId)
+                .dadosNovos(Map.of("sha256", "hash-xyz"))
                 .build();
 
-        Page<Auditoria> paginaEntidades = new PageImpl<>(List.of(registroAuditoria), pageable, 1);
-
-        Mockito.when(repository.findByEntidadeAndEntidadeId("BEM_CULTURAL", entidadeId, pageable))
-                .thenReturn(paginaEntidades);
-
-        Page<AuditoriaDTO> resultado = service.buscarPorEntidade("BEM_CULTURAL", entidadeId, pageable);
-
-        Assertions.assertNotNull(resultado);
-        Assertions.assertEquals(1, resultado.getTotalElements());
-
-        AuditoriaDTO dto = resultado.getContent().get(0);
-        Assertions.assertEquals(1L, dto.getId());
-        Assertions.assertEquals("BEM_CULTURAL", dto.getEntidade());
-        Assertions.assertEquals(entidadeId, dto.getEntidadeId());
-        Assertions.assertEquals("CRIACAO", dto.getAcao());
-        Assertions.assertEquals("Auditor Fiscal", dto.getUsuarioNome());
-        Assertions.assertEquals(usuarioId, dto.getUsuarioId());
-        Assertions.assertEquals(correlationId, dto.getCorrelationId());
-        Assertions.assertEquals("BEM-001", dto.getDadosNovos().get("codigo"));
-
-        verify(repository, times(1)).findByEntidadeAndEntidadeId("BEM_CULTURAL", entidadeId, pageable);
-    }
-
-    @Test
-    @DisplayName("Deve retornar registros de auditoria mesmo quando usuario executor for nulo (acao do sistema)")
-    public void deveMapearAuditoriaSemUsuario() {
-        UUID entidadeId = UUID.randomUUID();
-        Pageable pageable = PageRequest.of(0, 10);
-
-        Auditoria registroSistema = Auditoria.builder()
+        Auditoria vazamentoGet = Auditoria.builder()
                 .id(2L)
-                .usuario(null)
-                .entidade("SISTEMA")
-                .entidadeId(entidadeId)
-                .acao("JOB_EXPIRACAO")
-                .origem("SCHEDULER")
+                .usuario(Usuario.builder().email("consultor.ext@terceiro.br").nome("Consultor").build())
                 .ocorridoEm(OffsetDateTime.now())
+                .acao("LEITURA_SEGREDO_JUSTICA_GET")
+                .entidade("ProcessoJudicial")
+                .entidadeId(UUID.randomUUID())
+                .origem("189.12.44.9")
+                .correlationId(UUID.randomUUID())
                 .build();
 
-        Page<Auditoria> pagina = new PageImpl<>(List.of(registroSistema), pageable, 1);
+        when(repository.findAll(any(Sort.class))).thenReturn(List.of(sabotagemDelete, vazamentoGet));
 
-        Mockito.when(repository.findByEntidadeAndEntidadeId("SISTEMA", entidadeId, pageable))
-                .thenReturn(pagina);
+        // Cenário A: Filtrar DELETE e IP móvel
+        List<AuditoriaDTO> resDelete = service.investigarForense(null, "Documento", null, "DELETE", "177.105", null, null);
+        assertEquals(1, resDelete.size());
+        assertEquals("tecnico.silva@secma.ma.gov.br", resDelete.get(0).getUsuarioEmail());
+        assertEquals("DELETE", resDelete.get(0).getMetodoHttp());
 
-        Page<AuditoriaDTO> resultado = service.buscarPorEntidade("SISTEMA", entidadeId, pageable);
+        // Cenário B: Filtrar leituras GET
+        List<AuditoriaDTO> resGet = service.investigarForense(null, null, null, "GET", null, null, null);
+        assertEquals(1, resGet.size());
+        assertEquals("consultor.ext@terceiro.br", resGet.get(0).getUsuarioEmail());
 
-        Assertions.assertNotNull(resultado);
-        AuditoriaDTO dto = resultado.getContent().get(0);
-        Assertions.assertNull(dto.getUsuarioId());
-        Assertions.assertNull(dto.getUsuarioNome());
-        Assertions.assertEquals("JOB_EXPIRACAO", dto.getAcao());
+        // Agrupamento por Correlation ID
+        when(repository.findByCorrelationId(corrId)).thenReturn(List.of(sabotagemDelete));
+        assertEquals(1, service.buscarPorCorrelacao(corrId).size());
     }
 }

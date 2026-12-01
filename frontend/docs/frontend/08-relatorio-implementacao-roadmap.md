@@ -90,3 +90,56 @@ Este documento detalha todas as alterações arquiteturais, de segurança, resil
   - Seletor inteligente com destaque para bens de natureza `IMATERIAL`, formulário de cadastro de planos (`POST /api/v1/salvaguardas`) e validação em tempo real da **Regra de Negócio RN02** (*exclusividade de planos de salvaguarda para bens imateriais*).
 - **Documentação Detalhada de Homologação:** Consulte [`09-manual-homologacao-modulos-e-rbac.md`](./09-manual-homologacao-modulos-e-rbac.md).
 
+---
+
+## 6️⃣ Etapa 6: Portal Público Cidadão Imersivo (Arts & Culture / Europeana / Visita Virtual 360º)
+
+- **Layout Mestre Institucional e Editorial (`PublicLayout.tsx`, `Header.tsx`, `Footer.tsx`):**
+  - Cabeçalho translúcido sobre a *Hero Section* na página inicial (`/`), barra oficial do Governo do Maranhão (`SECMA · IPHAN`), navegação responsiva e rodapé institucional em 4 colunas.
+- **Hero Section Cinematográfica (`HeroSection.tsx`):**
+  - Painel em tela cheia (`min-h-[82vh]`) com arte geométrica de azulejaria colonial, título *"Descubra o Patrimônio Vivo do Maranhão"*, indicadores em tempo real, *chips* de descoberta rápida e busca semântica centralizada com telemetria (`console.log('[SIP-MA Busca Cultural]:', valor)`).
+- **Coleções em Destaque e Exposições Virtuais (`Destaques.tsx` & `culturalMedia.ts`):**
+  - Consumo dinâmico de `GET /api/v1/bens-culturais/publicos` renderizado em CSS Grid responsivo + 3 Exposições Virtuais curadas (*Caminhos e Sotaques do Bumba-meu-boi*, *A Herança Colonial Atlântica de Alcântara*, *Mestres da Parelha e Rodas de Tambor de Crioula*).
+- **Navegação pelas 4 Naturezas (`CategoriaNav.tsx`):**
+  - 4 blocos quadrados interativos (*Material Edificado*, *Patrimônio Imaterial*, *Sítios Arqueológicos*, *Acervos & Visão Integral*) sincronizados com a URL (`/?natureza=...`) via `useSearchParams`.
+- **Mapa Cultural Interativo com Tema Positron e Hover Cards (`MapaPublico.tsx`, `MapContainer.tsx`, `LeafletClusters.tsx`):**
+  - Camada base limpa **CartoDB Positron (`cultural`)** por padrão, roteiros históricos sugeridos e *Hover Cards* estilizados (`<Tooltip>`) ao passar o mouse sobre os pinos.
+- **CTA da Ouvidoria Cidadã e Visita Virtual 360º (`OuvidoriaCta.tsx`, `VisitaVirtual360.tsx`, `FichaPublicaPage.tsx`):**
+  - Faixa de engajamento cidadão acima do rodapé e transformação da Ficha Pública (`/bens/:id`) em uma Exposição Digital com **Visualizador Panorâmico 360º interativo**, *hotspots* clicáveis, sintetizador de **Paisagem Sonora Cultural (Web Audio API)** e galeria **Masonry**.
+- **Documentação Detalhada do Portal Público:** Consulte [`10-portal-publico-cidadao-imersivo.md`](./10-portal-publico-cidadao-imersivo.md).
+
+---
+
+## 7️⃣ Etapa 7: Governança RBAC Avançada dos Módulos Administrativos e Padronização de Ícones Personalizados (Pós-Portal do Cidadão)
+
+Após a entrega do Portal Público Cidadão Imersivo (Etapa 6), todos os módulos operacionais administrativos foram aprofundados com segregação rigorosa por perfil (**`ADMIN`**, **`TECNICO`**, **`JURIDICO`**, **`CONSULTOR`**, **`LEITOR`**), auditoria *append-only* e padronização visual exclusiva em [`SipmaIcons.tsx`](../../src/components/icons/SipmaIcons.tsx):
+
+- **Identidade Visual & Ícones Personalizados (`SipmaIcons.tsx`):**
+  - Varredura integral de todo o frontend eliminando ícones genéricos e aplicando exclusivamente os **Ícones de Navegação e Sistema**, **Logo Principal e Logos do Footer** (`SipmaLogoMark`, `LogoGovernoMaranhao`, `LogoSecma`, `LogoIphan`, `LogoUnescoPatrimonio`) e **Ícones Únicos do Projeto**.
+- **Acervo Cultural & Wizard de 10 Etapas (`/admin/bens`, `BemCulturalService.java`):**
+  - Resgate de rascunhos órfãos (`EM_PREENCHIMENTO`, `POST /sincronizar-etapa`, `PATCH /assumir-rascunho`) com quebra auditada da segregação de funções pelo `ADMIN`, varredura cruzada de dependências (`GET /{id}/dependencias-exclusao`) e **Soft Delete** (`EXCLUIDO_ADMINISTRATIVAMENTE`).
+- **Vistorias Técnicas (`/admin/vistorias`, `VistoriaService.java`):**
+  - Agendamento/delegação e laudos de emergência (`ADMIN`), revisão/QA de patologias (`TECNICO`/`ADMIN`), bloqueio pós-sincronização e descarte apenas local para `CONSULTOR`, e bloqueio da rota para `JURIDICO`/`LEITOR`.
+- **Tombamento e Proteção (`/admin/protecao`, `ProtecaoService.java`):**
+  - Instrução de fases (`EM_ESTUDO` → `EM_INSTRUCAO` → `PROVISORIO`) pelo `TECNICO` com bloqueio de homologação/remoção de atos homologados; homologação final (`HOMOLOGADO` -> `bem.tombar()`) e **Destombamento / Soft Delete (`REVOGADO`)** exclusivos do `ADMIN`; modo consultivo para `JURIDICO`/`CONSULTOR`/`LEITOR`.
+- **Planos de Salvaguarda (`/admin/salvaguarda`, `SalvaguardaService.java`):**
+  - Trava rigorosa da **Regra RN02** (apenas bens `IMATERIAL`), acesso restrito a `ADMIN` e `TECNICO`; solicitação de remoção pelo `TECNICO` (`POST /{id}/solicitar-remocao`) e **Soft Delete** exclusivo do `ADMIN`.
+- **Processos Judiciais (`/admin/processos`, `ProcessoJudicialService.java`):**
+  - Operação completa pelo `JURIDICO` com validação obrigatória da **máscara CNJ**, anexação de petições com **Hash SHA-256**, controle da flag **"Segredo de Justiça"** e remoção restrita a rascunhos sem movimentações; auditoria transversal de sigilo e **Soft Delete** exclusivos do `ADMIN`; visualização condicional para `TECNICO`, `CONSULTOR` e `LEITOR` (ocultação absoluta de processos sigilosos).
+- **Cofre Digital de Documentos & Mídias (`/admin/documentos`, `DocumentoService.java`):**
+  - **Quarentena ClamAV** com inspeção e sobreposição de falso-positivo exclusiva do `ADMIN` (`GET /quarentena-clamav`, `PATCH /{id}/sobrepor-clamav`) e **Soft Delete** preservando o Hash **SHA-256**; controle de **Segredo de Justiça** pelo `JURIDICO`; remoção condicional a bens não homologados pelo `TECNICO`; upload restrito a `vistoriaId` e edição/remoção bloqueadas pós-envio para `CONSULTOR`; leitura passiva (sem sigilosos) para `LEITOR`.
+- **Sala de Situação — Risco e Conservação (`/admin/risco`, `RiscoService.java`, `RiscoController.java`):**
+  - Agregador contínuo de patologias (Vistorias PWA), denúncias da Ouvidoria Cidadã e alertas manuais de crise (`POST /api/v1/risco/alerta-manual`, exclusivo `ADMIN`); intervenção executiva e arquivamento de falsos alertas (`ADMIN`); triagem e resolução com justificativa pericial mantendo histórico (`TECNICO`); leitura direcionada (`JURIDICO`), espelhamento indireto via PWA (`CONSULTOR`) e auditoria TCE de morosidade (`LEITOR`).
+- **Georreferenciamento GIS (`/admin/georreferenciamento`, `GisService.java`, `GisController.java`, `GeoJsonLayer.tsx`):**
+  - Mapa técnico sobre satélite **Esri World Imagery** em **SIRGAS 2000 (`EPSG:4326`)** com precisão **`geom_exata`** sem mascaramento arqueológico para todos os 5 perfis; desenho de Poligonal/Linha/Ponto e **arrasto interativo de vértices** para `TECNICO` e `ADMIN`; validação final de camada (`PATCH /validar`) e **Exportação GeoJSON** (`GET /exportar-geojson`) exclusivas do `ADMIN`; prova visual CNJ (`JURIDICO`), registro de ponto GPS de vistoria (`POST /ponto-vistoria`, `CONSULTOR`) e auditoria espacial somente leitura (`LEITOR`).
+- **Relatórios & Business Intelligence (`/admin/relatorios`, `RelatorioService.java`, `RelatorioController.java`):**
+  - Gestão de templates oficiais e exportação governamental massiva **CSV TCE** e **CSV Transparência sanitizado** exclusivos do `ADMIN`; consultas dinâmicas TCE + PDF/CSV (`LEITOR`, sem alterar templates oficiais); listas de trabalho departamentais CSV/Excel (`TECNICO`, bloqueado em auditoria de acessos); inteligência CNJ com acesso exclusivo a movimentações em **Segredo de Justiça** (`JURIDICO`); e visão "túnel" de produção individual de laudos para faturamento (`CONSULTOR`).
+- **Gestão de Usuários (`/admin/usuarios`, `UsuarioService.java`, `AdministracaoController.java`, `JwtAuthenticationFilter.java`):**
+  - Exclusivo `ADMIN`: onboarding com CPF/Matrícula/Telefone e delegação de Role (inclusive múltiplos `ADMIN`s), e-mail de login imutável na edição para auditoria, **Forçar Redefinição de Senha** (sem visualização/digitação de senha pelo `ADMIN`), **Reset de 2FA** e **Inativação / Soft Delete** com bloqueio imediato de tokens JWT no filtro do Spring Security.
+- **Configurações Globais (`/admin/configuracoes`, `ConfiguracaoService.java`, `ConfiguracaoController.java`, `PublicLayout.tsx`):**
+  - Exclusivo `ADMIN`: parametrização validada de **Sessão/JWT/2FA (OWASP)**, **Limite de Upload / Timeout ClamAV**, **Tag de Ambiente**, **E-mail da Ouvidoria** e **Modo de Manutenção** (bloqueia login de não-`ADMIN` e exibe *"Sistema em Atualização"* no Portal Público), auditando valor anterior, novo valor e IP a cada salvamento.
+- **Trilha de Auditoria Forense (`/admin/auditoria`, `Auditoria.java`, `AuditoriaService.java`, `AuditoriaController.java`):**
+  - Caixa-preta estritamente **Append-Only** (`@PreUpdate`/`@PreRemove` bloqueados e API somente `GET`), timestamps ao milissegundo, ator JWT, IP, método HTTP/endpoint, inspetor de **Snapshot JSON Antes × Depois**, agrupamento por **Correlation ID** e atalhos forenses (`DELETE` sabotagem, `GET` vazamento de sigilo, histórico `geom_exata` GIS) com emissão de prova em CSV e PDF.
+- **Documentação Detalhada de Governança Pós-Portal:** Consulte [`11-governanca-acervo-vistorias-rbac-e-360.md`](./11-governanca-acervo-vistorias-rbac-e-360.md).
+
+

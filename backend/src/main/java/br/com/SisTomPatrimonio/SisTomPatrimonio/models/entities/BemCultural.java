@@ -109,4 +109,10 @@ public class BemCultural {
         this.status = "ARQUIVADO";
     }
 
+    public void excluirAdministrativamente() {
+        this.status = "EXCLUIDO_ADMINISTRATIVAMENTE";
+        this.restrito = true;
+        this.atualizadoEm = OffsetDateTime.now();
+    }
+
 }

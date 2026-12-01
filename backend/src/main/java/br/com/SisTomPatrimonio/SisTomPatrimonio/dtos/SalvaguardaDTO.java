@@ -5,7 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.UUID;
 
 @Getter
@@ -34,4 +36,35 @@ public class SalvaguardaDTO {
 
     @NotNull(message = "O ID do responsável é obrigatório")
     private UUID responsavelId;
+
+    private String objetivo;
+
+    private BigDecimal orcamento;
+
+    private Map<String, Object> acoes;
+
+    private Boolean excluidoLogicamente;
+
+    private Boolean solicitacaoRemocaoAdmin;
+
+    private String motivoSolicitacaoRemocao;
+
+    public SalvaguardaDTO(
+            UUID id,
+            UUID bemCulturalId,
+            String planoAcao,
+            StatusSalvaguarda status,
+            LocalDate dataInicio,
+            LocalDate dataPrevisaoFim,
+            LocalDate dataConclusao,
+            UUID responsavelId) {
+        this.id = id;
+        this.bemCulturalId = bemCulturalId;
+        this.planoAcao = planoAcao;
+        this.status = status;
+        this.dataInicio = dataInicio;
+        this.dataPrevisaoFim = dataPrevisaoFim;
+        this.dataConclusao = dataConclusao;
+        this.responsavelId = responsavelId;
+    }
 }

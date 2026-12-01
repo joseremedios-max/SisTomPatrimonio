@@ -50,7 +50,7 @@ docker run -d `
 ---
 
 ### 2. Iniciar o Backend (Spring Boot API — Porta `8080`)
-Em um terminal na raiz do projeto, acesse a pasta `backend` e inicie a aplicação com o perfil `dev` ativo (que cria automaticamente os **5 perfis RBAC** e os **bens culturais iniciais** via `DevAdminInitializer` e `DevSampleDataInitializer`):
+Em um terminal na raiz do projeto, acesse a pasta `backend` e inicie a aplicação com o perfil `dev` ativo (que cria automaticamente os **5 perfis RBAC** e os **5 bens culturais públicos iniciais** via `DevAdminInitializer` e `DevPatrimonyDataInitializer`):
 
 ```powershell
 # Windows (PowerShell)
@@ -133,3 +133,5 @@ Ao iniciar o Backend com `SPRING_PROFILES_ACTIVE=dev`, os **5 perfis institucion
 | **`LEITOR`** | `leitor@local.test` | `Leitor@12345` | Consulta Interna (Dashboard, Bens Culturais, Risco, Mapa e Relatórios) |
 
 > Para o roteiro detalhado de testes de cada módulo e matriz completa de permissões RBAC, consulte [`09-manual-homologacao-modulos-e-rbac.md`](./09-manual-homologacao-modulos-e-rbac.md).
+> Para a arquitetura completa do **Portal Público Cidadão Imersivo** (Vitrine Cultural, Exposições, Mapa Positron, Ouvidoria e Visita Virtual 360º), consulte [`10-portal-publico-cidadao-imersivo.md`](./10-portal-publico-cidadao-imersivo.md).
+> Para a documentação consolidada de todas as evoluções pós-Portal do Cidadão (**Ícones Personalizados, Visita 360º, Acervo, Vistorias, Proteção, Salvaguarda, Processos Judiciais, Cofre Digital SHA-256/ClamAV, Risco, GIS `geom_exata`, Relatórios BI, Usuários, Configurações Globais e Trilha de Auditoria Forense Append-Only**), consulte [`11-governanca-acervo-vistorias-rbac-e-360.md`](./11-governanca-acervo-vistorias-rbac-e-360.md).

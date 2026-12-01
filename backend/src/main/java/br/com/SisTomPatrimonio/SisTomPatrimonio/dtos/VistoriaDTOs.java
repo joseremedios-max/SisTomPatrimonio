@@ -36,6 +36,18 @@ public class VistoriaDTOs {
         private LocalDate proximaVistoria;
         private Map<String, Object> equipe;
         private Map<String, Object> patologias;
+        private Boolean emergencia;
+    }
+
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ResponsavelResumo {
+        private UUID id;
+        private String nome;
+        private String email;
+        private String perfil;
     }
 
     @Data
@@ -48,12 +60,21 @@ public class VistoriaDTOs {
         private UUID bemId;
         private String bemNome;
         private String status;
+        private UUID responsavelId;
         private String responsavelNome;
+        private String responsavelPerfil;
         private OffsetDateTime agendadaEm;
         private OffsetDateTime realizadaEm;
         private String situacaoConservacao;
         private String nivelRisco;
+        private String resumo;
+        private String recomendacao;
+        private LocalDate proximaVistoria;
+        private Map<String, Object> equipe;
+        private Map<String, Object> patologias;
         private Boolean homologada;
+        private String homologadaPorNome;
+        private OffsetDateTime homologadaEm;
         private OffsetDateTime criadoEm;
     }
 }

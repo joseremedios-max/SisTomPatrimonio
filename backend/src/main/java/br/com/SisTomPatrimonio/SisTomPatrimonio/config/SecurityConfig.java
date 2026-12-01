@@ -65,12 +65,46 @@ public class SecurityConfig {
                 .requestMatchers("/api/usuarios").hasRole("ADMIN")
                 .requestMatchers("/api/v1/administracao/**", "/api/v1/configuracoes/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/auditorias/**").hasAnyRole("ADMIN", "TECNICO")
+                .requestMatchers(HttpMethod.GET, "/api/v1/processos-judiciais/**")
+                    .hasAnyRole("ADMIN", "JURIDICO", "TECNICO", "CONSULTOR", "LEITOR")
                 .requestMatchers("/api/v1/processos-judiciais/**").hasAnyRole("ADMIN", "JURIDICO")
+                .requestMatchers(HttpMethod.GET, "/api/v1/protecoes/**")
+                    .hasAnyRole("ADMIN", "TECNICO", "JURIDICO", "CONSULTOR", "LEITOR")
                 .requestMatchers("/api/v1/protecoes/**", "/api/v1/salvaguardas/**")
                     .hasAnyRole("ADMIN", "TECNICO")
                 .requestMatchers("/api/v1/vistorias/**").hasAnyRole("ADMIN", "TECNICO", "CONSULTOR")
+                .requestMatchers("/api/v1/documentos/quarentena-clamav").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/documentos/*/sobrepor-clamav").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/v1/documentos/**")
+                    .hasAnyRole("ADMIN", "JURIDICO", "TECNICO", "CONSULTOR", "LEITOR")
+                .requestMatchers(HttpMethod.POST, "/api/v1/documentos/**")
+                    .hasAnyRole("ADMIN", "JURIDICO", "TECNICO", "CONSULTOR")
+                .requestMatchers(HttpMethod.PUT, "/api/v1/documentos/**")
+                    .hasAnyRole("ADMIN", "JURIDICO", "TECNICO")
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/documentos/**")
+                    .hasAnyRole("ADMIN", "JURIDICO", "TECNICO")
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/documentos/**")
+                    .hasAnyRole("ADMIN", "JURIDICO", "TECNICO")
+                .requestMatchers(HttpMethod.POST, "/api/v1/relatorios/templates/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/v1/relatorios/templates/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/relatorios/templates/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/v1/relatorios/exportar/tce", "/api/v1/relatorios/exportar/transparencia")
+                    .hasRole("ADMIN")
                 .requestMatchers("/api/v1/dashboard/**", "/api/v1/relatorios/**")
                     .hasAnyRole("ADMIN", "TECNICO", "JURIDICO", "CONSULTOR", "LEITOR")
+                .requestMatchers(HttpMethod.GET, "/api/v1/risco/**")
+                    .hasAnyRole("ADMIN", "TECNICO", "JURIDICO", "CONSULTOR", "LEITOR")
+                .requestMatchers(HttpMethod.POST, "/api/v1/risco/alerta-manual").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/risco/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/risco/**").hasAnyRole("ADMIN", "TECNICO")
+                .requestMatchers(HttpMethod.GET, "/api/v1/gis/exportar-geojson").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/gis/camadas/*/validar").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/v1/gis/ponto-vistoria")
+                    .hasAnyRole("ADMIN", "TECNICO", "CONSULTOR")
+                .requestMatchers(HttpMethod.GET, "/api/v1/gis/**")
+                    .hasAnyRole("ADMIN", "TECNICO", "JURIDICO", "CONSULTOR", "LEITOR")
+                .requestMatchers(HttpMethod.PUT, "/api/v1/gis/**").hasAnyRole("ADMIN", "TECNICO")
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/gis/**").hasAnyRole("ADMIN", "TECNICO")
                 .requestMatchers("/api/v1/**").authenticated()
                 .anyRequest().denyAll())
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
@@ -82,7 +116,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://127.0.0.1:5173"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Cache-Control", "Content-Type"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Cache-Control", "Content-Type", "X-Usuario-Id"));
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

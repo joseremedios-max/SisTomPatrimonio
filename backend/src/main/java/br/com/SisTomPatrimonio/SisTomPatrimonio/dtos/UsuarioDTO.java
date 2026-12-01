@@ -15,4 +15,8 @@ public class UsuarioDTO {
     private String email;
     private String senha;
     private PerfilUsuario perfil;
+    private String cpf;
+    private String matriculaInstitucional;
+    private String telefone;
+    private Boolean doisFatores;
 }

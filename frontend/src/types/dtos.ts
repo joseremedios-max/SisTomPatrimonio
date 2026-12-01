@@ -18,12 +18,28 @@ export type ClassificacaoSeguranca = typeof ClassificacaoSeguranca[keyof typeof 
 
 export const StatusBemCultural = {
   RASCUNHO: 'RASCUNHO',
+  EM_PREENCHIMENTO: 'EM_PREENCHIMENTO',
   EM_REVISAO: 'EM_REVISAO',
   APROVADO: 'APROVADO',
   PUBLICADO: 'PUBLICADO',
-  ARQUIVADO: 'ARQUIVADO'
+  TOMBADO: 'TOMBADO',
+  ARQUIVADO: 'ARQUIVADO',
+  EXCLUIDO_ADMINISTRATIVAMENTE: 'EXCLUIDO_ADMINISTRATIVAMENTE',
+  INATIVO: 'INATIVO'
 } as const;
 export type StatusBemCultural = typeof StatusBemCultural[keyof typeof StatusBemCultural];
+
+export interface DiagnosticoExclusaoBemDTO {
+  bemId: string;
+  codigo: string;
+  nome: string;
+  statusAtual: string;
+  podeExcluir: boolean;
+  processosJudiciaisAtivos: number;
+  atosTombamentoHomologados: number;
+  documentosComHashSha256: number;
+  bloqueios: string[];
+}
 
 export const PerfilUsuario = {
   ADMIN: 'ADMIN',
@@ -57,9 +73,14 @@ export interface UsuarioDTO {
   email: string;
   organizacaoId?: string;
   perfil: PerfilUsuario;
+  cpf?: string;
+  matriculaInstitucional?: string;
+  telefone?: string;
   registroProfissional?: string;
   ativo: boolean;
   doisFatores: boolean;
+  criadoEm?: string;
+  ultimoAcessoEm?: string;
 }
 
 export interface LoginResponseDTO extends UsuarioDTO {
@@ -123,26 +144,43 @@ export interface BemCulturalDTO {
   classificacao: ClassificacaoSeguranca;
   status?: StatusBemCultural;
   organizacaoResponsavelId?: string;
+  organizacaoNome?: string;
+  latitude?: number;
+  longitude?: number;
   
   // Metadados dinâmicos semiestruturados (JSONB)
   dadosEspecificos?: DadosEspecificosJSONB;
 
-  // Auditoria
+  // Auditoria e autoria
   criadoPor?: string;
+  criadoPorId?: string;
+  criadoPorNome?: string;
   criadoEm?: string;
   atualizadoPor?: string;
+  atualizadoPorId?: string;
+  atualizadoPorNome?: string;
   atualizadoEm?: string;
   publicadoEm?: string;
+}
+
+export interface ResponsavelVistoriaDTO {
+  id: string;
+  nome: string;
+  email: string;
+  perfil: PerfilUsuario;
 }
 
 export interface VistoriaDTO {
   id?: string;
   codigo: string;
   bemId: string;
+  bemNome?: string;
   status: StatusVistoria;
   agendadaEm?: string;
   realizadaEm?: string;
   responsavelId?: string;
+  responsavelNome?: string;
+  responsavelPerfil?: string;
   organizacaoId?: string;
   equipe?: Record<string, unknown>;
   situacaoConservacao?: string;
@@ -151,7 +189,11 @@ export interface VistoriaDTO {
   resumo?: string;
   recomendacao?: string;
   proximaVistoria?: string;
+  emergencia?: boolean;
   homologada?: boolean;
+  homologadaPorNome?: string;
+  homologadaEm?: string;
+  criadoEm?: string;
 }
 
 export interface DocumentoDTO {
@@ -162,14 +204,28 @@ export interface DocumentoDTO {
   classificacao: ClassificacaoSeguranca;
   statusValidacao: StatusValidacaoDocumento;
   bemId?: string;
+  bemNome?: string;
   vistoriaId?: string;
+  protecaoId?: string;
   nomeArquivo: string;
   mimeType?: string;
   tamanhoBytes?: number;
   storageKey?: string;
   sha256?: string;
   versao?: number;
+  autoriaExterna?: string;
+  dataDocumento?: string;
+  descricao?: string;
+  metadados?: Record<string, unknown>;
   publicacaoAutorizada?: boolean;
+  segredoJustica?: boolean;
+  emQuarentenaClamAv?: boolean;
+  excluidoLogicamente?: boolean;
+  solicitacaoRemocaoAdmin?: boolean;
+  bemHomologado?: boolean;
+  vinculadoProcessoEmAndamento?: boolean;
+  rascunhoPeticao?: boolean;
+  criadoEm?: string;
 }
 
 export interface EventoBemDTO {
@@ -187,9 +243,18 @@ export interface ProcessoJudicialDTO {
   numeroProcesso: string;
   tribunal: string;
   varaComarca?: string;
+  tipoAcao?: string;
   fase: string;
   dataDistribuicao?: string;
   assunto?: string;
+  valorCausa?: number;
+  segredoJustica?: boolean;
+  classificacao?: string;
+  quantidadeMovimentacoes?: number;
+  quantidadeBensVinculados?: number;
+  quantidadeDocumentosSha256?: number;
+  podeRemoverComoRascunho?: boolean;
+  solicitacaoExclusaoAdmin?: boolean;
 }
 
 export interface BemCulturalPublicoDTO {
@@ -233,6 +298,12 @@ export interface SalvaguardaDTO {
   dataPrevisaoFim?: string;
   dataConclusao?: string;
   responsavelId: string;
+  objetivo?: string;
+  orcamento?: number;
+  acoes?: Record<string, unknown>;
+  excluidoLogicamente?: boolean;
+  solicitacaoRemocaoAdmin?: boolean;
+  motivoSolicitacaoRemocao?: string;
 }
 
 export interface DashboardDTO {
@@ -263,4 +334,81 @@ export interface MovimentacaoJudicialDTO {
   dataMovimentacao: string;
   descricao: string;
   observacao?: string;
+  nomeDocumento?: string;
+  sha256?: string;
+}
+
+export interface OcorrenciaRiscoDTO {
+  id: string;
+  referenciaId: string;
+  origem: 'VISTORIA_CAMPO' | 'OUVIDORIA_CIDADA' | 'ALERTA_EXECUTIVO_ADMIN';
+  protocolo: string;
+  bemId: string;
+  bemCodigo: string;
+  bemNome: string;
+  natureza?: string;
+  nivelRisco: 'BAIXO' | 'MEDIO' | 'ALTO' | 'CRITICO';
+  situacaoConservacao: string;
+  statusTriagem: 'ABERTO' | 'EM_ANALISE' | 'RESOLVIDO' | 'ARQUIVADO';
+  titulo: string;
+  descricao: string;
+  patologias?: string[];
+  criadoEm: string;
+  diasEmAberto: number;
+  responsavelPerfil?: string;
+  justificativaIntervencao?: string;
+}
+
+export interface PontoGpsVistoriaDTO {
+  id: string;
+  vistoriaCodigo: string;
+  latitude: number;
+  longitude: number;
+  precisaoMetros?: number;
+  descricaoFoto?: string;
+  registradoPorEmail?: string;
+  registradoEm?: string;
+}
+
+export interface CamadaEspacialDTO {
+  bemId: string;
+  bemCodigo: string;
+  bemNome: string;
+  natureza?: string;
+  status?: string;
+  latitudeExata: number;
+  longitudeExata: number;
+  sigilosoArqueologico: boolean;
+  datum: string;
+  tipoFeicao: string;
+  poligonalTombamento?: {
+    type: string;
+    coordinates: unknown;
+  } | null;
+  validadaParaPublicacao: boolean;
+  observacaoCartografica?: string;
+  atualizadoPorPerfil?: string;
+  pontosVistoriaGps?: PontoGpsVistoriaDTO[];
+}
+
+export interface TemplateRelatorioDTO {
+  id: string;
+  nome: string;
+  descricao?: string;
+  tipoConsulta: string;
+  filtros?: Record<string, unknown>;
+  oficialAdmin?: boolean;
+  criadoPorEmail?: string;
+  atualizadoEm?: string;
+}
+
+export interface ResultadoRelatorioDTO {
+  titulo: string;
+  tipoConsulta: string;
+  perfilExecutor: string;
+  geradoEm: string;
+  sanitizado: boolean;
+  colunas: string[];
+  linhas: Array<Record<string, unknown>>;
+  totalRegistros: number;
 }

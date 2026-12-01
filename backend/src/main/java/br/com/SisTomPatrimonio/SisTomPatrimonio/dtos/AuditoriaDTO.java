@@ -1,6 +1,5 @@
 package br.com.SisTomPatrimonio.SisTomPatrimonio.dtos;
 
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,8 +17,11 @@ public class AuditoriaDTO {
     private Long id;
     private UUID usuarioId;
     private String usuarioNome;
+    private String usuarioEmail;
     private OffsetDateTime ocorridoEm;
     private String acao;
+    private String metodoHttp;
+    private String endpoint;
     private String entidade;
     private UUID entidadeId;
     private Map<String, Object> dadosAnteriores;
