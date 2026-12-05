@@ -15,7 +15,7 @@ Para a visão Full-Stack e os guardrails globais, consulte o [README raiz](../RE
 <!-- GERADO AUTOMATICAMENTE por scripts/generate-context.mjs. NAO EDITE A MAO. -->
 - **Stack Detectada:** React **19.2.8** · TypeScript **6.0.2** · Vite **8.3.0** · Tailwind CSS **4.3.3** · React Router DOM **7.18.4**
 - **UI, Mapas & Dados:** TanStack React Query **5.104.2** · Leaflet **1.9.4** · Photo Sphere Viewer **6.2.3** · IndexedDB nativo (`src/utils/offlineDb.ts`)
-- **Qualidade & Código:** **162** arquivos em `src/` · **27** rotas · **4** suítes Vitest (**5.0.4**) · Oxlint (**1.81.0**)
+- **Qualidade & Código:** **165** arquivos em `src/` · **28** rotas · **4** suítes Vitest (**5.0.4**) · Oxlint (**1.81.0**)
 - **Inventário completo:** [docs/generated/FRONTEND_INDEX.md](../docs/generated/FRONTEND_INDEX.md)
 <!-- SIPMA:FRONTEND_METRICS:END -->
 
@@ -36,6 +36,7 @@ Para a visão Full-Stack e os guardrails globais, consulte o [README raiz](../RE
 | :--- | :--- | :--- |
 | `/` | `HomeMapPage` | Publico |
 | `/acervo` | `AcervoPublicoPage` | Publico |
+| `/acervo/material` | `CategoriaPublicaPage` | Publico |
 | `/acervo/imaterial` | `CategoriaPublicaPage` | Publico |
 | `/acervo/arqueologico` | `CategoriaPublicaPage` | Publico |
 | `/acervo/:id` | `FichaPublicaPage` | Publico |

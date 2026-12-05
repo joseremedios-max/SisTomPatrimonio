@@ -76,11 +76,11 @@ export function UsuarioOnboardingForm({
           value={formCriar.perfil}
           onChange={(e) => onChange({ ...formCriar, perfil: e.target.value as PerfilUsuario })}
         >
-          <option value="TECNICO">TECNICO (Perito IPHAN/SECMA)</option>
-          <option value="JURIDICO">JURIDICO (Procurador PGE/SECMA)</option>
-          <option value="CONSULTOR">CONSULTOR (Campo PWA)</option>
-          <option value="LEITOR">LEITOR (Auditoria Externa TCE)</option>
-          <option value="ADMIN">ADMIN (Administrador Geral)</option>
+          <option value="TECNICO">TECNICO (Perito / Técnico Patrimonial)</option>
+          <option value="JURIDICO">JURIDICO (Apoio Jurídico Patrimonial)</option>
+          <option value="CONSULTOR">CONSULTOR (Campo / Vistorias PWA)</option>
+          <option value="LEITOR">LEITOR (Consulta Institucional)</option>
+          <option value="ADMIN">ADMIN (Administrador do Sistema)</option>
         </select>
         <button
           className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-emerald-900"

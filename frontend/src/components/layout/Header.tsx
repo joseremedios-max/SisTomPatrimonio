@@ -39,7 +39,7 @@ export function Header({ authenticated = false }: { authenticated?: boolean }) {
           />
         </Link>
 
-        <nav aria-label="Navegação principal" className="flex flex-wrap items-center gap-2 sm:gap-5 text-sm font-medium">
+        <nav aria-label="Navegação principal" className="flex flex-wrap items-center gap-2 sm:gap-3.5 text-sm font-medium">
           <Link
             to="/"
             className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition focus:outline-none focus:ring-2 focus:ring-amber-400 ${
@@ -49,7 +49,7 @@ export function Header({ authenticated = false }: { authenticated?: boolean }) {
             }`}
           >
             <IconAzulejoColonial size={16} className="text-amber-400" />
-            <span>Vitrine Cultural</span>
+            <span>Vitrine</span>
           </Link>
 
           <Link
@@ -61,7 +61,19 @@ export function Header({ authenticated = false }: { authenticated?: boolean }) {
             }`}
           >
             <IconLupa size={16} className="text-emerald-400" />
-            <span>Explorar Acervo</span>
+            <span>Acervo</span>
+          </Link>
+
+          <Link
+            to="/acervo/material"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition focus:outline-none focus:ring-2 focus:ring-amber-400 ${
+              isActive('/acervo/material')
+                ? 'bg-white/10 text-amber-300 font-semibold'
+                : 'text-slate-200 hover:bg-white/5 hover:text-amber-300'
+            }`}
+          >
+            <IconAzulejoColonial size={16} className="text-sky-300" />
+            <span>Material</span>
           </Link>
 
           <Link
@@ -73,7 +85,7 @@ export function Header({ authenticated = false }: { authenticated?: boolean }) {
             }`}
           >
             <IconTamborCrioula size={16} className="text-amber-400" />
-            <span>Patrimônio Imaterial</span>
+            <span>Imaterial</span>
           </Link>
 
           <Link

@@ -116,7 +116,7 @@ export function RiscoOcorrenciasList({
                 <span>Conservação: {item.situacaoConservacao}</span>
                 {morosidadeGrave && (
                   <span className="rounded bg-red-100 px-2 py-0.5 font-bold text-red-800">
-                    Alerta TCE (&gt; 2 anos sem resolução)
+                    Pendência prolongada (&gt; 2 anos sem resolução)
                   </span>
                 )}
               </div>

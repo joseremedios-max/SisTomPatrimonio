@@ -117,8 +117,8 @@ export const AuditoriaPage: React.FC = () => {
 
   return (
     <PageShell
-      title="Trilha de Auditoria Forense (Append-Only)"
-      subtitle="Caixa-preta imutável: timestamps ao milissegundo, ator JWT, IP, método HTTP, snapshots Antes/Depois e Correlation ID."
+      title="Registro de Auditoria (Append-Only)"
+      subtitle="Histórico cronológico imutável de alterações no acervo, processos de proteção e contas de usuários."
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-slate-700 shadow-sm">
         <div className="flex items-center gap-3">
@@ -128,10 +128,10 @@ export const AuditoriaPage: React.FC = () => {
           <div className="text-xs">
             <span className="inline-flex items-center gap-1.5 rounded bg-slate-100 px-2.5 py-0.5 font-bold uppercase tracking-wider text-slate-700">
               <IconCadeado size={12} />
-              <span>Banco Append-Only · Ninguém Edita, Ninguém Apaga</span>
+              <span>Registro Append-Only · Sem Edição ou Remoção</span>
             </span>
             <p className="mt-1 text-slate-500">
-              Validade jurídica para Corregedoria, Ministério Público e TCE · {logsFiltrados.length} evento(s) listado(s)
+              Rastreabilidade institucional das operações no acervo · {logsFiltrados.length} evento(s) listado(s)
             </p>
           </div>
         </div>

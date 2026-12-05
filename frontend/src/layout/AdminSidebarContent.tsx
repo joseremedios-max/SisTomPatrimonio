@@ -28,39 +28,64 @@ interface MenuItem {
   roles?: PerfilUsuario[];
 }
 
-const MENU_ITEMS: MenuItem[] = [
-  { label: 'Dashboard', path: '/admin/dashboard', icon: <IconAdminDashboard size={18} /> },
-  { label: 'Acervo Cultural', path: '/admin/bens', icon: <IconAzulejoColonial size={18} /> },
+interface MenuGroup {
+  titulo: string;
+  itens: MenuItem[];
+}
+
+const MENU_GROUPS: MenuGroup[] = [
   {
-    label: 'Vistorias Técnicas',
-    path: '/admin/vistorias',
-    icon: <IconAdminVistorias size={18} />,
-    roles: ['ADMIN', 'TECNICO', 'CONSULTOR'],
+    titulo: 'Núcleo Patrimonial',
+    itens: [
+      { label: 'Painel de Gestão', path: '/admin/dashboard', icon: <IconAdminDashboard size={18} /> },
+      { label: 'Acervo Cultural', path: '/admin/bens', icon: <IconAzulejoColonial size={18} /> },
+      {
+        label: 'Vistorias & Conservação',
+        path: '/admin/vistorias',
+        icon: <IconAdminVistorias size={18} />,
+        roles: ['ADMIN', 'TECNICO', 'CONSULTOR'],
+      },
+      {
+        label: 'Tombamento & Proteção',
+        path: '/admin/protecao',
+        icon: <IconAdminTombamento size={18} />,
+        roles: ['ADMIN', 'TECNICO'],
+      },
+      {
+        label: 'Salvaguarda Imaterial',
+        path: '/admin/salvaguarda',
+        icon: <IconTamborCrioula size={18} />,
+        roles: ['ADMIN', 'TECNICO'],
+      },
+      { label: 'Mapa & GIS', path: '/admin/georreferenciamento', icon: <IconAdminGeoGis size={18} /> },
+      { label: 'Documentos & Mídias', path: '/admin/documentos', icon: <IconAdminDocumentos size={18} /> },
+    ],
   },
   {
-    label: 'Tombamento & Proteção',
-    path: '/admin/protecao',
-    icon: <IconAdminTombamento size={18} />,
-    roles: ['ADMIN', 'TECNICO'],
+    titulo: 'Apoio & Transparência',
+    itens: [
+      { label: 'Alertas de Conservação', path: '/admin/risco', icon: <IconAdminRisco size={18} /> },
+      { label: 'Relatórios & Dados Abertos', path: '/admin/relatorios', icon: <IconAdminRelatorios size={18} /> },
+      {
+        label: 'Ações Judiciais (Apoio)',
+        path: '/admin/processos',
+        icon: <IconAdminJuridico size={18} />,
+        roles: ['ADMIN', 'JURIDICO', 'TECNICO'],
+      },
+    ],
   },
   {
-    label: 'Salvaguarda Imaterial',
-    path: '/admin/salvaguarda',
-    icon: <IconTamborCrioula size={18} />,
-    roles: ['ADMIN', 'TECNICO'],
-  },
-  { label: 'Processos Judiciais', path: '/admin/processos', icon: <IconAdminJuridico size={18} /> },
-  { label: 'Documentos & Mídias', path: '/admin/documentos', icon: <IconAdminDocumentos size={18} /> },
-  { label: 'Imóveis em risco', path: '/admin/risco', icon: <IconAdminRisco size={18} /> },
-  { label: 'Georreferenciamento', path: '/admin/georreferenciamento', icon: <IconAdminGeoGis size={18} /> },
-  { label: 'Relatórios', path: '/admin/relatorios', icon: <IconAdminRelatorios size={18} /> },
-  { label: 'Usuários', path: '/admin/usuarios', icon: <IconAdminUsuarios size={18} />, roles: ['ADMIN'] },
-  { label: 'Configurações', path: '/admin/configuracoes', icon: <IconAdminConfig size={18} />, roles: ['ADMIN'] },
-  {
-    label: 'Trilha de Auditoria',
-    path: '/admin/auditoria',
-    icon: <IconEscudoOuvidoria size={18} />,
-    roles: ['ADMIN', 'TECNICO'],
+    titulo: 'Administração',
+    itens: [
+      { label: 'Usuários & Perfis', path: '/admin/usuarios', icon: <IconAdminUsuarios size={18} />, roles: ['ADMIN'] },
+      { label: 'Configurações', path: '/admin/configuracoes', icon: <IconAdminConfig size={18} />, roles: ['ADMIN'] },
+      {
+        label: 'Registro de Auditoria',
+        path: '/admin/auditoria',
+        icon: <IconEscudoOuvidoria size={18} />,
+        roles: ['ADMIN', 'TECNICO'],
+      },
+    ],
   },
 ];
 
@@ -111,45 +136,53 @@ export function AdminSidebarContent({
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-white/20"
             >
               <IconAdminWizard size={16} />
-              <span>Novo Bem (Wizard 10 Etapas)</span>
+              <span>Novo Bem Cultural</span>
             </Link>
           )}
         </div>
 
-        <nav aria-label="Menu Administrativo" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-          <div className="mb-2 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-            Módulos de Governança
-          </div>
-          {MENU_ITEMS.map((item) => {
-            if (item.roles && usuario && !item.roles.includes(usuario.perfil)) {
-              return null;
-            }
-            const active =
-              item.path === '/admin/dashboard'
-                ? location.pathname === '/admin' || location.pathname.startsWith('/admin/dashboard')
-                : location.pathname.startsWith(item.path);
+        <nav aria-label="Menu Administrativo" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+          {MENU_GROUPS.map((grupo) => {
+            const visiveis = grupo.itens.filter(
+              (item) => !item.roles || !usuario || item.roles.includes(usuario.perfil)
+            );
+            if (visiveis.length === 0) return null;
 
             return (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={onNavigate}
-                className={`group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all ${
-                  active
-                    ? 'border border-amber-400/35 bg-gradient-to-r from-[#0F2C3D] to-[#123B2A] text-amber-300 shadow-md'
-                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <span
-                  className={`transition-colors ${
-                    active ? 'text-amber-400' : 'text-slate-400 group-hover:text-emerald-400'
-                  }`}
-                >
-                  {item.icon}
-                </span>
-                <span className="truncate">{item.label}</span>
-                {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-amber-400" />}
-              </Link>
+              <div key={grupo.titulo} className="space-y-1">
+                <div className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                  {grupo.titulo}
+                </div>
+                {visiveis.map((item) => {
+                  const active =
+                    item.path === '/admin/dashboard'
+                      ? location.pathname === '/admin' || location.pathname.startsWith('/admin/dashboard')
+                      : location.pathname.startsWith(item.path);
+
+                  return (
+                    <Link
+                      key={item.path}
+                      to={item.path}
+                      onClick={onNavigate}
+                      className={`group flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
+                        active
+                          ? 'border border-amber-400/35 bg-gradient-to-r from-[#0F2C3D] to-[#123B2A] text-amber-300 shadow-md'
+                          : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                      }`}
+                    >
+                      <span
+                        className={`transition-colors ${
+                          active ? 'text-amber-400' : 'text-slate-400 group-hover:text-emerald-400'
+                        }`}
+                      >
+                        {item.icon}
+                      </span>
+                      <span className="truncate">{item.label}</span>
+                      {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-amber-400" />}
+                    </Link>
+                  );
+                })}
+              </div>
             );
           })}
         </nav>
@@ -186,4 +219,3 @@ export function AdminSidebarContent({
     </div>
   );
 }
-

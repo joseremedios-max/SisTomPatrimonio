@@ -45,7 +45,7 @@ export function RiscoHeaderBar({
             {isTecnico && 'Triagem da Ouvidoria · Validação pericial · Resolução com histórico preservado'}
             {isJuridico && 'Leitura direcionada para ações preventivas/punitivas · Edição e remoção bloqueadas'}
             {isConsultor && 'Alimentação indireta via Vistorias PWA · Edição e remoção bloqueadas no painel'}
-            {isLeitor && 'Auditoria externa (TCE) · Leitura estrita com monitoramento de morosidade'}
+            {isLeitor && 'Consulta institucional · Leitura estrita dos alertas de conservação'}
           </p>
         </div>
       </div>

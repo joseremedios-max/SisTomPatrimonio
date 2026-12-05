@@ -35,6 +35,14 @@ export function obterMidiaCuratorial(
     return MIDIA_RUA_DO_GIZ;
   }
 
+  if (cod.includes('MAT-004') || nomeUpper.includes('FÍSICO') || nomeUpper.includes('FISICO')) {
+    return {
+      ...criarMidiaArqueologica(false),
+      etiquetaCuradoria: 'Arquitetura Pré-Industrial & Arqueologia · IPHAN',
+      periodoHistorico: 'Fins do Século XVIII e Século XIX · Bacanga',
+    };
+  }
+
   if (cod.includes('IMA-001') || cod.includes('IMA-002') || isImaterial || nomeUpper.includes('BUMBA')) {
     return criarMidiaImaterial(cod.includes('IMA-001') ? 'tambor' : 'bumba');
   }
@@ -43,9 +51,12 @@ export function obterMidiaCuratorial(
     natureza === 'ARQUEOLOGICO' ||
     cod.includes('ARQ') ||
     nomeUpper.includes('ARQUEOLÓGICO') ||
-    nomeUpper.includes('ARQUEOLOGICO')
+    nomeUpper.includes('ARQUEOLOGICO') ||
+    nomeUpper.includes('SAMBAQUI')
   ) {
-    return criarMidiaArqueologica(cod.includes('ARQ-002') || nomeUpper.includes('ITAQUI'));
+    return criarMidiaArqueologica(
+      cod.includes('ARQ-002') || cod.includes('ARQ-001') || nomeUpper.includes('ITAQUI') || nomeUpper.includes('BACANGA')
+    );
   }
 
   return MIDIA_SAO_LUIS_PADRAO;

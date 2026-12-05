@@ -155,8 +155,8 @@ export default function RelatoriosPage() {
       URL.revokeObjectURL(url);
       setSucesso(
         destino === 'tce'
-          ? 'Base exata de Prestação de Contas (TCE) exportada em CSV.'
-          : 'Base sanitizada para o Portal da Transparência (sem geom_exata e sem Segredo de Justiça) exportada.'
+          ? 'Base completa (uso interno / prestação de contas) exportada em CSV.'
+          : 'Base sanitizada de Dados Abertos (sem geom_exata e sem dados sigilosos) exportada.'
       );
     } catch {
       const conteudo =
@@ -167,13 +167,13 @@ export default function RelatoriosPage() {
       a.href = URL.createObjectURL(new Blob([conteudo], { type: 'text/csv;charset=utf-8' }));
       a.download =
         destino === 'tce'
-          ? 'sipma-prestacao-contas-tce.csv'
+          ? 'sipma-relatorio-completo-interno.csv'
           : 'sipma-portal-transparencia-dados-abertos.csv';
       a.click();
       setSucesso(
         destino === 'tce'
-          ? 'CSV de Prestação de Contas (TCE) gerado.'
-          : 'CSV sanitizado (Portal da Transparência / Dados Abertos) gerado.'
+          ? 'CSV completo (uso interno / prestação de contas) gerado.'
+          : 'CSV sanitizado (Dados Abertos) gerado.'
       );
     }
   };
@@ -232,8 +232,8 @@ export default function RelatoriosPage() {
 
   return (
     <PageShell
-      title="Relatórios & Inteligência de Negócios (BI)"
-      subtitle="Extração de indicadores, cruzamento de bases e prestação de contas sob governança RBAC."
+      title="Relatórios & Prestação de Contas"
+      subtitle="Indicadores operacionais do acervo, vistorias, salvaguarda e exportação de Dados Abertos."
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-slate-700 shadow-sm">
         <div className="flex items-center gap-3">
@@ -246,11 +246,11 @@ export default function RelatoriosPage() {
               <span>Perfil: {perfil}</span>
             </span>
             <p className="mt-1 text-slate-500">
-              {isAdmin && 'Templates globais (criar/editar/remover) · Exportação massiva TCE e Portal da Transparência'}
-              {isLeitor && 'Controle Externo (TCE): consultas dinâmicas e exportação PDF/CSV (templates oficiais protegidos)'}
-              {isTecnico && 'Inteligência Operacional: listas de trabalho CSV/Excel (sem logs de acesso de usuários)'}
-              {isJuridico && 'Inteligência Processual CNJ: único perfil autorizado a listar movimentações em Segredo de Justiça'}
-              {isConsultor && 'Visão Túnel Individual: extração restrita exclusivamente aos seus próprios laudos de vistoria'}
+              {isAdmin && 'Templates institucionais · Exportação CSV completa (uso interno) e Dados Abertos (sanitizado)'}
+              {isLeitor && 'Consulta Institucional: leitura de indicadores e exportação CSV/PDF (templates protegidos)'}
+              {isTecnico && 'Indicadores Operacionais: acompanhamento de vistorias, proteção e salvaguarda'}
+              {isJuridico && 'Apoio Processual: acompanhamento de demandas jurídicas vinculadas ao patrimônio'}
+              {isConsultor && 'Visão Individual: extração restrita às suas vistorias e laudos de campo'}
             </p>
           </div>
         </div>
@@ -263,7 +263,7 @@ export default function RelatoriosPage() {
               className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 font-bold text-white hover:bg-slate-800"
             >
               <IconDownloadArquivo size={14} />
-              <span>CSV TCE (Exato)</span>
+              <span>CSV Completo (Interno)</span>
             </button>
             <button
               type="button"
@@ -271,7 +271,7 @@ export default function RelatoriosPage() {
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-bold text-slate-700 hover:bg-slate-100"
             >
               <IconEscudoOuvidoria size={14} />
-              <span>CSV Transparência (Sanitizado)</span>
+              <span>CSV Dados Abertos</span>
             </button>
           </div>
         )}

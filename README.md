@@ -1,8 +1,8 @@
 # SIP-MA — Sistema de Informação do Patrimônio Cultural do Maranhão (`SisTomPatrimonio`)
 
-O **SIP-MA (`SisTomPatrimonio`)** é a plataforma estadual **Full-Stack** de inventário, geoprocessamento cartográfico (GIS), salvaguarda patrimonial, fiscalização técnica *Offline-First* (PWA), controle jurídico-documental e inteligência de negócios (BI) para mapear, proteger e fiscalizar a herança cultural **material edificada**, **imaterial (intangível)** e **arqueológica** do Estado do Maranhão.
+O **SIP-MA (`SisTomPatrimonio`)** é uma plataforma web para **inventário georreferenciado, preservação e divulgação do patrimônio cultural do Maranhão** nas suas três dimensões: **material edificada**, **imaterial (intangível)** e **arqueológica**.
 
-Projetado para operar em cooperação técnica entre **SECMA**, **IPHAN**, **Prefeituras Municipais**, **Ministério Público Estadual (MP-MA)**, **Defesa Civil** e **Tribunal de Contas do Estado (TCE-MA)**.
+Projetado para apoiar a gestão técnica da **SECMA** em alinhamento com os padrões do **IPHAN**, conectando o cadastro oficial, vistorias de conservação e acautelamento ao portal público de transparência, educação patrimonial e ouvidoria cidadã.
 
 > [!NOTE]
 > As métricas, versões de stack, catálogo resumido de APIs e índice de documentos deste README são sincronizados automaticamente a partir do código-fonte por [`scripts/generate-context.mjs`](scripts/generate-context.mjs) e verificados por [`./scripts/verify.sh`](scripts/verify.sh) (pre-commit e CI). Para inventários detalhados linha a linha, consulte [`docs/generated/`](docs/generated/REPO_CONTEXT.md).
@@ -38,11 +38,11 @@ Projetado para operar em cooperação técnica entre **SECMA**, **IPHAN**, **Pre
 ### Inventário Vivo & Guardrails
 | Indicador | Valor Atual | Referência |
 | :--- | :--- | :--- |
-| **Arquivos monitorados (teto 450L)** | **340** arquivos · **0** violações (maior: `backend/src/main/java/br/com/SisTomPatrimonio/SisTomPatrimonio/services/VistoriaService.java` com 449L) | [REPO_CONTEXT.md](docs/generated/REPO_CONTEXT.md) |
+| **Arquivos monitorados (teto 450L)** | **344** arquivos · **0** violações (maior: `backend/src/main/java/br/com/SisTomPatrimonio/SisTomPatrimonio/services/VistoriaService.java` com 449L) | [REPO_CONTEXT.md](docs/generated/REPO_CONTEXT.md) |
 | **Controllers & Endpoints REST** | **19** controllers · **122** mapeamentos | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | **Services, Repositórios & Entidades** | **25** services · **17** repositórios · **19** entidades JPA | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | **Migrations Flyway** | **3** scripts (`V1__estrutura_inicial_patrimonio_cultural.sql`, `V2__relatos_inconsistencia.sql`, `V3__tabelas_complementares_e_templates.sql`) | [REPO_CONTEXT.md](docs/generated/REPO_CONTEXT.md) |
-| **Frontend (`frontend/src/`)** | **162** arquivos · **27** rotas · 5 páginas públicas · 70 arquivos em `pages/admin/` | [FRONTEND_INDEX.md](docs/generated/FRONTEND_INDEX.md) |
+| **Frontend (`frontend/src/`)** | **165** arquivos · **28** rotas · 5 páginas públicas · 70 arquivos em `pages/admin/` | [FRONTEND_INDEX.md](docs/generated/FRONTEND_INDEX.md) |
 | **Suítes de Teste** | **33** arquivos de teste no backend · **4** suítes Vitest no frontend | `./scripts/verify.sh full` |
 <!-- SIPMA:METRICS:END -->
 
@@ -141,22 +141,17 @@ SisTomPatrimonio/
 
 ## 5. Matriz de Governança RBAC e Módulos
 
-O sistema opera com **5 Perfis Institucionais (`ADMIN`, `TECNICO`, `JURIDICO`, `CONSULTOR`, `LEITOR`)** + **Acesso Público Cidadão**:
+O sistema concentra seu fluxo principal no **Inventário, Conservação, Tombamento e Portal Público**, complementado por módulos de apoio e transparência sob **5 Perfis Institucionais (`ADMIN`, `TECNICO`, `CONSULTOR`, `JURIDICO`, `LEITOR`)**:
 
-| Módulo / Rota | `ADMIN` | `TECNICO` | `JURIDICO` | `CONSULTOR` | `LEITOR` | Destaques de Governança e Regras de Negócio |
+| Camada / Módulo | `ADMIN` | `TECNICO` | `CONSULTOR` | `JURIDICO` | `LEITOR` | Foco no Sistema |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Portal do Cidadão** (`/`, `/acervo`, `/ficha/:id`, `/relatar-inconsistencia`) | Público | Público | Público | Público | Público | Obfuscação arqueológica (Lei 3.924/1961), Tour 360º, áudio/vídeo e Ouvidoria com protocolo. |
-| **Acervo Cultural** (`/admin/bens`, `/admin/bens/novo`) | CRUD + Soft Delete | Criar, Editar, Publicar | Leitura + vínculo CNJ | Criar (`RASCUNHO`), Editar próprio | Leitura (sem `geom_exata`) | Fluxo `RASCUNHO` -> `EM_ANALISE` -> `PUBLICADO` -> `ARQUIVADO`. |
-| **Vistorias Técnicas & PWA** (`/admin/vistorias`) | CRUD + Desbloquear | Criar, Editar, Homologar | Leitura pericial | Criar/Editar próprias (Offline) | Leitura de homologados | Patologias JSONB, captura GPS e lacre pós-homologação com hash **SHA-256**. |
-| **Tombamento & Proteção** (`/admin/protecoes`) | CRUD + Revogar | Instruir e editar rito | Parecer de legalidade | Leitura técnica | Leitura oficial | Rito `INSTRUCAO` -> `NOTIFICACAO` -> `HOMOLOGADO` -> `REVOGADO`. |
-| **Planos de Salvaguarda** (`/admin/salvaguarda`) | CRUD + Soft Delete | Criar e editar metas/ações | — | — | — | **RN02:** restrito a bens `IMATERIAL`. |
-| **Processos Judiciais (CNJ)** (`/admin/processos`) | Governança + Soft Delete | Leitura técnica (sem sigilo) | **Dono:** Autuar, Movimentar, Sigilo | Leitura restrita | Apenas públicos | Validação estrita de máscara **CNJ** e controle de **Segredo de Justiça**. |
-| **Cofre Digital & ClamAV** (`/admin/documentos`) | Upload + **Override ClamAV** | Upload técnico + Metadados | Autos + Marcar sigilo | Upload das vistorias | Docs públicos | Checksum **SHA-256**, quarentena ClamAV e remoção lógica auditada. |
-| **Sala de Situação — Risco** (`/admin/risco`) | Alerta Manual + Arquivar | Triagem Ouvidoria | Acionar MP / CNJ | Consulta dos seus bens | Visualização | Consolida patologias de vistorias, relatos da Ouvidoria e alertas manuais. |
-| **Georreferenciamento GIS** (`/admin/georreferenciamento`) | Validar + **GeoJSON** | Desenhar poligonal/vértices | Auditar poligonal | Ponto de vistoria | Mapa somente leitura | Coordenadas exatas (`EPSG:4326`) isoladas ao ambiente autenticado. |
-| **Relatórios & BI** (`/admin/relatorios`) | Templates globais + CSV TCE/Transparência | Relatórios técnicos | Passivo + Sigilo | Produção individual | Consultas de leitura | Templates persistidos em PostgreSQL (`template_relatorio`) + exportações CSV. |
-| **Auditoria Forense** (`/admin/auditoria`) | Investigação Global | Leitura técnica | — | — | — | Banco *Append-Only* com snapshots `JSONB`, IP, método HTTP e `correlationId`. |
-| **Usuários & Configurações** (`/admin/usuarios`, `/admin/configuracoes`) | **Exclusivo `ADMIN`** | Bloqueado (`403`) | Bloqueado (`403`) | Bloqueado (`403`) | Bloqueado (`403`) | Onboarding RBAC, redefinição de senha auditada, parâmetros JWT/ClamAV/Upload e Modo Manutenção. |
+| **Portal do Cidadão** (`/`, `/acervo`, `/acervo/material`, `/acervo/imaterial`, `/acervo/arqueologico`, `/ficha/:id`, `/relatar-inconsistencia`) | Público | Público | Público | Público | Público | Histórias no padrão IPHAN, Livro do Tombo, Tour 360º, áudio/vídeo, sigilo arqueológico (Lei 3.924/1961) e Ouvidoria. |
+| **Núcleo · Acervo Cultural** (`/admin/bens`, `/admin/bens/novo`) | CRUD + Soft Delete | Criar, Editar, Publicar | Rascunho próprio | Leitura | Leitura | Fluxo `RASCUNHO` -> `EM_ANALISE` -> `PUBLICADO` -> `ARQUIVADO`. |
+| **Núcleo · Vistorias & Conservação** (`/admin/vistorias`) | CRUD + Homologação | Criar, Editar, Homologar | Criar/Editar próprias (Offline) | Leitura técnica | Leitura | Patologias JSONB, captura GPS, fila offline IndexedDB e lacre pós-homologação. |
+| **Núcleo · Tombamento & Salvaguarda** (`/admin/protecoes`, `/admin/salvaguarda`) | CRUD + Revogar | Instruir e gerir planos | Leitura | Parecer | Leitura | Rito legal de tombamento e Planos de Salvaguarda imaterial (**RN02**). |
+| **Núcleo · GIS & Documentos** (`/admin/georreferenciamento`, `/admin/documentos`) | Validar + GeoJSON + Upload | Desenhar poligonais + Upload | Ponto GPS + Upload | Autos/sigilo | Leitura | Coordenadas exatas (`EPSG:4326`), Storage SHA-256 e gestão documental. |
+| **Apoio · Conservação, Relatórios & Ações Judiciais** (`/admin/risco`, `/admin/relatorios`, `/admin/processos`) | Gestão e CSV completo/aberto | Triagem Ouvidoria e indicadores | Produção própria | Apoio CNJ | Consulta institucional | Apoio interno para priorização de conservação, exportações CSV e registros judiciais. |
+| **Administração · Usuários, Config e Auditoria** (`/admin/usuarios`, `/admin/configuracoes`, `/admin/auditoria`) | **Exclusivo `ADMIN`** | Auditoria (leitura) | Bloqueado (`403`) | Bloqueado (`403`) | Bloqueado (`403`) | Governança RBAC, parâmetros do sistema e registro *Append-Only*. |
 
 > As permissões exatas por rota no frontend e por endpoint no backend ficam sempre atualizadas em [`docs/generated/REPO_CONTEXT.md`](docs/generated/REPO_CONTEXT.md) e [`docs/generated/BACKEND_INDEX.md`](docs/generated/BACKEND_INDEX.md).
 

@@ -69,6 +69,12 @@ public class DevPatrimonyDataInitializer implements CommandLineRunner {
                         .nome("Alcântara")
                         .uf("MA")
                         .build()));
+        Municipio ribamar = municipioRepository.findByCodigoIbge("2111201")
+                .orElseGet(() -> municipioRepository.save(Municipio.builder()
+                        .codigoIbge("2111201")
+                        .nome("São José de Ribamar")
+                        .uf("MA")
+                        .build()));
         Organizacao organizacao = organizacaoRepository.findByCnpj("00000000000191")
                 .orElseGet(() -> organizacaoRepository.save(Organizacao.builder()
                         .nome("Secretaria de Estado da Cultura do Maranhão")
@@ -80,26 +86,15 @@ public class DevPatrimonyDataInitializer implements CommandLineRunner {
                         .build()));
         var usuario = usuarioRepository.findByEmail("admin@local.test").orElseThrow();
 
-        criarBem("DEV-MAT-001", NaturezaBem.MATERIAL_EDIFICADO,
-                "Centro Histórico de São Luís",
-                "Conjunto arquitetônico colonial português com azulejaria histórica na Praia Grande e Desterro.",
-                "PUBLICADO", saoLuis, organizacao, usuario, -2.53073, -44.30680, "BAIXO");
-        criarBem("DEV-MAT-002", NaturezaBem.MATERIAL_EDIFICADO,
-                "Conjunto Arquitetônico e Urbanístico de Alcântara",
-                "Cidade-monumento colonial do século XVII com ruínas históricas, pelourinho e sobrados seculares.",
-                "PUBLICADO", alcantara, organizacao, usuario, -2.40833, -44.41472, "MEDIO");
-        criarBem("DEV-IMA-001", NaturezaBem.IMATERIAL,
-                "Tambor de Crioula do Maranhão",
-                "Forma de expressão de matriz afro-brasileira que envolve dança circular, canto e percussão de tambores.",
-                "PUBLICADO", saoLuis, organizacao, usuario, -2.52990, -44.28290, "MEDIO");
-        criarBem("DEV-IMA-002", NaturezaBem.IMATERIAL,
-                "Complexo Cultural do Bumba-meu-boi do Maranhão",
-                "Celebração popular maranhense em diversos sotaques (Matraca, Zabumba, Orquestra, Baixada e Costa de Mão).",
-                "PUBLICADO", saoLuis, organizacao, usuario, -2.54110, -44.29540, "BAIXO");
-        criarBem("DEV-ARQ-001", NaturezaBem.ARQUEOLOGICO,
-                "Sítio Arqueológico Sambaqui do Bacanga",
-                "Sítio arqueológico pré-colonial estuarino com vestígios malacológicos e cerâmicos (coordenadas públicas generalizadas).",
-                "PUBLICADO", saoLuis, organizacao, usuario, -2.56241, -44.25387, "ALTO");
+        Map<String, Municipio> municipios = Map.of(
+                "2111300", saoLuis,
+                "2100204", alcantara,
+                "2111201", ribamar
+        );
+        for (DevPatrimonySeedCatalog.SeedItem item : DevPatrimonySeedCatalog.itensPublicos()) {
+            Municipio mun = municipios.getOrDefault(item.municipioIbge(), saoLuis);
+            criarOuEnriquecerBemPublico(item, mun, organizacao, usuario);
+        }
 
         var peritoAutor = usuarioRepository.findByEmail("tecnico@local.test").orElse(usuario);
         if (bemRepository.findByCodigo("DEV-MAT-003").isEmpty()) {
@@ -305,40 +300,44 @@ public class DevPatrimonyDataInitializer implements CommandLineRunner {
         }
     }
 
-    private void criarBem(
-            String codigo,
-            NaturezaBem natureza,
-            String nome,
-            String resumo,
-            String status,
+    private void criarOuEnriquecerBemPublico(
+            DevPatrimonySeedCatalog.SeedItem item,
             Municipio municipio,
             Organizacao organizacao,
-            br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.Usuario usuario,
-            double latitude,
-            double longitude,
-            String risco) {
-        BemCultural bem = bemRepository.findByCodigo(codigo).orElseGet(() -> bemRepository.save(BemCultural.builder()
-                .codigo(codigo)
-                .natureza(natureza.name())
-                .nome(nome)
-                .resumoPublico(resumo)
-                .descricao(resumo)
+            br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.Usuario usuario) {
+        BemCultural bem = bemRepository.findByCodigo(item.codigo()).orElseGet(() -> bemRepository.save(BemCultural.builder()
+                .codigo(item.codigo())
+                .natureza(item.natureza().name())
+                .nome(item.nome())
+                .resumoPublico(item.resumoPublico())
+                .descricao(item.descricaoCompleta())
                 .organizacaoResponsavel(organizacao)
                 .criadoPor(usuario)
                 .atualizadoPor(usuario)
                 .classificacao("PUBLICA")
-                .status(status)
-                .dadosEspecificos(Map.of("nivelRisco", risco, "origem", "SEED_DEV"))
+                .status("PUBLICADO")
+                .dadosEspecificos(item.toDadosEspecificos())
                 .build()));
+
+        boolean ehSeedAntigo = bem.getDadosEspecificos() != null
+                && "SEED_DEV".equals(bem.getDadosEspecificos().get("origem"))
+                && (bem.getDadosEspecificos().get("livroTombo") == null
+                || bem.getDescricao() == null
+                || bem.getDescricao().equals(bem.getResumoPublico()));
 
         if ("EM_REVISAO".equals(bem.getStatus()) || "RASCUNHO".equals(bem.getStatus())) {
             bem.setStatus("PUBLICADO");
+        }
+        if (ehSeedAntigo) {
+            bem.setResumoPublico(item.resumoPublico());
+            bem.setDescricao(item.descricaoCompleta());
+            bem.setDadosEspecificos(item.toDadosEspecificos());
             bemRepository.save(bem);
         }
 
         if (localizacaoRepository.findFirstByBemIdAndPrincipalTrue(bem.getId()).isEmpty()) {
             GeometryFactory geometryFactory = new GeometryFactory(new PrecisionModel(), 4326);
-            Point point = geometryFactory.createPoint(new Coordinate(longitude, latitude));
+            Point point = geometryFactory.createPoint(new Coordinate(item.longitude(), item.latitude()));
             localizacaoRepository.save(LocalizacaoBem.builder()
                     .bem(bem)
                     .municipio(municipio)

@@ -13,6 +13,7 @@ import {
   PlayerAudioImaterial,
   SecaoVideoPatrimonial,
 } from '../../components/public/MultimidiaPatrimonial';
+import { FichaNarrativaIphan } from '../../components/public/FichaNarrativaIphan';
 import { OuvidoriaCta } from '../../components/public/OuvidoriaCta';
 import {
   IconAzulejoColonial,
@@ -155,17 +156,17 @@ export default function FichaPublicaPage() {
               </h1>
 
               <p className="max-w-3xl text-base leading-relaxed text-slate-200 sm:text-lg">
-                {bem.descricao || bem.resumoPublico || 'Sem descrição pública.'}
+                {bem.resumoPublico || bem.descricao || 'Sem descrição pública.'}
               </p>
 
               <div className="flex flex-wrap items-center gap-6 pt-3 text-xs text-slate-300">
                 <span className="inline-flex items-center gap-1.5">
                   <IconAzulejoColonial size={15} className="text-amber-300" />
-                  <span>{midia.etiquetaCuradoria}</span>
+                  <span>{bem.livroTombo || midia.etiquetaCuradoria}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <IconRelogioHistorico size={14} className="text-amber-200" />
-                  <span>{midia.periodoHistorico}</span>
+                  <span>{bem.periodoHistorico || midia.periodoHistorico}</span>
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <IconPinMapa size={14} className="text-emerald-300" />
@@ -177,6 +178,8 @@ export default function FichaPublicaPage() {
 
           {/* Conteúdo Imersivo Principal */}
           <div className="mx-auto max-w-7xl space-y-12 px-6 py-12">
+            {/* 0. História, Contexto e Acautelamento Oficial (Padrão IPHAN / SECMA) */}
+            <FichaNarrativaIphan bem={bem} midia={midia} />
             {/* 1. Player de Áudio Condicional (PASSO 3: Surge APENAS se midia.audioReferencia existir, ex.: IMATERIAL) */}
             <PlayerAudioImaterial
               audioReferencia={midia.audioReferencia}
@@ -233,7 +236,7 @@ export default function FichaPublicaPage() {
             </section>
 
             {/* 5. Metadados Catalográficos (Padrão IPHAN / SECMA) */}
-            <article className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+            <article id="ficha-catalografica" className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2 className="font-serif text-2xl font-bold text-slate-900">
                   Ficha Catalográfica Oficial
@@ -256,11 +259,30 @@ export default function FichaPublicaPage() {
                 </div>
                 <div>
                   <dt className="font-semibold text-slate-900">Natureza Patrimonial</dt>
-                  <dd className="mt-1">{bem.natureza}</dd>
+                  <dd className="mt-1">{bem.natureza.replace('_', ' ')}</dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-slate-900">Chancela Institucional</dt>
                   <dd className="mt-1">{bem.status ?? 'PUBLICADO'}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-slate-900">Esfera de Proteção</dt>
+                  <dd className="mt-1">{bem.esferaProtecao || 'IPHAN · SECMA'}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-slate-900">Livro do Tombo / Registro</dt>
+                  <dd className="mt-1">{bem.livroTombo || midia.etiquetaCuradoria}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-slate-900">Instrumento Legal</dt>
+                  <dd className="mt-1">{bem.instrumentoProtecao || 'Acautelamento Oficial'}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-slate-900">Período / Tipologia</dt>
+                  <dd className="mt-1">
+                    {bem.periodoHistorico || midia.periodoHistorico}
+                    {bem.tipologia ? ` · ${bem.tipologia}` : ''}
+                  </dd>
                 </div>
                 {bem.latitude !== undefined && bem.longitude !== undefined && (
                   <div className="border-t border-slate-100 pt-4 sm:col-span-2 lg:col-span-4">

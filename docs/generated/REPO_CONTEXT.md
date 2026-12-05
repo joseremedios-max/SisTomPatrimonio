@@ -12,7 +12,7 @@
 - `node scripts/generate-context.mjs` — Regenera os arquivos de `docs/generated/` apos alterar rotas, endpoints ou modulos
 
 ## 3. Saude de Tamanho de Arquivos (Teto: 450 linhas)
-- Total de arquivos monitorados: **340**
+- Total de arquivos monitorados: **344**
 - Maior arquivo atual: `backend/src/main/java/br/com/SisTomPatrimonio/SisTomPatrimonio/services/VistoriaService.java` (**449** linhas)
 - Violacoes (> 450 linhas): **0**
   - Todos os arquivos estao dentro do teto de 450 linhas.
@@ -22,6 +22,7 @@
 | :--- | :--- | :--- |
 | `/` | `HomeMapPage` | Publico |
 | `/acervo` | `AcervoPublicoPage` | Publico |
+| `/acervo/material` | `CategoriaPublicaPage` | Publico |
 | `/acervo/imaterial` | `CategoriaPublicaPage` | Publico |
 | `/acervo/arqueologico` | `CategoriaPublicaPage` | Publico |
 | `/acervo/:id` | `FichaPublicaPage` | Publico |

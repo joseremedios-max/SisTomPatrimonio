@@ -16,6 +16,12 @@ public class BemCulturalPublicoDTO {
     private String nome;
     private String resumoPublico;
     private String descricao;
+    private String periodoHistorico;
+    private String tipologia;
+    private String esferaProtecao;
+    private String livroTombo;
+    private String instrumentoProtecao;
+    private String significanciaCultural;
     private StatusBemCultural status;
     private String municipioNome;
     private Double latitude;

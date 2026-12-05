@@ -14,7 +14,7 @@ export const OPCOES_CONSULTA: OpcaoConsulta[] = [
   },
   {
     value: 'TOMBAMENTO_PARADO_5_ANOS',
-    label: 'Auditoria TCE: Processos "Em Instrução" parados (> 5 anos)',
+    label: 'Monitoramento de Prazos: Processos "Em Instrução" (> 5 anos)',
     perfis: ['ADMIN', 'LEITOR', 'TECNICO'],
   },
   {
@@ -55,8 +55,8 @@ export const TEMPLATES_FALLBACK: TemplateRelatorioDTO[] = [
   },
   {
     id: 'tpl-tce-5anos',
-    nome: 'Auditoria TCE — Tombamentos em Instrução (> 5 anos)',
-    descricao: 'Indicador de morosidade para controle externo.',
+    nome: 'Monitoramento — Tombamentos em Instrução (> 5 anos)',
+    descricao: 'Indicador de prazos e morosidade em processos de proteção.',
     tipoConsulta: 'TOMBAMENTO_PARADO_5_ANOS',
     oficialAdmin: true,
     criadoPorEmail: 'admin@secma.ma.gov.br',
@@ -126,7 +126,7 @@ export function gerarResultadoFallback(
       };
     case 'TOMBAMENTO_PARADO_5_ANOS':
       return {
-        titulo: 'Auditoria TCE — Processos de Tombamento em Instrução (> 5 anos)',
+        titulo: 'Monitoramento de Prazos — Tombamentos em Instrução (> 5 anos)',
         tipoConsulta: tipo,
         perfilExecutor: perfil,
         geradoEm: agora,

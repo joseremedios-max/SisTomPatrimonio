@@ -88,17 +88,16 @@ export default function LoginPage() {
         <div className="relative z-10 my-auto max-w-xl space-y-6 py-12">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-amber-300">
             <IconEscudoOuvidoria size={16} />
-            <span>Ambiente Seguro RBAC · SECMA · IPHAN · PGE</span>
+            <span>SECMA · IPHAN — Gestão Técnica do Patrimônio Cultural</span>
           </div>
 
           <h2 className="font-serif text-4xl font-bold leading-tight text-white">
-            Plataforma Integrada de Tombamento, Salvaguarda e Perícia Técnica
+            Plataforma Estadual de Inventário, Conservação e Tombamento
           </h2>
 
           <p className="text-base leading-relaxed text-slate-300">
-            Acesso restrito a peritos, historiadores, arquitetos, consultores credenciados e
-            procuradores jurídicos para instrução de processos de tombamento, vistorias em campo e
-            gestão territorial PostGIS.
+            Ambiente técnico para cadastro georreferenciado, vistorias de conservação em campo e
+            instrução de processos de tombamento e salvaguarda cultural do Maranhão.
           </p>
 
           <div className="grid gap-3 pt-2 sm:grid-cols-2">

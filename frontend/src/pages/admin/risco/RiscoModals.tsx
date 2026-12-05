@@ -113,7 +113,7 @@ export function RiscoModals({
                     onChange={(e) =>
                       onChangeFormAlerta({ ...formAlerta, origemExterna: e.target.value })
                     }
-                    placeholder="Ex.: Defesa Civil — Ofício nº 142"
+                    placeholder="Ex.: Vistoria Emergencial / Ofício Técnico nº 142"
                     required
                   />
                 </div>
@@ -127,7 +127,7 @@ export function RiscoModals({
                   rows={3}
                   value={formAlerta.descricao}
                   onChange={(e) => onChangeFormAlerta({ ...formAlerta, descricao: e.target.value })}
-                  placeholder="Ex.: Relato da Defesa Civil indicando desabamento iminente de fachada."
+                  placeholder="Ex.: Risco estrutural ou infiltração severa identificada em fachada."
                   required
                   className="w-full rounded-xl border border-slate-300 p-2.5 text-xs"
                 />

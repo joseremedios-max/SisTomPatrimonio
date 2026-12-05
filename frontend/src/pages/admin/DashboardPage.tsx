@@ -107,9 +107,9 @@ export default function DashboardPage() {
       link: '/admin/risco',
     },
     {
-      label: 'Processos judiciais',
+      label: 'Ações judiciais (apoio)',
       value: dashboard.processosAbertos,
-      sub: 'Acompanhamento CNJ / PGE',
+      sub: 'Apoio Jurídico à Proteção',
       icon: <IconAdminJuridico size={22} />,
       cor: 'bg-slate-100 text-slate-900 border-slate-300',
       link: '/admin/processos',
@@ -119,8 +119,8 @@ export default function DashboardPage() {
 
   return (
     <PageShell
-      title="Dashboard"
-      subtitle="Visão executiva consolidada do inventário patrimonial, fiscalização técnica e processos de proteção."
+      title="Painel de Gestão"
+      subtitle="Visão consolidada do inventário patrimonial, vistorias de conservação e processos de proteção."
     >
       {erro && (
         <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">

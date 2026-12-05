@@ -138,6 +138,12 @@ final class BemCulturalMapper {
                 .nome(bem.getNome())
                 .resumoPublico(bem.getResumoPublico())
                 .descricao(bem.getDescricao())
+                .periodoHistorico(textoPublico(bem, "periodoHistorico", periodoPadrao(bem.getNatureza())))
+                .tipologia(textoPublico(bem, "tipologia", textoPublico(bem, "tipologiaArquitetonica", tipologiaPadrao(bem.getNatureza()))))
+                .esferaProtecao(textoPublico(bem, "esferaProtecao", "Federal (IPHAN) · Estadual (SECMA)"))
+                .livroTombo(textoPublico(bem, "livroTombo", livroPadrao(bem.getNatureza())))
+                .instrumentoProtecao(textoPublico(bem, "instrumentoProtecao", instrumentoPadrao(bem.getNatureza())))
+                .significanciaCultural(textoPublico(bem, "significanciaCultural", bem.getResumoPublico()))
                 .status(StatusBemCultural.valueOf(bem.getStatus()));
 
         if (localizacaoBemRepository != null) {
@@ -179,5 +185,49 @@ final class BemCulturalMapper {
 
     private static double generalizarCoordenada(double coordenada) {
         return Math.round(coordenada * 100.0) / 100.0;
+    }
+
+    private static String textoPublico(BemCultural bem, String chave, String padrao) {
+        if (bem.getDadosEspecificos() == null) {
+            return padrao;
+        }
+        Object valor = bem.getDadosEspecificos().get(chave);
+        if (valor == null) {
+            return padrao;
+        }
+        String texto = valor.toString().trim();
+        return texto.isEmpty() ? padrao : texto;
+    }
+
+    private static String periodoPadrao(NaturezaBem natureza) {
+        return switch (natureza) {
+            case MATERIAL_EDIFICADO -> "Período Histórico / Colonial e Imperial";
+            case IMATERIAL -> "Expressão Cultural Contínua";
+            case ARQUEOLOGICO -> "Pré-Colonial / Arqueologia Histórica";
+        };
+    }
+
+    private static String tipologiaPadrao(NaturezaBem natureza) {
+        return switch (natureza) {
+            case MATERIAL_EDIFICADO -> "Patrimônio Material Edificado";
+            case IMATERIAL -> "Saberes, Celebrações e Formas de Expressão";
+            case ARQUEOLOGICO -> "Sítio Arqueológico Acautelado";
+        };
+    }
+
+    private static String livroPadrao(NaturezaBem natureza) {
+        return switch (natureza) {
+            case MATERIAL_EDIFICADO -> "Livro do Tombo Histórico / Belas Artes";
+            case IMATERIAL -> "Livro de Registro das Expressões e Saberes";
+            case ARQUEOLOGICO -> "Livro Arqueológico, Etnográfico e Paisagístico";
+        };
+    }
+
+    private static String instrumentoPadrao(NaturezaBem natureza) {
+        return switch (natureza) {
+            case MATERIAL_EDIFICADO -> "Decreto-Lei nº 25/1937 · Tombamento IPHAN / SECMA";
+            case IMATERIAL -> "Decreto nº 3.551/2000 · Registro e Salvaguarda IPHAN";
+            case ARQUEOLOGICO -> "Lei Federal nº 3.924/1961 · Cadastro CNSA / IPHAN";
+        };
     }
 }

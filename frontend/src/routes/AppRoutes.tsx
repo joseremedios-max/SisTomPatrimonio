@@ -46,6 +46,10 @@ export default function AppRoutes() {
         <Route path="/" element={<HomeMapPage />} />
         <Route path="/acervo" element={<AcervoPublicoPage />} />
         <Route
+          path="/acervo/material"
+          element={<CategoriaPublicaPage natureza={NaturezaBem.MATERIAL_EDIFICADO} titulo="Patrimônio material edificado" />}
+        />
+        <Route
           path="/acervo/imaterial"
           element={<CategoriaPublicaPage natureza={NaturezaBem.IMATERIAL} titulo="Patrimônio imaterial" />}
         />

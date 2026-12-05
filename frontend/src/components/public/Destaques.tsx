@@ -121,11 +121,11 @@ export function Destaques({ bens, carregando = false, onSelecionarExposicao }: D
 
                         <div>
                           <span className="inline-block rounded bg-amber-400/20 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
-                            {midia.etiquetaCuradoria}
+                            {bem.esferaProtecao ? bem.esferaProtecao.split('·')[0].trim() : midia.etiquetaCuradoria}
                           </span>
                           <p className="mt-1 inline-flex items-center gap-1 text-xs text-slate-200 font-medium">
                             <IconPinMapa size={13} className="text-amber-300" />
-                            <span>{bem.municipioNome ?? 'Maranhão'} · {midia.periodoHistorico}</span>
+                            <span>{bem.municipioNome ?? 'Maranhão'} · {bem.periodoHistorico || midia.periodoHistorico}</span>
                           </p>
                         </div>
                       </div>
@@ -135,16 +135,22 @@ export function Destaques({ bens, carregando = false, onSelecionarExposicao }: D
                     <div className="flex flex-1 flex-col justify-between p-6">
                       <div>
                         <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-800">
-                          {bem.natureza.replace('_', ' ')}
+                          {bem.livroTombo || bem.natureza.replace('_', ' ')}
                         </span>
                         <h3 className="mt-1 font-serif text-xl font-bold text-slate-900 group-hover:text-[#0F2C3D]">
                           {bem.nome}
                         </h3>
-                        <p className="mt-2.5 text-sm leading-relaxed text-slate-600 line-clamp-3">
+                        <p className="mt-2.5 text-sm leading-relaxed text-slate-700 line-clamp-3">
                           {bem.resumoPublico ||
                             bem.descricao ||
                             'Bem cultural integrante do inventário oficial de proteção e salvaguarda do Estado do Maranhão.'}
                         </p>
+                        {bem.significanciaCultural && bem.significanciaCultural !== bem.resumoPublico && (
+                          <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                            <strong className="text-slate-800">Relevância: </strong>
+                            {bem.significanciaCultural}
+                          </p>
+                        )}
                       </div>
 
                       <div className="mt-6 space-y-3 border-t border-slate-100 pt-4">

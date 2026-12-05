@@ -46,8 +46,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/?natureza=MATERIAL_EDIFICADO" className="inline-flex items-center gap-1 hover:text-amber-400">
-                  <span>Conjuntos Arquitetônicos e Sobrados</span>
+                <Link to="/acervo/material" className="inline-flex items-center gap-1 hover:text-amber-400">
+                  <span>Patrimônio Material e Arquitetura</span>
                   <IconSetaNordeste size={12} />
                 </Link>
               </li>
@@ -79,7 +79,7 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/admin/login" className="inline-flex items-center gap-1 hover:text-amber-400">
-                  <span>Portal do Perito e Procuradoria</span>
+                  <span>Acesso Técnico (SECMA / IPHAN)</span>
                   <IconSetaNordeste size={12} />
                 </Link>
               </li>

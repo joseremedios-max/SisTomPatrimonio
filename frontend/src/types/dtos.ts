@@ -264,6 +264,12 @@ export interface BemCulturalPublicoDTO {
   nome: string;
   resumoPublico?: string;
   descricao?: string;
+  periodoHistorico?: string;
+  tipologia?: string;
+  esferaProtecao?: string;
+  livroTombo?: string;
+  instrumentoProtecao?: string;
+  significanciaCultural?: string;
   status: StatusBemCultural;
   municipioNome?: string;
   latitude?: number;

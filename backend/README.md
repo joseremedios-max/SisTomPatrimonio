@@ -1,6 +1,6 @@
 # SIP-MA Backend — API RESTful, PostGIS & Governança Patrimonial
 
-O backend do **SisTomPatrimonio (SIP-MA)** provê a API REST corporativa de geoprocessamento, salvaguarda patrimonial, fiscalização pericial, controle jurídico CNJ, cofre documental com SHA-256/ClamAV e trilha forense *Append-Only*.
+O backend do **SisTomPatrimonio (SIP-MA)** provê a API REST de inventário cultural, geoprocessamento PostGIS, vistorias de conservação, processos de tombamento/salvaguarda, controle documental e módulos de apoio institucional.
 
 Para visão Full-Stack e regras do monorepo, consulte o [README raiz](../README.md) e [AGENTS.md](../AGENTS.md).
 

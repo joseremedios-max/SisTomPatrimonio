@@ -47,8 +47,8 @@ final class RelatorioQuerySupport {
                 .build());
         lista.add(RelatorioDTOs.TemplateRelatorioDTO.builder()
                 .id("tpl-tce-instrucao-5anos")
-                .nome("Auditoria TCE — Processos de Tombamento em Instrução (> 5 anos)")
-                .descricao("Indicador de controle externo sobre morosidade de processos de proteção.")
+                .nome("Monitoramento — Processos de Tombamento em Instrução (> 5 anos)")
+                .descricao("Indicador de acompanhamento de prazos e morosidade em processos de proteção.")
                 .tipoConsulta("TOMBAMENTO_PARADO_5_ANOS")
                 .filtros(Map.of("fase", "EM_INSTRUCAO", "anosMinimos", 5))
                 .oficialAdmin(true)
@@ -110,7 +110,7 @@ final class RelatorioQuerySupport {
                 preencherProducaoConsultor(perfil, req, vistoriaRepository, linhas);
             }
             case "TOMBAMENTO_PARADO_5_ANOS" -> {
-                titulo = "Auditoria TCE — Processos de Tombamento em Instrução há mais de 5 anos";
+                titulo = "Monitoramento de Prazos — Processos de Tombamento em Instrução há mais de 5 anos";
                 colunas = List.of("numeroProcesso", "bemNome", "fase", "dataAbertura", "anosEmInstrucao");
                 preencherTombamentoParado(protecaoRepository, linhas);
             }
