@@ -111,9 +111,19 @@ public class DocumentoController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/publicos/{documentoId}/download")
+    public ResponseEntity<ByteArrayResource> downloadPublico(@PathVariable UUID documentoId) {
+        Documento documento = documentoService.buscarDocumentoPublico(documentoId);
+        return construirRespostaDownload(documento, documentoService.baixarArquivoPublico(documentoId));
+    }
+
     @GetMapping("/{documentoId}/download")
     public ResponseEntity<ByteArrayResource> download(@PathVariable UUID documentoId) {
         Documento documento = documentoService.buscarDocumento(documentoId);
+        return construirRespostaDownload(documento, documentoService.baixarArquivo(documentoId));
+    }
+
+    private ResponseEntity<ByteArrayResource> construirRespostaDownload(Documento documento, byte[] bytes) {
         MediaType mediaType;
         try {
             mediaType = documento.getMimeType() == null
@@ -127,6 +137,6 @@ public class DocumentoController {
                 .contentLength(documento.getTamanhoBytes() == null ? 0 : documento.getTamanhoBytes())
                 .header("Content-Disposition", "attachment; filename=\"" +
                         documento.getNomeArquivo().replace("\"", "") + "\"")
-                .body(new ByteArrayResource(documentoService.baixarArquivo(documentoId)));
+                .body(new ByteArrayResource(bytes));
     }
 }

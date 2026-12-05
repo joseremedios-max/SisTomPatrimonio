@@ -1,4 +1,5 @@
 import type { CamadaEspacialDTO } from '../../../types/dtos';
+import { FieldLabel } from '../../../components/forms/FieldLabel';
 import {
   IconAdminGeoGis,
   IconAdminVistorias,
@@ -22,6 +23,8 @@ interface GisSidebarProps {
   isAdmin: boolean;
   isConsultor: boolean;
   modoAjusteVertices: boolean;
+  tipoZonaCartografica: 'POLIGONAL_TOMBAMENTO' | 'AREA_ENTORNO';
+  onChangeTipoZonaCartografica: (zona: 'POLIGONAL_TOMBAMENTO' | 'AREA_ENTORNO') => void;
   onIniciarAjusteVertices: () => void;
   onSalvarVertices: () => void;
   onCancelarAjusteVertices: () => void;
@@ -45,6 +48,8 @@ export function GisSidebar({
   isAdmin,
   isConsultor,
   modoAjusteVertices,
+  tipoZonaCartografica,
+  onChangeTipoZonaCartografica,
   onIniciarAjusteVertices,
   onSalvarVertices,
   onCancelarAjusteVertices,
@@ -108,9 +113,16 @@ export function GisSidebar({
                     )}
                   </div>
                   <p className="mt-1 font-medium text-slate-800">{c.bemNome}</p>
-                  <p className="mt-1 font-mono text-[11px] text-slate-500">
-                    {c.latitudeExata.toFixed(6)}, {c.longitudeExata.toFixed(6)}
-                  </p>
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] text-slate-500">
+                      {c.latitudeExata.toFixed(6)}, {c.longitudeExata.toFixed(6)}
+                    </span>
+                    {c.poligonalTombamento && (
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                        {c.tipoZonaCartografica === 'AREA_ENTORNO' ? 'Entorno' : 'Tombamento'}
+                      </span>
+                    )}
+                  </div>
                 </button>
               </li>
             );
@@ -124,6 +136,29 @@ export function GisSidebar({
             <IconAdminGeoGis size={16} className="text-[#0F2C3D]" />
             <span>Poligonal de {camadaAtiva.bemCodigo}</span>
           </h3>
+
+          <div>
+            <FieldLabel
+              label="Tipo de Área Cartográfica"
+              required
+              className="mb-1 block text-[11px] font-semibold text-slate-600"
+            />
+            <select
+              value={tipoZonaCartografica}
+              onChange={(e) =>
+                onChangeTipoZonaCartografica(
+                  e.target.value as 'POLIGONAL_TOMBAMENTO' | 'AREA_ENTORNO'
+                )
+              }
+              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+            >
+              <option value="POLIGONAL_TOMBAMENTO">Perímetro Tombado (Poligonal)</option>
+              <option value="AREA_ENTORNO">Área de Entorno / Amortecimento</option>
+            </select>
+            <p className="mt-1 text-[11px] text-slate-500">
+              Para salvar uma nova poligonal, ajuste ao menos 3 vértices no mapa.
+            </p>
+          </div>
 
           {!modoAjusteVertices ? (
             <button
@@ -184,20 +219,34 @@ export function GisSidebar({
             <IconAdminVistorias size={16} className="text-emerald-800" />
             <span>GPS de Vistoria em Campo</span>
           </h3>
-          <input
-            type="text"
-            value={codigoVistoriaGps}
-            onChange={(e) => onChangeCodigoVistoriaGps(e.target.value)}
-            placeholder="Código da Vistoria"
-            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-          />
-          <input
-            type="text"
-            value={descricaoFotoGps}
-            onChange={(e) => onChangeDescricaoFotoGps(e.target.value)}
-            placeholder="Referência da foto capturada no local"
-            className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-          />
+          <div>
+            <FieldLabel
+              label="Código da Vistoria"
+              optional
+              className="mb-1 block text-[11px] font-semibold text-slate-700"
+            />
+            <input
+              type="text"
+              value={codigoVistoriaGps}
+              onChange={(e) => onChangeCodigoVistoriaGps(e.target.value)}
+              placeholder="VIST-CAMPO-2026 (padrão se vazio)"
+              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+            />
+          </div>
+          <div>
+            <FieldLabel
+              label="Referência da Foto"
+              optional
+              className="mb-1 block text-[11px] font-semibold text-slate-700"
+            />
+            <input
+              type="text"
+              value={descricaoFotoGps}
+              onChange={(e) => onChangeDescricaoFotoGps(e.target.value)}
+              placeholder="Descrição da evidência no local"
+              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+            />
+          </div>
           <button
             type="button"
             disabled={capturandoGps}

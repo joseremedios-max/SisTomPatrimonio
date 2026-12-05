@@ -36,11 +36,11 @@
 - `PUT /api/v1/configuracoes/{chave}`
 - `GET /api/v1/public/status-sistema`
 
-### `DashboardController` (58 linhas)
+### `DashboardController` (71 linhas)
 - `GET /api/v1/dashboard`
 - `GET /api/v1/dashboard/alertas`
 
-### `DocumentoController` (133 linhas)
+### `DocumentoController` (143 linhas)
 - `POST /api/v1/documentos`
 - `POST /api/v1/documentos/upload`
 - `GET /api/v1/documentos`
@@ -51,6 +51,7 @@
 - `PATCH /api/v1/documentos/{documentoId}/sobrepor-clamav`
 - `POST /api/v1/documentos/{documentoId}/solicitar-remocao`
 - `DELETE /api/v1/documentos/{documentoId}`
+- `GET /api/v1/documentos/publicos/{documentoId}/download`
 - `GET /api/v1/documentos/{documentoId}/download`
 
 ### `EventoBemController` (37 linhas)
@@ -106,10 +107,11 @@
 - `DELETE /api/v1/protecoes/{id}`
 - `GET /api/v1/protecoes/bem/{bemId}`
 
-### `PublicoController` (60 linhas)
+### `PublicoController` (68 linhas)
 - `GET /api/v1/bens-culturais/publicos`
 - `GET /api/v1/public/mapa-bens`
 - `GET /api/v1/bens-culturais/publicos/{codigo}`
+- `GET /api/v1/bens-culturais/publicos/{codigo}/dossie`
 - `GET /api/v1/territorial/municipios`
 
 ### `RelatoInconsistenciaController` (98 linhas)

@@ -38,12 +38,12 @@ Projetado para apoiar a gestão técnica da **SECMA** em alinhamento com os padr
 ### Inventário Vivo & Guardrails
 | Indicador | Valor Atual | Referência |
 | :--- | :--- | :--- |
-| **Arquivos monitorados (teto 450L)** | **344** arquivos · **0** violações (maior: `backend/src/main/java/br/com/SisTomPatrimonio/SisTomPatrimonio/services/VistoriaService.java` com 449L) | [REPO_CONTEXT.md](docs/generated/REPO_CONTEXT.md) |
-| **Controllers & Endpoints REST** | **19** controllers · **122** mapeamentos | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
-| **Services, Repositórios & Entidades** | **25** services · **17** repositórios · **19** entidades JPA | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
+| **Arquivos monitorados (teto 450L)** | **354** arquivos · **0** violações (maior: `frontend/src/pages/admin/BemCulturalWizardPage.tsx` com 450L) | [REPO_CONTEXT.md](docs/generated/REPO_CONTEXT.md) |
+| **Controllers & Endpoints REST** | **19** controllers · **124** mapeamentos | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
+| **Services, Repositórios & Entidades** | **26** services · **17** repositórios · **19** entidades JPA | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | **Migrations Flyway** | **3** scripts (`V1__estrutura_inicial_patrimonio_cultural.sql`, `V2__relatos_inconsistencia.sql`, `V3__tabelas_complementares_e_templates.sql`) | [REPO_CONTEXT.md](docs/generated/REPO_CONTEXT.md) |
-| **Frontend (`frontend/src/`)** | **165** arquivos · **28** rotas · 5 páginas públicas · 70 arquivos em `pages/admin/` | [FRONTEND_INDEX.md](docs/generated/FRONTEND_INDEX.md) |
-| **Suítes de Teste** | **33** arquivos de teste no backend · **4** suítes Vitest no frontend | `./scripts/verify.sh full` |
+| **Frontend (`frontend/src/`)** | **172** arquivos · **28** rotas · 5 páginas públicas · 72 arquivos em `pages/admin/` | [FRONTEND_INDEX.md](docs/generated/FRONTEND_INDEX.md) |
+| **Suítes de Teste** | **33** arquivos de teste no backend · **5** suítes Vitest no frontend | `./scripts/verify.sh full` |
 <!-- SIPMA:METRICS:END -->
 
 ---
@@ -195,14 +195,14 @@ As rotas de autenticação operam em `/api/usuarios` (`/autenticar`, `/refresh`,
 | `BemCulturalController` | 11 | `/api/v1/bens-culturais` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | `ConfiguracaoController` | 3 | `/api/v1/configuracoes`, `/api/v1/public` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | `DashboardController` | 2 | `/api/v1/dashboard` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
-| `DocumentoController` | 11 | `/api/v1/documentos` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
+| `DocumentoController` | 12 | `/api/v1/documentos` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | `EventoBemController` | 6 | `/api/eventos`, `/api/v1/eventos` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | `GisController` | 6 | `/api/v1/gis` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | `LegacyBemCulturalController` | 1 | `/api/bens` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | `LegacyDocumentoController` | 1 | `/api/documentos` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | `ProcessoJudicialController` | 22 | `/api/processos-judiciais`, `/api/v1/processos-judiciais` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | `ProtecaoController` | 5 | `/api/v1/protecoes` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
-| `PublicoController` | 4 | `/api/v1/bens-culturais`, `/api/v1/public`, `/api/v1/territorial` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
+| `PublicoController` | 5 | `/api/v1/bens-culturais`, `/api/v1/public`, `/api/v1/territorial` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | `RelatoInconsistenciaController` | 3 | `/api/v1/cadastros` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | `RelatorioController` | 8 | `/api/v1/relatorios` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | `RiscoController` | 5 | `/api/v1/risco` | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |

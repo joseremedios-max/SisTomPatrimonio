@@ -20,7 +20,7 @@ Antes de contribuir, leia o [guia de contribuição](CONTRIBUTING.md). As pipeli
 <!-- SIPMA:BACKEND_METRICS:START -->
 <!-- GERADO AUTOMATICAMENTE por scripts/generate-context.mjs. NAO EDITE A MAO. -->
 - **Runtime:** Java **17 LTS** · Spring Boot **3.5.16** · PostgreSQL 14 + PostGIS 3.3
-- **Inventário Live:** **19** controllers · **122** mapeamentos REST · **25** services · **17** repositórios · **19** entidades JPA · **31** DTOs · **33** arquivos de teste
+- **Inventário Live:** **19** controllers · **124** mapeamentos REST · **26** services · **17** repositórios · **19** entidades JPA · **32** DTOs · **33** arquivos de teste
 - **Migrations Flyway (3):** `V1__estrutura_inicial_patrimonio_cultural.sql (346 linhas)`, `V2__relatos_inconsistencia.sql (10 linhas)`, `V3__tabelas_complementares_e_templates.sql (36 linhas)`
 - **Índice completo de endpoints e entidades:** [docs/generated/BACKEND_INDEX.md](../docs/generated/BACKEND_INDEX.md)
 <!-- SIPMA:BACKEND_METRICS:END -->
@@ -80,14 +80,14 @@ Antes de contribuir, leia o [guia de contribuição](CONTRIBUTING.md). As pipeli
 | `BemCulturalController` | 11 | `/api/v1/bens-culturais` |
 | `ConfiguracaoController` | 3 | `/api/v1/configuracoes`, `/api/v1/public` |
 | `DashboardController` | 2 | `/api/v1/dashboard` |
-| `DocumentoController` | 11 | `/api/v1/documentos` |
+| `DocumentoController` | 12 | `/api/v1/documentos` |
 | `EventoBemController` | 6 | `/api/eventos`, `/api/v1/eventos` |
 | `GisController` | 6 | `/api/v1/gis` |
 | `LegacyBemCulturalController` | 1 | `/api/bens` |
 | `LegacyDocumentoController` | 1 | `/api/documentos` |
 | `ProcessoJudicialController` | 22 | `/api/processos-judiciais`, `/api/v1/processos-judiciais` |
 | `ProtecaoController` | 5 | `/api/v1/protecoes` |
-| `PublicoController` | 4 | `/api/v1/bens-culturais`, `/api/v1/public`, `/api/v1/territorial` |
+| `PublicoController` | 5 | `/api/v1/bens-culturais`, `/api/v1/public`, `/api/v1/territorial` |
 | `RelatoInconsistenciaController` | 3 | `/api/v1/cadastros` |
 | `RelatorioController` | 8 | `/api/v1/relatorios` |
 | `RiscoController` | 5 | `/api/v1/risco` |

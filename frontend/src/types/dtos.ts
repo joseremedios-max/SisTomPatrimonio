@@ -387,6 +387,7 @@ export interface CamadaEspacialDTO {
   sigilosoArqueologico: boolean;
   datum: string;
   tipoFeicao: string;
+  tipoZonaCartografica?: string;
   poligonalTombamento?: {
     type: string;
     coordinates: unknown;

@@ -14,17 +14,27 @@ import {
   SipmaLogoMark,
 } from '../../../components/icons/SipmaIcons';
 
+const DEV_CREDENCIAL_INICIAL = import.meta.env.DEV
+  ? { email: 'tecnico@local.test', senha: 'Tecnico@12345' }
+  : { email: '', senha: '' };
+
+const DEV_ACESSOS_RAPIDOS = import.meta.env.DEV
+  ? [
+      { label: 'Técnico (IPHAN/SECMA)', email: 'tecnico@local.test', senha: 'Tecnico@12345' },
+      { label: 'Admin Geral (SECMA)', email: 'admin@local.test', senha: 'Admin@12345' },
+    ]
+  : [];
+
 export default function LoginPage() {
   const { login, carregando } = useAuth();
   const navigate = useNavigate();
   const [erro, setErro] = useState('');
+  const [email, setEmail] = useState(DEV_CREDENCIAL_INICIAL.email);
+  const [senha, setSenha] = useState(DEV_CREDENCIAL_INICIAL.senha);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setErro('');
-    const data = new FormData(event.currentTarget);
-    const email = String(data.get('email') || '');
-    const senha = String(data.get('senha') || '');
 
     try {
       const autenticado = await login(email, senha);
@@ -190,6 +200,8 @@ export default function LoginPage() {
                   id="login-email"
                   name="email"
                   type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   placeholder="servidor@secma.ma.gov.br"
                   required
                 />
@@ -214,6 +226,8 @@ export default function LoginPage() {
                   id="login-senha"
                   name="senha"
                   type="password"
+                  value={senha}
+                  onChange={(e) => setSenha(e.target.value)}
                   placeholder="••••••••••••"
                   required
                 />
@@ -227,6 +241,36 @@ export default function LoginPage() {
             >
               {carregando ? 'Entrando...' : 'Entrar'}
             </Button>
+
+            {import.meta.env.DEV && DEV_ACESSOS_RAPIDOS.length > 0 && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs">
+                <p className="font-bold text-emerald-950">
+                  Ambiente Dev: credencial técnica pré-preenchida
+                </p>
+                <p className="mt-0.5 text-emerald-800">
+                  Clique em <strong>Entrar</strong> ou alterne o perfil de teste:
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {DEV_ACESSOS_RAPIDOS.map((item) => (
+                    <button
+                      key={item.email}
+                      type="button"
+                      onClick={() => {
+                        setEmail(item.email);
+                        setSenha(item.senha);
+                      }}
+                      className={`rounded-lg border px-2.5 py-1 font-semibold transition ${
+                        email === item.email
+                          ? 'border-emerald-700 bg-emerald-700 text-white'
+                          : 'border-emerald-300 bg-white text-emerald-900 hover:bg-emerald-100'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="border-t border-slate-100 pt-4 text-center space-y-1.5">
               <p className="text-xs text-slate-500">

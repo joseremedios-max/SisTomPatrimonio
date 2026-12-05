@@ -55,9 +55,14 @@ export function useProtecaoManager() {
       const r = await api.get<PageDTO<BemCulturalDTO>>('/v1/bens-culturais', {
         params: { size: 100 },
       });
-      setBens(r.data.content);
-      if (!bemId && r.data.content[0]?.id) {
-        setBemId(r.data.content[0].id);
+      const listaOrdenada = [...r.data.content].sort((a, b) => {
+        const prioridade = (status?: string) =>
+          status === 'PUBLICADO' || status === 'TOMBADO' ? 0 : status === 'EM_REVISAO' ? 1 : 2;
+        return prioridade(a.status) - prioridade(b.status);
+      });
+      setBens(listaOrdenada);
+      if (!bemId && listaOrdenada[0]?.id) {
+        setBemId(listaOrdenada[0].id);
       }
     } catch (e) {
       setErro((e as Error).message);

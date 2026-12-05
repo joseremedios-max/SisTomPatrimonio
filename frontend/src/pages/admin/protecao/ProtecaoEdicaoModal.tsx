@@ -1,6 +1,12 @@
 import type { FormEvent } from 'react';
+import { FieldLabel, FormRequiredLegend } from '../../../components/forms/FieldLabel';
 import { Input } from '../../../components/ui/Input';
 import { IconSalvarLocal } from '../../../components/icons/SipmaIcons';
+import {
+  LIVROS_REGISTRO_IMATERIAIS,
+  LIVROS_TOMBO_MATERIAIS,
+  TODOS_LIVROS_OFICIAIS,
+} from './livrosTombo';
 import type { Protecao } from './types';
 
 type ProtecaoEdicaoModalProps = {
@@ -86,9 +92,11 @@ export function ProtecaoEdicaoModal({
           </button>
         </div>
 
+        <FormRequiredLegend extraHint="Livro, Ato Normativo e Inscrição tornam-se obrigatórios na fase HOMOLOGADO." />
+
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Esfera</label>
+            <FieldLabel label="Esfera" required />
             <select
               value={editEsfera}
               onChange={(e) => onChangeEditEsfera(e.target.value)}
@@ -102,9 +110,7 @@ export function ProtecaoEdicaoModal({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Tipo de Proteção
-            </label>
+            <FieldLabel label="Tipo de Proteção" required />
             <select
               value={editTipoProtecao}
               onChange={(e) => onChangeEditTipoProtecao(e.target.value)}
@@ -117,9 +123,7 @@ export function ProtecaoEdicaoModal({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Fase Processual
-            </label>
+            <FieldLabel label="Fase Processual" required />
             <select
               value={editFase}
               onChange={(e) => onChangeEditFase(e.target.value)}
@@ -135,20 +139,43 @@ export function ProtecaoEdicaoModal({
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Livro do Tombo / Registro {editFase === 'HOMOLOGADO' ? '*' : ''}
-            </label>
-            <Input
+            <FieldLabel
+              label="Livro do Tombo / Registro"
+              required={editFase === 'HOMOLOGADO'}
+              optional={editFase !== 'HOMOLOGADO'}
+            />
+            <select
               value={editLivroTombo}
               onChange={(e) => onChangeEditLivroTombo(e.target.value)}
-              placeholder="Ex.: Livro do Tombo Histórico e Etnográfico"
               required={editFase === 'HOMOLOGADO'}
-            />
+              className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800"
+            >
+              <option value="">Selecione o Livro oficial...</option>
+              <optgroup label="Livros do Tombo (Decreto-Lei nº 25/1937)">
+                {LIVROS_TOMBO_MATERIAIS.map((livro) => (
+                  <option key={livro} value={livro}>
+                    {livro}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Livros de Registro Imaterial (Decreto nº 3.551/2000)">
+                {LIVROS_REGISTRO_IMATERIAIS.map((livro) => (
+                  <option key={livro} value={livro}>
+                    {livro}
+                  </option>
+                ))}
+              </optgroup>
+              {editLivroTombo && !TODOS_LIVROS_OFICIAIS.includes(editLivroTombo as never) && (
+                <option value={editLivroTombo}>{editLivroTombo}</option>
+              )}
+            </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Ato Normativo Definitivo {editFase === 'HOMOLOGADO' ? '*' : ''}
-            </label>
+            <FieldLabel
+              label="Ato Normativo Definitivo"
+              required={editFase === 'HOMOLOGADO'}
+              optional={editFase !== 'HOMOLOGADO'}
+            />
             <Input
               value={editAtoNormativo}
               onChange={(e) => onChangeEditAtoNormativo(e.target.value)}
@@ -160,9 +187,11 @@ export function ProtecaoEdicaoModal({
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Nº de Inscrição no Livro {editFase === 'HOMOLOGADO' ? '*' : ''}
-            </label>
+            <FieldLabel
+              label="Nº de Inscrição no Livro"
+              required={editFase === 'HOMOLOGADO'}
+              optional={editFase !== 'HOMOLOGADO'}
+            />
             <Input
               value={editNumeroInscricao}
               onChange={(e) => onChangeEditNumeroInscricao(e.target.value)}
@@ -171,7 +200,7 @@ export function ProtecaoEdicaoModal({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">Folha</label>
+            <FieldLabel label="Folha" optional />
             <Input
               value={editFolha}
               onChange={(e) => onChangeEditFolha(e.target.value)}
@@ -181,9 +210,7 @@ export function ProtecaoEdicaoModal({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-700">
-            Parecer Técnico / Despacho de Instrução
-          </label>
+          <FieldLabel label="Parecer Técnico / Despacho de Instrução" optional />
           <textarea
             value={editObservacao}
             onChange={(e) => onChangeEditObservacao(e.target.value)}

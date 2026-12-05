@@ -1,10 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   ClassificacaoSeguranca,
   NaturezaBem,
   StatusBemCultural,
-  type BemCulturalDTO,
 } from '../../types/dtos';
 import { useBemCultural } from '../../hooks/useBemCultural';
 import { useAuth } from '../../hooks/useAuth';
@@ -18,9 +17,13 @@ import {
 import { IconSetaDireita, IconSetaEsquerda } from '../../components/icons/SipmaIcons';
 import { WizardHeader } from './wizard/WizardHeader';
 import { WizardStepsContent } from './wizard/WizardStepsContent';
+import { WizardSuccessView } from './wizard/WizardSuccessView';
 import {
   ETAPAS_WIZARD,
+  montarPayloadBemWizard,
   normalizarDadosEspecificos,
+  resolverEtapaInicialSegura,
+  validarEtapaWizard,
   type CampoValor,
   type DadosCadastro,
 } from './wizard/wizardHelpers';
@@ -126,9 +129,17 @@ export const BemCulturalWizardPage = () => {
       const draft = await carregarRascunhoWizard(draftKey);
       if (!ativo) return;
       if (draft) {
-        setEtapa(draft.etapa || etapaInicialServidor || 1);
-        setCodigo(draft.codigo || '');
-        setNome(draft.nome || '');
+        const codigoDraft = draft.codigo || '';
+        const nomeDraft = draft.nome || '';
+        setEtapa(
+          resolverEtapaInicialSegura(
+            draft.etapa || etapaInicialServidor || 1,
+            codigoDraft,
+            nomeDraft,
+          ),
+        );
+        setCodigo(codigoDraft);
+        setNome(nomeDraft);
         setNatureza(draft.natureza || NaturezaBem.MATERIAL_EDIFICADO);
         setClassificacao(draft.classificacao || ClassificacaoSeguranca.INTERNA);
         setOrganizacaoResponsavelId(draft.organizacaoResponsavelId || '');
@@ -193,27 +204,44 @@ export const BemCulturalWizardPage = () => {
   const alterar = (campo: string, valorCampo: CampoValor) =>
     setDados((anterior) => ({ ...anterior, [campo]: valorCampo }));
 
+  const irParaEtapa = (numeroEtapa: number) => {
+    if (numeroEtapa > 1) {
+      const erroEtapa = validarEtapaWizard(numeroEtapa, codigo, nome);
+      if (erroEtapa) {
+        setEtapa(1);
+        setErroOperacao(erroEtapa);
+        return;
+      }
+    }
+    setErroOperacao(null);
+    setEtapa(Math.max(1, Math.min(numeroEtapa, ETAPAS_WIZARD.length)));
+  };
+
   const avancar = () => {
+    const erroEtapa = validarEtapaWizard(etapa, codigo, nome);
+    if (erroEtapa) {
+      setEtapa(1);
+      setErroOperacao(erroEtapa);
+      return;
+    }
+    setErroOperacao(null);
     const proximaEtapa = Math.min(etapa + 1, ETAPAS_WIZARD.length);
     setEtapa(proximaEtapa);
 
     if (codigo.trim() && nome.trim() && statusAtual !== StatusBemCultural.PUBLICADO) {
-      const latNum = dados.latitude ? Number(dados.latitude) : undefined;
-      const lngNum = dados.longitude ? Number(dados.longitude) : undefined;
-      const payloadSync: BemCulturalDTO = {
+      const payloadSync = montarPayloadBemWizard({
         codigo,
         nome,
         natureza,
         resumoPublico,
         descricao,
-        observacoesInternas: observacoesInternas || String(dados.observacoesHistorico ?? ''),
+        observacoesInternas,
         classificacao,
         status: StatusBemCultural.EM_PREENCHIMENTO,
-        organizacaoResponsavelId: organizacaoResponsavelId.trim() || undefined,
-        latitude: latNum !== undefined && !Number.isNaN(latNum) ? latNum : undefined,
-        longitude: lngNum !== undefined && !Number.isNaN(lngNum) ? lngNum : undefined,
-        dadosEspecificos: { ...dados, etapaAtualWizard: etapa },
-      };
+        organizacaoResponsavelId,
+        dados,
+        extraDados: { etapaAtualWizard: etapa },
+      });
 
       void bemCulturalService
         .sincronizarEtapa(payloadSync, etapa, idSincronizadoServidor || bemIdEdicao)
@@ -249,24 +277,25 @@ export const BemCulturalWizardPage = () => {
   const enviar = async (event: FormEvent) => {
     event.preventDefault();
     setErroOperacao(null);
+    const erroEtapaUm = validarEtapaWizard(1, codigo, nome);
+    if (erroEtapaUm) {
+      setEtapa(1);
+      setErroOperacao(erroEtapaUm);
+      return;
+    }
 
-    const latNum = dados.latitude ? Number(dados.latitude) : undefined;
-    const lngNum = dados.longitude ? Number(dados.longitude) : undefined;
-
-    const payload: BemCulturalDTO = {
+    const payload = montarPayloadBemWizard({
       codigo,
       nome,
       natureza,
       resumoPublico,
       descricao,
-      observacoesInternas: observacoesInternas || String(dados.observacoesHistorico ?? ''),
+      observacoesInternas,
       classificacao,
       status: publicarDiretoAdmin && isAdmin ? StatusBemCultural.PUBLICADO : statusAtual,
-      organizacaoResponsavelId: organizacaoResponsavelId.trim() || undefined,
-      latitude: latNum !== undefined && !Number.isNaN(latNum) ? latNum : undefined,
-      longitude: lngNum !== undefined && !Number.isNaN(lngNum) ? lngNum : undefined,
-      dadosEspecificos: dados,
-    };
+      organizacaoResponsavelId,
+      dados,
+    });
 
     try {
       const registroSalvo =
@@ -327,7 +356,7 @@ export const BemCulturalWizardPage = () => {
         ultimoSyncServidor={ultimoSyncServidor}
         ultimoSaveLocal={ultimoSaveLocal}
         etapaResgatadaServidor={etapaResgatadaServidor}
-        onSelectEtapa={setEtapa}
+        onSelectEtapa={irParaEtapa}
         onReiniciar={reiniciar}
         onExcluir={() => void handleExcluirNoWizard()}
       />
@@ -343,31 +372,12 @@ export const BemCulturalWizardPage = () => {
           Carregando dados das 10 etapas do bem cultural...
         </div>
       ) : sucesso ? (
-        <div className="space-y-3 rounded border border-green-200 bg-green-50 p-6 text-center">
-          <h2 className="text-lg font-bold text-green-800">
-            {modoEdicao ? 'Cadastro atualizado com sucesso' : 'Bem cultural cadastrado com sucesso'}
-          </h2>
-          <p className="text-sm text-green-700">
-            {mensagemSucesso || `O registro ${codigo} foi salvo como rascunho.`}
-          </p>
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Link
-              to="/admin/bens"
-              className="rounded bg-[#0F2C3D] px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-            >
-              Voltar para o Acervo Cultural
-            </Link>
-            {!modoEdicao && (
-              <button
-                type="button"
-                onClick={reiniciar}
-                className="rounded bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800"
-              >
-                Cadastrar novo bem
-              </button>
-            )}
-          </div>
-        </div>
+        <WizardSuccessView
+          modoEdicao={modoEdicao}
+          codigo={codigo}
+          mensagemSucesso={mensagemSucesso}
+          onReiniciar={reiniciar}
+        />
       ) : (
         <form onSubmit={enviar} className="space-y-6">
           <WizardStepsContent

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, type FormEvent } from 'react';
+import { FieldLabel, FormRequiredLegend } from '../../../components/forms/FieldLabel';
 import { IconAdminRisco, IconAdminVistorias } from '../../../components/icons/SipmaIcons';
 import type {
   BemCulturalDTO,
@@ -14,6 +15,10 @@ interface CriarOrdemServicoFormProps {
   responsaveis: ResponsavelVistoriaDTO[];
   filtroNivelRisco: FiltroNivelRisco;
   onChangeFiltroNivelRisco: (nivel: FiltroNivelRisco) => void;
+  bemPreSelecionadoId?: string;
+  origemAlertaInicial?: string;
+  nivelInicial?: string;
+  resumoAlertaInicial?: string;
   agendarVistoria: (dados: Partial<VistoriaDTO>) => Promise<VistoriaDTO>;
   onEmergenciaCriada: (vistoriaId: string) => void;
   onMensagemOperacao: (mensagem: string | null) => void;
@@ -27,6 +32,10 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
   responsaveis,
   filtroNivelRisco,
   onChangeFiltroNivelRisco,
+  bemPreSelecionadoId,
+  origemAlertaInicial,
+  nivelInicial,
+  resumoAlertaInicial,
   agendarVistoria,
   onEmergenciaCriada,
   onMensagemOperacao,
@@ -42,10 +51,25 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
   const [patologiaEmergenciaTipo, setPatologiaEmergenciaTipo] = useState('');
 
   useEffect(() => {
+    if (bemPreSelecionadoId && bens.some((b) => b.id === bemPreSelecionadoId)) {
+      setNovoBemId(bemPreSelecionadoId);
+      setNovoCodigo((prev) =>
+        prev
+          ? prev
+          : `VIST-${origemAlertaInicial === 'OUVIDORIA' ? 'OUV' : 'ALT'}-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 900) + 100)}`
+      );
+      if (nivelInicial && ['BAIXO', 'MEDIO', 'ALTO', 'CRITICO'].includes(nivelInicial)) {
+        setNovoNivelRisco(nivelInicial as NivelRisco);
+      }
+      if (resumoAlertaInicial) {
+        setResumoEmergencia((prev) => prev || resumoAlertaInicial);
+      }
+      return;
+    }
     if (!novoBemId && bens.length > 0 && bens[0].id) {
       setNovoBemId(bens[0].id);
     }
-  }, [bens, novoBemId]);
+  }, [bens, novoBemId, bemPreSelecionadoId, origemAlertaInicial, nivelInicial, resumoAlertaInicial]);
 
   const handleMudarNivelRiscoPreliminar = (valor: string) => {
     if (valor === 'TODOS') {
@@ -83,7 +107,7 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
         situacaoConservacao: ehEmergencia ? 'PRECARIO' : 'REGULAR',
         agendadaEm: new Date().toISOString(),
         emergencia: ehEmergencia,
-        resumo: ehEmergencia ? resumoEmergencia.trim() : undefined,
+        resumo: ehEmergencia ? resumoEmergencia.trim() : resumoAlertaInicial?.trim() || undefined,
         recomendacao: ehEmergencia ? recomendacaoEmergencia.trim() : undefined,
         patologias:
           ehEmergencia && patologiaEmergenciaTipo.trim()
@@ -130,6 +154,11 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
           <h2 className="text-xs font-bold uppercase tracking-wider text-gray-700">
             1. Criar Ordem de Serviço (Agendamento e Delegação) / Laudo de Emergência
           </h2>
+          {bemPreSelecionadoId && resumoAlertaInicial && (
+            <p className="mt-1 text-xs font-semibold text-amber-800">
+              Pré-preenchido via {origemAlertaInicial || 'Alerta de Conservação'}: {resumoAlertaInicial}
+            </p>
+          )}
           {filtroNivelRisco !== 'TODOS' && (
             <span className="text-xs text-blue-700 font-medium">
               Filtro ativo na listagem abaixo: Risco <strong>{filtroNivelRisco}</strong>
@@ -168,11 +197,15 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
         )}
       </div>
 
+      <FormRequiredLegend />
+
       <div className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
         <div>
-          <label className="block text-xs font-semibold text-gray-700 mb-1">
-            Código da Vistoria / O.S.
-          </label>
+          <FieldLabel
+            label="Código da Vistoria / O.S."
+            required
+            className="block text-xs font-semibold text-gray-700 mb-1"
+          />
           <input
             type="text"
             required
@@ -185,7 +218,11 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-gray-700 mb-1">Bem Cultural</label>
+          <FieldLabel
+            label="Bem Cultural"
+            required
+            className="block text-xs font-semibold text-gray-700 mb-1"
+          />
           <select
             required
             value={novoBemId}
@@ -200,12 +237,12 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
           </select>
         </div>
         <div>
-          <label
+          <FieldLabel
             htmlFor="select-responsavel-delegado"
+            label="Delegar Responsável"
+            optional
             className="block text-xs font-semibold text-gray-700 mb-1"
-          >
-            Delegar Responsável (Técnico / Consultor)
-          </label>
+          />
           <select
             id="select-responsavel-delegado"
             value={novoResponsavelId}
@@ -225,12 +262,12 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
           </select>
         </div>
         <div>
-          <label
+          <FieldLabel
             htmlFor="select-nivel-risco-preliminar"
+            label="Nível de Risco Preliminar"
+            required
             className="block text-xs font-semibold text-gray-700 mb-1"
-          >
-            Nível de Risco Preliminar
-          </label>
+          />
           <select
             id="select-nivel-risco-preliminar"
             data-testid="select-nivel-risco-preliminar"
@@ -262,9 +299,11 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
       {isAdmin && modoCriacaoAdmin === 'LAUDO_EMERGENCIA' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-red-100 bg-red-50/40 p-3 rounded-lg">
           <div>
-            <label className="block text-xs font-bold text-red-900 mb-1">
-              Patologia / Ocorrência Grave Constatada
-            </label>
+            <FieldLabel
+              label="Patologia / Ocorrência Grave"
+              optional
+              className="block text-xs font-bold text-red-900 mb-1"
+            />
             <input
               type="text"
               placeholder="Ex: Risco iminente de desabamento de beiral"
@@ -274,9 +313,11 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-red-900 mb-1">
-              Resumo da Denúncia / Evidências Recebidas *
-            </label>
+            <FieldLabel
+              label="Resumo da Denúncia / Evidências Recebidas"
+              required
+              className="block text-xs font-bold text-red-900 mb-1"
+            />
             <input
               type="text"
               required
@@ -287,9 +328,11 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-red-900 mb-1">
-              Medida Emergencial Determinada pelo ADMIN *
-            </label>
+            <FieldLabel
+              label="Medida Emergencial Determinada pelo ADMIN"
+              required
+              className="block text-xs font-bold text-red-900 mb-1"
+            />
             <input
               type="text"
               required

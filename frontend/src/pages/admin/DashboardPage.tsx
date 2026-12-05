@@ -83,7 +83,7 @@ export default function DashboardPage() {
     {
       label: 'Vistorias pendentes',
       value: dashboard.vistoriasPendentes,
-      sub: 'Inspeções de Campo & PWA',
+      sub: 'Inspeções de campo agendadas',
       icon: <IconAdminVistorias size={22} />,
       cor: 'bg-amber-50 text-amber-900 border-amber-200',
       link: '/admin/vistorias',
@@ -196,7 +196,7 @@ export default function DashboardPage() {
             </span>
             <div>
               <h2 className="text-sm font-bold text-slate-900">Cadastrar Bem Cultural</h2>
-              <p className="text-xs text-slate-500">Wizard de 10 etapas com auto-save IndexedDB</p>
+              <p className="text-xs text-slate-500">Cadastro em 10 etapas com salvamento automático</p>
             </div>
           </Link>
         ) : (
@@ -223,7 +223,7 @@ export default function DashboardPage() {
           </span>
           <div>
             <h2 className="text-sm font-bold text-slate-900">Cartografia &amp; Poligonais GIS</h2>
-            <p className="text-xs text-slate-500">SIRGAS 2000 · Mapa territorial PostGIS</p>
+            <p className="text-xs text-slate-500">Perímetros tombados e entorno (SIRGAS 2000)</p>
           </div>
         </Link>
 
@@ -273,12 +273,12 @@ export default function DashboardPage() {
           <ul className="mt-4 space-y-2.5">
             {alertas.map((alerta) => (
               <li
-                key={`${alerta.referenciaId}-${alerta.tipo}`}
+                key={`${alerta.referenciaId}-${alerta.tipo}-${alerta.mensagem}`}
                 className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-sm font-medium text-amber-950"
               >
                 <span>{alerta.mensagem}</span>
-                <span className="shrink-0 rounded bg-amber-200/70 px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-amber-900">
-                  {alerta.tipo}
+                <span className="shrink-0 rounded bg-amber-200/70 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
+                  {alerta.tipo === 'PROCESSO_JUDICIAL' ? 'Ação Judicial' : 'Risco de Conservação'}
                 </span>
               </li>
             ))}

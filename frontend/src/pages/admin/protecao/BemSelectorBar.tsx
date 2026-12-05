@@ -1,5 +1,6 @@
 import type { BemCulturalDTO } from '../../../types/dtos';
 import { IconAzulejoColonial, IconSincronizarPwa } from '../../../components/icons/SipmaIcons';
+import { formatarNatureza, formatarStatusBem } from '../../../utils/formatters';
 
 type BemSelectorBarProps = {
   bens: BemCulturalDTO[];
@@ -38,7 +39,7 @@ export function BemSelectorBar({
                   : 'bg-amber-100 text-amber-900'
               }`}
             >
-              Status do Bem: {bemSelecionado.status ?? 'RASCUNHO'}
+              Status do Bem: {formatarStatusBem(bemSelecionado.status)}
             </span>
           </div>
         )}
@@ -53,7 +54,7 @@ export function BemSelectorBar({
         >
           {bens.map((bem) => (
             <option key={bem.id} value={bem.id}>
-              {bem.codigo} — {bem.nome} ({bem.natureza} · Status: {bem.status ?? 'PUBLICADO'})
+              {bem.codigo} — {bem.nome} ({formatarNatureza(bem.natureza)} · {formatarStatusBem(bem.status)})
             </option>
           ))}
         </select>

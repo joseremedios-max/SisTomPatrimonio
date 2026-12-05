@@ -1,6 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
+import { formatarPerfil } from '../utils/formatters';
 import { AdminSidebarContent } from './AdminSidebarContent';
 import {
   IconSetaNordeste,
@@ -87,7 +88,7 @@ export const AdminLayout: React.FC = () => {
             <div className="hidden items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-1.5 text-emerald-950 md:flex">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
               <span>
-                Sessão RBAC Ativa: <strong className="font-bold">{usuario?.perfil}</strong>
+                Perfil ativo: <strong className="font-bold">{formatarPerfil(usuario?.perfil)}</strong>
               </span>
             </div>
           </div>

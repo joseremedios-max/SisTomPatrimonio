@@ -35,13 +35,26 @@ public class DashboardController {
 
     @GetMapping("/alertas")
     public List<AlertaDTO> alertas() {
-        var alertasRisco = vistoriaRepository.findByNivelRiscoIn(List.of("ALTO", "CRITICO")).stream()
-                .map(v -> AlertaDTO.builder()
-                        .tipo("RISCO_CONSERVACAO")
-                        .severidade("CRITICO".equalsIgnoreCase(v.getNivelRisco()) ? "CRITICA" : "ALTA")
-                        .mensagem("Bem em situação de risco: " + v.getBem().getNome())
-                        .referenciaId(v.getBem().getId())
-                        .build())
+        var vistoriasPorBem = vistoriaRepository.findByNivelRiscoIn(List.of("ALTO", "CRITICO")).stream()
+                .collect(java.util.stream.Collectors.groupingBy(
+                        v -> v.getBem().getId(),
+                        java.util.LinkedHashMap::new,
+                        java.util.stream.Collectors.toList()));
+        var alertasRisco = vistoriasPorBem.values().stream()
+                .map(lista -> {
+                    var primeira = lista.get(0);
+                    boolean critico = lista.stream().anyMatch(v -> "CRITICO".equalsIgnoreCase(v.getNivelRisco()));
+                    String rotuloNivel = critico ? "Crítico" : "Alto";
+                    String detalhe = lista.size() == 1
+                            ? "Risco " + rotuloNivel + ": " + primeira.getBem().getNome() + " (Vistoria " + primeira.getCodigo() + ")"
+                            : "Risco " + rotuloNivel + ": " + primeira.getBem().getNome() + " (" + lista.size() + " vistorias em alerta)";
+                    return AlertaDTO.builder()
+                            .tipo("RISCO_CONSERVACAO")
+                            .severidade(critico ? "CRITICA" : "ALTA")
+                            .mensagem(detalhe)
+                            .referenciaId(primeira.getBem().getId())
+                            .build();
+                })
                 .toList();
         var alertasProcessuais = processoRepository.findAll().stream()
                 .filter(processo -> processo.getDataEncerramento() == null)

@@ -1,10 +1,12 @@
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   IconAdminRisco,
   IconCadeado,
   IconEscudoOuvidoria,
   IconSincronizarPwa,
 } from '../../components/icons/SipmaIcons';
+import { formatarPerfil } from '../../utils/formatters';
 import { CriarOrdemServicoForm } from './vistorias/CriarOrdemServicoForm';
 import { LaudoFormularioPanel } from './vistorias/LaudoFormularioPanel';
 import { LaudoVisualizacaoPanel } from './vistorias/LaudoVisualizacaoPanel';
@@ -16,6 +18,12 @@ import { useVistoriasPage } from './vistorias/useVistoriasPage';
 import { VistoriasLista } from './vistorias/VistoriasLista';
 
 export const VistoriasPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const bemIdOrigemParam = searchParams.get('bemId') || undefined;
+  const origemAlertaParam = searchParams.get('origem') || undefined;
+  const nivelAlertaParam = searchParams.get('nivel') || undefined;
+  const resumoAlertaParam = searchParams.get('resumo') || undefined;
+
   const {
     usuario,
     isAdmin,
@@ -91,18 +99,17 @@ export const VistoriasPage: React.FC = () => {
       <div className="flex flex-wrap justify-between items-center gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">
-            Módulo de Vistorias Técnicas e Fiscalização
+            Vistorias Técnicas e Fiscalização
           </h1>
           <p className="text-sm text-gray-600">
-            Coordenação de Ordens de Serviço, delegação para Técnicos/Consultores, revisão QA da
-            Matriz de Patologias e monitoramento de sincronização Offline PWA
+            Agendamento de ordens de serviço, delegação de campo, registro de patologias e laudos de conservação.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setOnline((prev) => !prev)}
-            title="Simular alternância entre Modo Online e Modo Campo Offline (PWA IndexedDB)"
+            title="Alternar entre envio imediato e salvamento offline neste dispositivo"
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition ${
               online
                 ? 'bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-200'
@@ -110,7 +117,7 @@ export const VistoriasPage: React.FC = () => {
             }`}
           >
             <IconSincronizarPwa size={14} />
-            <span>{online ? 'Online (Conectado)' : 'Modo Campo Offline (PWA IndexedDB)'}</span>
+            <span>{online ? 'Online (Conectado)' : 'Modo Campo Offline'}</span>
           </button>
           {laudosOffline.length > 0 && (
             <button
@@ -119,7 +126,7 @@ export const VistoriasPage: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 text-white text-xs font-semibold rounded hover:bg-amber-700 shadow-sm"
             >
               <IconSincronizarPwa size={14} />
-              <span>Sincronizar ({laudosOffline.length}) de offline_laudos</span>
+              <span>Enviar ({laudosOffline.length}) laudo(s) salvo(s) offline</span>
             </button>
           )}
         </div>
@@ -164,42 +171,29 @@ export const VistoriasPage: React.FC = () => {
         </div>
       )}
 
-      {/* MATRIZ DE GOVERNANÇA RBAC DO PERFIL ATIVO (CONSULTOR / TECNICO / ADMIN) */}
       <div
         data-testid="banner-rbac-vistorias"
-        className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2"
+        className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2 shadow-sm"
       >
         <div className="flex flex-wrap items-center gap-1.5">
-          <IconCadeado size={15} className="text-[#0F2C3D]" />
-          <span className="font-bold uppercase tracking-wider text-[#0F2C3D]">
-            Controle de Acesso RBAC ({usuario?.perfil || 'OPERACIONAL'}):
+          <IconCadeado size={14} className="text-[#0F2C3D]" />
+          <span className="font-bold text-slate-900">
+            Perfil ativo: {formatarPerfil(usuario?.perfil)} ·
           </span>{' '}
           {isConsultor ? (
             <span>
-              <strong>Criar:</strong> Permitido (laudos de campo e Matriz de Patologias online/PWA) ·{' '}
-              <strong>Editar:</strong> Restrito a rascunhos e fila local (IndexedDB) — bloqueado após
-              consolidação no servidor (anti-fraude) · <strong>Remover:</strong> Bloqueado no
-              servidor (permitido apenas descartar rascunhos locais no dispositivo).
+              Registra laudos em campo (online ou offline) e edita rascunhos antes do envio final.
             </span>
           ) : isTecnico ? (
             <span>
-              <strong>Criar:</strong> Permitido (agendamentos e laudos próprios) ·{' '}
-              <strong>Editar (Amplo):</strong> Edita próprios laudos e revisa/complementa laudos de
-              Consultores · <strong>Remover (Restrito):</strong> Remove laudos por erro/duplicidade
-              com responsabilização técnica na Trilha de Auditoria.
+              Agenda vistorias, preenche e revisa laudos técnicos e pode remover duplicidades em auditoria.
             </span>
           ) : (
             <span>
-              <strong>Criar (Irrestrito):</strong> Ordens de Serviço, delegação e Laudos de
-              Emergência · <strong>Editar (Irrestrito):</strong> Revisão QA de qualquer laudo e
-              status PWA · <strong>Remover (Irrestrito):</strong> Exclusão Lógica (Soft Delete)
-              selada na Trilha de Auditoria.
+              Coordenação completa: delegação de equipe, emissão de laudo emergencial, validação e auditoria.
             </span>
           )}
         </div>
-        <span className="rounded bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-800">
-          JURIDICO e LEITOR: Bloqueados nesta rota (acesso consultivo via Dashboard/Acervo/Risco)
-        </span>
       </div>
 
       {/* FILA DE RASCUNHOS LOCAIS NO DISPOSITIVO MÓVEL (IndexedDB — Editável e Descartável pelo CONSULTOR antes de sincronizar) */}
@@ -256,6 +250,10 @@ export const VistoriasPage: React.FC = () => {
         responsaveis={responsaveis}
         filtroNivelRisco={filtroNivelRisco}
         onChangeFiltroNivelRisco={setFiltroNivelRisco}
+        bemPreSelecionadoId={bemIdOrigemParam}
+        origemAlertaInicial={origemAlertaParam}
+        nivelInicial={nivelAlertaParam}
+        resumoAlertaInicial={resumoAlertaParam}
         agendarVistoria={agendarVistoria}
         onEmergenciaCriada={(id) => {
           setSelectedVistoriaId(id);

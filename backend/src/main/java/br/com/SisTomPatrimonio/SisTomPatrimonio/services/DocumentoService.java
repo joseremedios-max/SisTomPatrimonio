@@ -256,6 +256,24 @@ public class DocumentoService {
     }
 
     @Transactional(readOnly = true)
+    public Documento buscarDocumentoPublico(UUID documentoId) {
+        Documento doc = DocumentoLifecycleHelper.buscarDocumentoAtivo(documentoRepository, documentoId);
+        if (!Boolean.TRUE.equals(doc.getPublicacaoAutorizada())
+                || DocumentoSecurityHelper.isDocumentoSigiloso(doc)
+                || "REJEITADO".equalsIgnoreCase(doc.getStatusValidacao())) {
+            throw new AccessDeniedException(
+                    "Download público bloqueado: documento não autorizado para divulgação pública.");
+        }
+        return doc;
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] baixarArquivoPublico(UUID documentoId) {
+        Documento documento = buscarDocumentoPublico(documentoId);
+        return storageService.carregar(documento.getStorageKey());
+    }
+
+    @Transactional(readOnly = true)
     public Documento buscarDocumento(UUID documentoId) {
         Documento doc = DocumentoLifecycleHelper.buscarDocumentoAtivo(documentoRepository, documentoId);
         if (DocumentoSecurityHelper.isDocumentoSigiloso(doc) && !DocumentoSecurityHelper.isUsuarioAdminOuJuridico()) {

@@ -72,6 +72,10 @@ public class GisService {
 
         dados.put("poligonalTombamento", req.getGeojson());
         dados.put("tipoFeicaoGis", req.getTipoFeicao() != null ? req.getTipoFeicao().toUpperCase() : "POLYGON");
+        String zona = req.getTipoZonaCartografica() != null && !req.getTipoZonaCartografica().isBlank()
+                ? req.getTipoZonaCartografica().trim().toUpperCase()
+                : "POLIGONAL_TOMBAMENTO";
+        dados.put("tipoZonaCartografica", zona);
         dados.put("datumOficial", DATUM_OFICIAL);
         if (req.getLatitudeExata() != null) {
             dados.put("latitudeExata", req.getLatitudeExata());
@@ -273,6 +277,9 @@ public class GisService {
             props.put("nome", bem.getNome());
             props.put("natureza", bem.getNatureza() != null ? bem.getNatureza().name() : null);
             props.put("status", bem.getStatus());
+            props.put("tipoZona", dados.get("tipoZonaCartografica") != null
+                    ? String.valueOf(dados.get("tipoZonaCartografica"))
+                    : "POLIGONAL_TOMBAMENTO");
             props.put("datum", DATUM_OFICIAL);
             props.put("validadaParaPublicacao", Boolean.TRUE.equals(dados.get("camadaValidadaParaPublicacao")));
             feature.put("properties", props);
@@ -340,6 +347,9 @@ public class GisService {
                 .sigilosoArqueologico(bem.getNatureza() == NaturezaBem.ARQUEOLOGICO)
                 .datum(DATUM_OFICIAL)
                 .tipoFeicao(dados != null && dados.get("tipoFeicaoGis") != null ? String.valueOf(dados.get("tipoFeicaoGis")) : "POLYGON")
+                .tipoZonaCartografica(dados != null && dados.get("tipoZonaCartografica") != null
+                        ? String.valueOf(dados.get("tipoZonaCartografica"))
+                        : "POLIGONAL_TOMBAMENTO")
                 .poligonalTombamento(poligonal)
                 .validadaParaPublicacao(dados != null && Boolean.TRUE.equals(dados.get("camadaValidadaParaPublicacao")))
                 .observacaoCartografica(dados != null && dados.get("observacaoCartografica") != null

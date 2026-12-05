@@ -93,6 +93,8 @@ export default function GeorreferenciamentoPage() {
           isAdmin={gis.isAdmin}
           isConsultor={gis.isConsultor}
           modoAjusteVertices={gis.modoAjusteVertices}
+          tipoZonaCartografica={gis.tipoZonaCartografica}
+          onChangeTipoZonaCartografica={gis.setTipoZonaCartografica}
           onIniciarAjusteVertices={gis.iniciarAjusteVertices}
           onSalvarVertices={() => void gis.salvarVerticesAjustados()}
           onCancelarAjusteVertices={() => {

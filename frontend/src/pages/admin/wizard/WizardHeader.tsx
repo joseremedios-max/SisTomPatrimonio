@@ -84,7 +84,7 @@ export function WizardHeader({
           {ultimoSaveLocal && (
             <div className="flex items-center gap-2 rounded border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs text-emerald-800">
               <IconSalvarLocal size={14} />
-              <span>Auto-save 300ms (IndexedDB)</span>
+              <span>Salvamento automático offline</span>
               <button
                 type="button"
                 onClick={onReiniciar}

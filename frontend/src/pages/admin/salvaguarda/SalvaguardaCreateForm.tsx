@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import { FieldLabel, FormRequiredLegend } from '../../../components/forms/FieldLabel';
 import { IconAdminWizard, IconTamborCrioula } from '../../../components/icons/SipmaIcons';
 import { Input } from '../../../components/ui/Input';
 import type { StatusCicloSalvaguarda } from './types';
@@ -57,10 +58,10 @@ export function SalvaguardaCreateForm({
         </p>
       </div>
 
+      <FormRequiredLegend />
+
       <div>
-        <label className="mb-1 block text-xs font-semibold text-slate-700">
-          Título / Plano de Ação Principal *
-        </label>
+        <FieldLabel label="Título / Plano de Ação Principal" required />
         <textarea
           value={planoAcao}
           onChange={(e) => onChangePlanoAcao(e.target.value)}
@@ -71,9 +72,7 @@ export function SalvaguardaCreateForm({
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-semibold text-slate-700">
-          Metas Detalhadas, Oficinas e Indicadores de Execução
-        </label>
+        <FieldLabel label="Metas Detalhadas, Oficinas e Indicadores de Execução" optional />
         <textarea
           value={objetivoMetas}
           onChange={(e) => onChangeObjetivoMetas(e.target.value)}
@@ -84,7 +83,7 @@ export function SalvaguardaCreateForm({
 
       <div className="grid grid-cols-3 gap-3">
         <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-700">Status Inicial</label>
+          <FieldLabel label="Status Inicial" required />
           <select
             value={statusCriacao}
             onChange={(e) => onChangeStatusCriacao(e.target.value as StatusCicloSalvaguarda)}
@@ -101,9 +100,7 @@ export function SalvaguardaCreateForm({
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-700">
-            Início da Vigência
-          </label>
+          <FieldLabel label="Início da Vigência" optional />
           <Input
             type="date"
             value={dataInicio}
@@ -111,9 +108,7 @@ export function SalvaguardaCreateForm({
           />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-700">
-            Previsão de Fim
-          </label>
+          <FieldLabel label="Previsão de Fim" optional />
           <Input
             type="date"
             value={dataPrevisaoFim}

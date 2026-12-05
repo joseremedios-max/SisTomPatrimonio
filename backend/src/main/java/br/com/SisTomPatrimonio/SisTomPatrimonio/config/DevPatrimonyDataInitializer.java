@@ -38,6 +38,7 @@ public class DevPatrimonyDataInitializer implements CommandLineRunner {
     private final OrganizacaoRepository organizacaoRepository;
     private final UsuarioRepository usuarioRepository;
     private final VistoriaRepository vistoriaRepository;
+    private final DevPatrimonyDossierSeeder dossierSeeder;
 
     public DevPatrimonyDataInitializer(
             BemCulturalRepository bemRepository,
@@ -45,13 +46,15 @@ public class DevPatrimonyDataInitializer implements CommandLineRunner {
             MunicipioRepository municipioRepository,
             OrganizacaoRepository organizacaoRepository,
             UsuarioRepository usuarioRepository,
-            VistoriaRepository vistoriaRepository) {
+            VistoriaRepository vistoriaRepository,
+            DevPatrimonyDossierSeeder dossierSeeder) {
         this.bemRepository = bemRepository;
         this.localizacaoRepository = localizacaoRepository;
         this.municipioRepository = municipioRepository;
         this.organizacaoRepository = organizacaoRepository;
         this.usuarioRepository = usuarioRepository;
         this.vistoriaRepository = vistoriaRepository;
+        this.dossierSeeder = dossierSeeder;
     }
 
     @Override
@@ -95,6 +98,7 @@ public class DevPatrimonyDataInitializer implements CommandLineRunner {
             Municipio mun = municipios.getOrDefault(item.municipioIbge(), saoLuis);
             criarOuEnriquecerBemPublico(item, mun, organizacao, usuario);
         }
+        dossierSeeder.seedDossiesIniciais(organizacao);
 
         var peritoAutor = usuarioRepository.findByEmail("tecnico@local.test").orElse(usuario);
         if (bemRepository.findByCodigo("DEV-MAT-003").isEmpty()) {

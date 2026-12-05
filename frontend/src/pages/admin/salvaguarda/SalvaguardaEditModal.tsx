@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import { FieldLabel, FormRequiredLegend } from '../../../components/forms/FieldLabel';
 import { IconSalvarLocal } from '../../../components/icons/SipmaIcons';
 import { Input } from '../../../components/ui/Input';
 import type { SalvaguardaDTO } from '../../../types/dtos';
@@ -75,10 +76,10 @@ export function SalvaguardaEditModal({
           </button>
         </div>
 
+        <FormRequiredLegend />
+
         <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-700">
-            Plano de Ação Principal *
-          </label>
+          <FieldLabel label="Plano de Ação Principal" required />
           <textarea
             value={editPlanoAcao}
             onChange={(e) => onChangeEditPlanoAcao(e.target.value)}
@@ -88,9 +89,10 @@ export function SalvaguardaEditModal({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-semibold text-slate-700">
-            Metas Alcançadas, Oficinas Realizadas e Parecer de Acompanhamento
-          </label>
+          <FieldLabel
+            label="Metas Alcançadas, Oficinas Realizadas e Parecer de Acompanhamento"
+            optional
+          />
           <textarea
             value={editObjetivoMetas}
             onChange={(e) => onChangeEditObjetivoMetas(e.target.value)}
@@ -101,9 +103,7 @@ export function SalvaguardaEditModal({
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Status do Ciclo de Vida
-            </label>
+            <FieldLabel label="Status do Ciclo de Vida" required />
             <select
               value={editStatus}
               onChange={(e) => onChangeEditStatus(e.target.value as StatusCicloSalvaguarda)}
@@ -116,9 +116,7 @@ export function SalvaguardaEditModal({
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Início da Vigência
-            </label>
+            <FieldLabel label="Início da Vigência" optional />
             <Input
               type="date"
               value={editDataInicio}
@@ -126,9 +124,7 @@ export function SalvaguardaEditModal({
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Previsão de Fim
-            </label>
+            <FieldLabel label="Previsão de Fim" optional />
             <Input
               type="date"
               value={editDataPrevisaoFim}

@@ -4,15 +4,36 @@ import {
   NaturezaBem,
   type StatusBemCultural,
 } from '../../../types/dtos';
+import { FieldLabel, FormRequiredLegend } from '../../../components/forms/FieldLabel';
 import { IconEscudoOuvidoria } from '../../../components/icons/SipmaIcons';
+import {
+  ESFERAS_PROTECAO_PUBLICA,
+  LIVROS_REGISTRO_IMATERIAIS,
+  LIVROS_TOMBO_MATERIAIS,
+} from '../protecao/livrosTombo';
+import { WizardChecklistCard } from './WizardChecklistCard';
 import type { CampoValor, DadosCadastro } from './wizardHelpers';
 
-function Campo({ label, children }: { label: string; children: ReactNode }) {
+interface CampoProps {
+  label: string;
+  required?: boolean;
+  optional?: boolean;
+  publicBadge?: boolean;
+  children: ReactNode;
+}
+
+function Campo({ label, required, optional, publicBadge, children }: CampoProps) {
   return (
-    <label className="block text-sm font-medium text-slate-700">
-      {label}
-      <span className="mt-1 block">{children}</span>
-    </label>
+    <div className="block">
+      <FieldLabel
+        label={label}
+        required={required}
+        optional={optional}
+        publicBadge={publicBadge}
+        className="mb-1 block text-sm font-medium text-slate-700"
+      />
+      {children}
+    </div>
   );
 }
 
@@ -84,21 +105,24 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
   );
 
   return (
-    <>
+    <div className="space-y-4">
+      <FormRequiredLegend extraHint='O selo "Portal Público" indica campos exibidos ao cidadão na ficha pública.' />
+
       {etapa === 1 && (
         <div className="grid gap-4 md:grid-cols-2">
-          <Campo label="Código identificador">
+          <Campo label="Código identificador" required>
             <input
               required
-              className="w-full rounded border px-3 py-2"
+              className="w-full rounded border border-slate-300 px-3 py-2"
               placeholder="Ex: DEV-MAT-004"
               value={codigo}
               onChange={(event) => onChangeCodigo(event.target.value)}
             />
           </Campo>
-          <Campo label="Natureza patrimonial">
+          <Campo label="Natureza patrimonial" required>
             <select
-              className="w-full rounded border bg-white px-3 py-2"
+              required
+              className="w-full rounded border border-slate-300 bg-white px-3 py-2"
               value={natureza}
               onChange={(event) => {
                 onChangeNatureza(event.target.value as NaturezaBem);
@@ -110,18 +134,18 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
               <option value={NaturezaBem.ARQUEOLOGICO}>Arqueológico</option>
             </select>
           </Campo>
-          <Campo label="Nome do bem">
+          <Campo label="Nome do bem" required>
             <input
               required
-              className="w-full rounded border px-3 py-2"
+              className="w-full rounded border border-slate-300 px-3 py-2"
               value={nome}
               onChange={(event) => onChangeNome(event.target.value)}
             />
           </Campo>
-          <Campo label="Organização responsável (UUID ou automático SECMA)">
+          <Campo label="Organização responsável (UUID ou automático SECMA)" optional>
             <input
-              className="w-full rounded border px-3 py-2"
-              placeholder="Opcional (preenchido automaticamente pela SECMA se vazio)"
+              className="w-full rounded border border-slate-300 px-3 py-2"
+              placeholder="Preenchido automaticamente pela SECMA se vazio"
               value={organizacaoResponsavelId}
               onChange={(event) => onChangeOrganizacao(event.target.value)}
             />
@@ -131,28 +155,80 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
 
       {etapa === 2 && (
         <div className="grid gap-4 md:grid-cols-2">
-          <Campo label="Município">{texto('municipioId', 'São Luís / Alcântara ou UUID')}</Campo>
-          <Campo label="Endereço">{texto('endereco', 'Rua, número e bairro')}</Campo>
-          <Campo label="Latitude">{texto('latitude', 'Ex: -2.53073')}</Campo>
-          <Campo label="Longitude">{texto('longitude', 'Ex: -44.30680')}</Campo>
+          <Campo label="Município" publicBadge>
+            {texto('municipioId', 'São Luís / Alcântara ou UUID')}
+          </Campo>
+          <Campo label="Endereço" optional>
+            {texto('endereco', 'Rua, número e bairro')}
+          </Campo>
+          <Campo label="Latitude" publicBadge>
+            {texto('latitude', 'Ex: -2.53073')}
+          </Campo>
+          <Campo label="Longitude" publicBadge>
+            {texto('longitude', 'Ex: -44.30680')}
+          </Campo>
         </div>
       )}
 
       {etapa === 3 && (
         <div className="grid gap-4 md:grid-cols-2">
-          <Campo label="Tipo / tipologia">{texto('tipologiaArquitetonica')}</Campo>
-          <Campo label="Uso atual">{texto('usoAtual')}</Campo>
-          <Campo label="Período ou datação">{texto('periodo')}</Campo>
-          <Campo label="Descrição construtiva">{texto('descricaoConstrutiva')}</Campo>
+          <Campo label="Tipologia patrimonial (Ex.: Sobrado Colonial / Sambaqui)" publicBadge>
+            {texto('tipologia', 'Ex.: Conjunto Urbano Azulejado / Sambaqui Estuarino')}
+          </Campo>
+          <Campo label="Uso atual" optional>
+            {texto('usoAtual', 'Ex.: Cultural, Residencial ou Preservação')}
+          </Campo>
+          <Campo label="Período histórico ou datação" publicBadge>
+            {texto('periodoHistorico', 'Ex.: Séculos XVIII e XIX / Pré-Colonial')}
+          </Campo>
+          <Campo label="Descrição construtiva / características" optional>
+            {texto('descricaoConstrutiva')}
+          </Campo>
         </div>
       )}
 
       {etapa === 4 && (
         <div className="grid gap-4 md:grid-cols-2">
-          <Campo label="Instrumento de proteção">{texto('instrumentoProtecao')}</Campo>
-          <Campo label="Número do processo de tombamento">{texto('processoTombamento')}</Campo>
-          <Campo label="Data de proteção">{texto('dataProtecao')}</Campo>
-          <Campo label="Âmbito">{texto('ambitoProtecao')}</Campo>
+          <Campo label="Esfera de proteção" publicBadge>
+            <select
+              className="w-full rounded border border-slate-300 bg-white px-3 py-2"
+              value={String(valor('esferaProtecao'))}
+              onChange={(event) => onAlterarDado('esferaProtecao', event.target.value)}
+            >
+              <option value="">Selecione a esfera</option>
+              {ESFERAS_PROTECAO_PUBLICA.map((esp) => (
+                <option key={esp} value={esp}>
+                  {esp}
+                </option>
+              ))}
+            </select>
+          </Campo>
+          <Campo label="Livro do Tombo / Registro IPHAN" publicBadge>
+            <select
+              className="w-full rounded border border-slate-300 bg-white px-3 py-2"
+              value={String(valor('livroTombo'))}
+              onChange={(event) => onAlterarDado('livroTombo', event.target.value)}
+            >
+              <option value="">Selecione o Livro oficial</option>
+              {natureza === NaturezaBem.IMATERIAL
+                ? LIVROS_REGISTRO_IMATERIAIS.map((l) => (
+                    <option key={l} value={l}>
+                      {l}
+                    </option>
+                  ))
+                : LIVROS_TOMBO_MATERIAIS.map((l) => (
+                    <option key={l} value={l}>
+                      {l}
+                    </option>
+                  ))}
+            </select>
+          </Campo>
+          <Campo label="Instrumento legal / Portaria" publicBadge>
+            {texto('instrumentoProtecao', 'Ex.: Decreto-Lei nº 25/1937')}
+          </Campo>
+          <Campo label="Número do processo de tombamento" optional>
+            {texto('processoTombamento', 'Ex.: PROC-SECMA-2026/001')}
+          </Campo>
         </div>
       )}
 
@@ -204,31 +280,41 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
 
       {etapa === 9 && (
         <div className="space-y-4">
-          <Campo label="Resumo público">
+          <Campo label="Resumo público curto (cartões do portal)" publicBadge>
             <textarea
-              rows={3}
-              className="w-full rounded border px-3 py-2"
+              rows={2}
+              className="w-full rounded border border-slate-300 px-3 py-2"
+              placeholder="Síntese de 1 a 2 linhas para exibição nos cartões públicos"
               value={resumoPublico}
               onChange={(event) => onChangeResumoPublico(event.target.value)}
             />
           </Campo>
-          <Campo label="Descrição técnica">
+          <Campo label="História e contexto completo" publicBadge>
             <textarea
-              rows={4}
-              className="w-full rounded border px-3 py-2"
+              rows={5}
+              className="w-full rounded border border-slate-300 px-3 py-2"
+              placeholder="Descreva a história, formação, arquitetura ou contexto cultural deste bem. Separe parágrafos com linha em branco."
               value={descricao}
               onChange={(event) => onChangeDescricao(event.target.value)}
             />
           </Campo>
-          <Campo label="Observações e histórico">{texto('observacoesHistorico')}</Campo>
+          <Campo label="Significância cultural (por que este bem é Patrimônio)" publicBadge>
+            <textarea
+              rows={3}
+              className="w-full rounded border border-slate-300 px-3 py-2"
+              placeholder="Explique o valor histórico, artístico, etnográfico ou científico que justifica a proteção"
+              value={String(valor('significanciaCultural'))}
+              onChange={(event) => onAlterarDado('significanciaCultural', event.target.value)}
+            />
+          </Campo>
         </div>
       )}
 
       {etapa === 10 && (
         <div className="space-y-4">
-          <Campo label="Classificação de segurança">
+          <Campo label="Classificação de segurança" required>
             <select
-              className="w-full rounded border bg-white px-3 py-2"
+              className="w-full rounded border border-slate-300 bg-white px-3 py-2"
               value={classificacao}
               onChange={(event) =>
                 onChangeClassificacao(event.target.value as ClassificacaoSeguranca)
@@ -241,9 +327,18 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
             </select>
           </Campo>
 
+          <WizardChecklistCard
+            codigo={codigo}
+            nome={nome}
+            natureza={natureza}
+            resumoPublico={resumoPublico}
+            descricao={descricao}
+            dados={dados}
+          />
+
           <div className="rounded border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
             <p>
-              <strong>{codigo}</strong> — {nome}
+              <strong>{codigo || '(Sem código)'}</strong> — {nome || '(Sem nome)'}
             </p>
             <p>
               Natureza: {natureza} · Status:{' '}
@@ -285,9 +380,11 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
 
               {publicarDiretoAdmin && (
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-amber-900">
-                    Justificativa Administrativa para a Trilha de Auditoria:
-                  </label>
+                  <FieldLabel
+                    label="Justificativa Administrativa para a Trilha de Auditoria"
+                    required
+                    className="mb-1 block text-xs font-bold text-amber-900"
+                  />
                   <input
                     type="text"
                     required
@@ -301,7 +398,7 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
           )}
         </div>
       )}
-    </>
+    </div>
   );
 }
 

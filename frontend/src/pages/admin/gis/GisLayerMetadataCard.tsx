@@ -44,9 +44,14 @@ export function GisLayerMetadataCard({
         </div>
         <div className="rounded-xl bg-slate-50 p-2.5">
           <span className="block text-[10px] font-bold uppercase text-slate-500">
-            Sistema de Referência
+            Referência / Zona Cartográfica
           </span>
-          <strong className="text-slate-900">{camadaAtiva.datum}</strong>
+          <strong className="text-slate-900">
+            {camadaAtiva.datum} ·{' '}
+            {camadaAtiva.tipoZonaCartografica === 'AREA_ENTORNO'
+              ? 'Área de Entorno'
+              : 'Poligonal de Tombamento'}
+          </strong>
         </div>
         <div className="rounded-xl bg-slate-50 p-2.5">
           <span className="block text-[10px] font-bold uppercase text-slate-500">

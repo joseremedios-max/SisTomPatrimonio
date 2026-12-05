@@ -1,3 +1,4 @@
+import { FieldLabel, FormRequiredLegend } from '../../../components/forms/FieldLabel';
 import { Input } from '../../../components/ui/Input';
 import { FileUploadZone } from '../../../components/forms/FileUploadZone';
 import {
@@ -72,11 +73,15 @@ export function DocumentosUploadPanel({
         </span>
       </h2>
 
+      <FormRequiredLegend extraHint="Selecione ou arraste o arquivo ao final." />
+
       {isConsultor ? (
         <div>
-          <label className="mb-1 block text-xs font-bold text-slate-700">
-            Vistoria Técnica Vinculada *
-          </label>
+          <FieldLabel
+            label="Vistoria Técnica Vinculada"
+            required
+            className="mb-1 block text-xs font-bold text-slate-700"
+          />
           <select
             value={vistoriaId}
             onChange={(e) => setVistoriaId(e.target.value)}
@@ -95,9 +100,11 @@ export function DocumentosUploadPanel({
         </div>
       ) : (
         <div>
-          <label className="mb-1 block text-xs font-bold text-slate-700">
-            Bem Cultural Associado
-          </label>
+          <FieldLabel
+            label="Bem Cultural Associado"
+            optional
+            className="mb-1 block text-xs font-bold text-slate-700"
+          />
           <select
             value={bemId}
             onChange={(e) => setBemId(e.target.value)}
@@ -115,7 +122,11 @@ export function DocumentosUploadPanel({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-xs font-bold text-slate-700">Categoria</label>
+          <FieldLabel
+            label="Categoria"
+            required
+            className="mb-1 block text-xs font-bold text-slate-700"
+          />
           <select
             value={categoriaUpload}
             onChange={(e) => setCategoriaUpload(e.target.value)}
@@ -130,9 +141,11 @@ export function DocumentosUploadPanel({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-bold text-slate-700">
-            Classificação
-          </label>
+          <FieldLabel
+            label="Classificação"
+            required
+            className="mb-1 block text-xs font-bold text-slate-700"
+          />
           <select
             value={classificacaoUpload}
             onChange={(e) => setClassificacaoUpload(e.target.value)}
@@ -149,9 +162,11 @@ export function DocumentosUploadPanel({
 
       {(isTecnico || isAdmin) && (
         <div>
-          <label className="mb-1 block text-xs font-bold text-slate-700">
-            Autoria / Fonte Histórica
-          </label>
+          <FieldLabel
+            label="Autoria / Fonte Histórica"
+            optional
+            className="mb-1 block text-xs font-bold text-slate-700"
+          />
           <Input
             value={autoriaUpload}
             onChange={(e) => setAutoriaUpload(e.target.value)}
@@ -162,9 +177,11 @@ export function DocumentosUploadPanel({
 
       {podeVerSigilo && (
         <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/70 p-3">
-          <label className="block text-[11px] font-bold text-amber-950">
-            Processo Judicial CNJ (Opcional)
-          </label>
+          <FieldLabel
+            label="Processo Judicial CNJ"
+            optional
+            className="block text-[11px] font-bold text-amber-950"
+          />
           <Input
             value={processoCnjUpload}
             onChange={(e) => setProcessoCnjUpload(e.target.value)}
@@ -183,9 +200,11 @@ export function DocumentosUploadPanel({
       )}
 
       <div>
-        <label className="mb-1 block text-xs font-bold text-slate-700">
-          Descrição Técnica
-        </label>
+        <FieldLabel
+          label="Descrição Técnica"
+          optional
+          className="mb-1 block text-xs font-bold text-slate-700"
+        />
         <Input
           value={descricaoUpload}
           onChange={(e) => setDescricaoUpload(e.target.value)}
@@ -193,7 +212,13 @@ export function DocumentosUploadPanel({
         />
       </div>
 
-      <FileUploadZone
+      <div>
+        <FieldLabel
+          label="Arquivo Digital (PDF, Imagem, Áudio/Vídeo ou DWG)"
+          required
+          className="mb-1 block text-xs font-bold text-slate-700"
+        />
+        <FileUploadZone
         bemId={isConsultor ? undefined : bemId || undefined}
         vistoriaId={isConsultor ? vistoriaId : undefined}
         categoria={categoriaUpload}
@@ -206,6 +231,7 @@ export function DocumentosUploadPanel({
         accept={isConsultor ? '.jpg,.jpeg,.png,.webp' : '.pdf,.png,.jpg,.jpeg,.mp4,.mp3,.wav,.dwg'}
         onUploadSuccess={onUploadSuccess}
       />
+      </div>
     </div>
   );
 }

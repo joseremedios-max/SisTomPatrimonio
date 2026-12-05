@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { obterMidiaCuratorial } from '../../../components/public/culturalMedia';
 import type { BemCulturalDTO } from '../../../types/dtos';
+import { formatarNatureza, formatarStatusBem } from '../../../utils/formatters';
 import {
   IconAzulejoColonial,
   IconEditar,
@@ -64,7 +65,7 @@ export function BensTabela({
               <th className="px-5 py-3.5">Nome / Responsável</th>
               <th className="px-5 py-3.5">Natureza</th>
               <th className="px-5 py-3.5">Status</th>
-              <th className="px-5 py-3.5 text-right">Ações de Gestão (Wizard / Supervisão)</th>
+              <th className="px-5 py-3.5 text-right">Ações de Gestão</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -106,7 +107,7 @@ export function BensTabela({
                             {bem.criadoPorNome && <span>Autor: {bem.criadoPorNome}</span>}
                             {etapaSalva && bem.status !== 'PUBLICADO' && (
                               <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-orange-950">
-                                Wizard: Etapa {etapaSalva} de 10
+                                Etapa {etapaSalva} de 10
                               </span>
                             )}
                             {avocadoAdmin && (
@@ -122,7 +123,7 @@ export function BensTabela({
                   <td className="px-5 py-3.5">
                     <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-800">
                       {renderIconeNatureza(bem.natureza)}
-                      <span>{bem.natureza}</span>
+                      <span>{formatarNatureza(bem.natureza)}</span>
                     </span>
                   </td>
                   <td className="px-5 py-3.5">
@@ -131,7 +132,7 @@ export function BensTabela({
                         bem.status,
                       )}`}
                     >
-                      {bem.status}
+                      {formatarStatusBem(bem.status)}
                     </span>
                   </td>
                   <td className="px-5 py-3.5 text-right">
@@ -140,14 +141,14 @@ export function BensTabela({
                         <Link
                           to={`/admin/bens/${bem.id}/editar`}
                           data-testid={`btn-editar-wizard-${bem.codigo}`}
-                          title="Editar todas as 10 etapas no Wizard (com auto-save via IndexedDB)"
+                          title="Editar todas as 10 etapas do cadastro (salvamento automático)"
                           className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-800 hover:bg-blue-100"
                         >
                           <IconEditar size={13} />
                           <span>
                             {bem.status === 'EM_PREENCHIMENTO'
-                              ? 'Resgatar no Wizard'
-                              : 'Editar (Wizard)'}
+                              ? 'Retomar Cadastro'
+                              : 'Editar'}
                           </span>
                         </Link>
                       )}
@@ -160,7 +161,7 @@ export function BensTabela({
                           className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-950 hover:bg-amber-200"
                         >
                           <IconEscudoOuvidoria size={13} />
-                          <span>{isAdmin ? 'Assumir / Publicar' : 'Publicar'}</span>
+                          <span>{isAdmin ? 'Assumir / Publicar' : 'Revisar / Publicar'}</span>
                         </button>
                       )}
 

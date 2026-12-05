@@ -3,6 +3,7 @@ import type { OcorrenciaRiscoDTO } from '../../../types/dtos';
 import {
   IconAdminJuridico,
   IconAdminRisco,
+  IconAdminVistorias,
   IconAzulejoColonial,
   IconEditar,
   IconLixeira,
@@ -149,6 +150,16 @@ export function RiscoOcorrenciasList({
                   <IconEditar size={13} />
                   <span>{isAdmin ? 'Intervir / Elevar Risco' : 'Editar Conservação'}</span>
                 </button>
+              )}
+
+              {(isTecnico || isAdmin) && item.bemId && (
+                <Link
+                  to={`/admin/vistorias?bemId=${encodeURIComponent(item.bemId)}&origem=${encodeURIComponent(item.origem)}&nivel=${encodeURIComponent(item.nivelRisco || 'ALTO')}&resumo=${encodeURIComponent(item.titulo)}`}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#0F2C3D]/30 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-[#0F2C3D] hover:bg-slate-100"
+                >
+                  <IconAdminVistorias size={13} />
+                  <span>Gerar Vistoria</span>
+                </Link>
               )}
 
               {isTecnico && item.statusTriagem !== 'RESOLVIDO' && (

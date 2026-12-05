@@ -25,6 +25,9 @@ export function useGeorreferenciamento() {
 
   const [modoAjusteVertices, setModoAjusteVertices] = useState(false);
   const [verticesEditaveis, setVerticesEditaveis] = useState<Coordenada[]>([]);
+  const [tipoZonaCartografica, setTipoZonaCartografica] = useState<'POLIGONAL_TOMBAMENTO' | 'AREA_ENTORNO'>(
+    'POLIGONAL_TOMBAMENTO'
+  );
 
   const [codigoVistoriaGps, setCodigoVistoriaGps] = useState('VIST-CAMPO-2026');
   const [descricaoFotoGps, setDescricaoFotoGps] = useState('');
@@ -75,6 +78,9 @@ export function useGeorreferenciamento() {
     setBemSelecionadoId(c.bemId);
     setLatitudeBusca(String(c.latitudeExata));
     setLongitudeBusca(String(c.longitudeExata));
+    setTipoZonaCartografica(
+      c.tipoZonaCartografica === 'AREA_ENTORNO' ? 'AREA_ENTORNO' : 'POLIGONAL_TOMBAMENTO'
+    );
     setModoAjusteVertices(false);
     setVerticesEditaveis([]);
   };
@@ -104,6 +110,7 @@ export function useGeorreferenciamento() {
     try {
       const { data } = await api.put<CamadaEspacialDTO>(`/v1/gis/camadas/${camadaAtiva.bemId}`, {
         tipoFeicao,
+        tipoZonaCartografica,
         geojson,
         latitudeExata: latCentro ?? camadaAtiva.latitudeExata,
         longitudeExata: lngCentro ?? camadaAtiva.longitudeExata,
@@ -116,6 +123,7 @@ export function useGeorreferenciamento() {
             ? {
                 ...c,
                 tipoFeicao,
+                tipoZonaCartografica,
                 poligonalTombamento: geojson,
                 latitudeExata: latCentro ?? c.latitudeExata,
                 longitudeExata: lngCentro ?? c.longitudeExata,
@@ -128,7 +136,11 @@ export function useGeorreferenciamento() {
 
     setModoAjusteVertices(false);
     setVerticesEditaveis([]);
-    setSucesso(`Feição (${tipoFeicao}) salva em SIRGAS 2000 (EPSG:4326) para ${camadaAtiva.bemCodigo}.`);
+    const rotuloZona =
+      tipoZonaCartografica === 'AREA_ENTORNO' ? 'Área de Entorno' : 'Poligonal de Tombamento';
+    setSucesso(
+      `${rotuloZona} (${tipoFeicao}) salva em SIRGAS 2000 (EPSG:4326) para ${camadaAtiva.bemCodigo}.`
+    );
   };
 
   const salvarVerticesAjustados = async () => {
@@ -326,6 +338,8 @@ export function useGeorreferenciamento() {
     setLongitudeBusca,
     modoAjusteVertices,
     setModoAjusteVertices,
+    tipoZonaCartografica,
+    setTipoZonaCartografica,
     verticesEditaveis,
     setVerticesEditaveis,
     codigoVistoriaGps,

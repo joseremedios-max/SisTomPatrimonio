@@ -191,7 +191,7 @@ export default function BensPage() {
   return (
     <PageShell
       title="Acervo cultural"
-      subtitle="Supervisão completa do inventário estadual: iniciar, editar ou excluir cadastros pelo Wizard de 10 Etapas (com salvamento automático via IndexedDB), assumir rascunhos e publicar bens culturais."
+      subtitle="Gestão integrada do inventário estadual: cadastre novos bens em 10 etapas, retome rascunhos salvos e publique fichas no portal cidadão."
     >
       {erro && (
         <div
@@ -232,11 +232,11 @@ export default function BensPage() {
           <div className="flex flex-wrap items-center gap-1.5">
             <IconSalvarLocal size={15} className="text-amber-900" />
             <span className="font-bold uppercase tracking-wider text-amber-900">
-              Rascunho do Wizard de 10 Etapas salvo no navegador (IndexedDB):
+              Rascunho salvo offline neste navegador:
             </span>{' '}
             <span>
               <strong>{rascunhoLocal.codigo || 'Sem código'}</strong> —{' '}
-              {rascunhoLocal.nome || 'Cadastro em preenchimento'} (Parou na Etapa{' '}
+              {rascunhoLocal.nome || 'Cadastro em andamento'} (Etapa{' '}
               <strong>{rascunhoLocal.etapa} de 10</strong>)
             </span>
           </div>
@@ -296,17 +296,13 @@ export default function BensPage() {
               className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-[#0F2C3D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
             >
               <option value="">Todos os status</option>
-              <option value="EM_PREENCHIMENTO">
-                EM_PREENCHIMENTO (Resgate de Rascunho · Licença Médica)
-              </option>
-              <option value="RASCUNHO">RASCUNHO</option>
-              <option value="EM_REVISAO">EM REVISÃO</option>
-              <option value="PUBLICADO">PUBLICADO</option>
-              <option value="ARQUIVADO">ARQUIVADO</option>
+              <option value="EM_PREENCHIMENTO">Em preenchimento (Rascunho sincronizado)</option>
+              <option value="RASCUNHO">Rascunho</option>
+              <option value="EM_REVISAO">Em revisão</option>
+              <option value="PUBLICADO">Publicado</option>
+              <option value="ARQUIVADO">Arquivado</option>
               {isAdmin && incluirExcluidos && (
-                <option value="EXCLUIDO_ADMINISTRATIVAMENTE">
-                  EXCLUIDO_ADMINISTRATIVAMENTE (Soft Delete)
-                </option>
+                <option value="EXCLUIDO_ADMINISTRATIVAMENTE">Excluído (Auditoria)</option>
               )}
             </select>
 

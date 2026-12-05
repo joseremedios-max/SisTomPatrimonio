@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { bemCulturalService } from '../../services/bemCulturalService';
 import type { BemCulturalPublicoDTO } from '../../types/dtos';
+import type { DossiePublicoDTO } from '../../types/publicDossier';
 import { obterMidiaCuratorial } from '../../components/public/culturalMedia';
 const VisitaVirtual360 = lazy(() =>
   import('../../components/public/VisitaVirtual360').then((m) => ({
@@ -14,6 +15,7 @@ import {
   SecaoVideoPatrimonial,
 } from '../../components/public/MultimidiaPatrimonial';
 import { FichaNarrativaIphan } from '../../components/public/FichaNarrativaIphan';
+import { FichaDossieInstitucional } from '../../components/public/FichaDossieInstitucional';
 import { OuvidoriaCta } from '../../components/public/OuvidoriaCta';
 import {
   IconAzulejoColonial,
@@ -32,6 +34,7 @@ export default function FichaPublicaPage() {
   const { id } = useParams<{ id: string }>();
   const { hash } = useLocation();
   const [bem, setBem] = useState<BemCulturalPublicoDTO | null>(null);
+  const [dossie, setDossie] = useState<DossiePublicoDTO | null>(null);
   const [carregando, setCarregando] = useState<boolean>(true);
   const [erro, setErro] = useState<string | null>(null);
   const [simulandoRedeLenta, setSimulandoRedeLenta] = useState<boolean>(false);
@@ -44,14 +47,29 @@ export default function FichaPublicaPage() {
     setCarregando(true);
     setErro(null);
     bemCulturalService
-      .buscarPublico(id)
+      .buscarDossiePublico(id)
       .then((dados) => {
-        setBem(dados);
+        const protPrincipal = dados.protecoes?.[0];
+        const bemEnriquecido: BemCulturalPublicoDTO = protPrincipal
+          ? {
+              ...dados.bem,
+              livroTombo: protPrincipal.livroTombo || dados.bem.livroTombo,
+              instrumentoProtecao: protPrincipal.atoNormativo || dados.bem.instrumentoProtecao,
+              esferaProtecao: protPrincipal.esfera || dados.bem.esferaProtecao,
+            }
+          : dados.bem;
+        setBem(bemEnriquecido);
+        setDossie(dados);
         if (!hash) {
           window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
         }
       })
-      .catch((error: Error) => setErro(error.message))
+      .catch(() =>
+        bemCulturalService
+          .buscarPublico(id)
+          .then((dados) => setBem(dados))
+          .catch((error: Error) => setErro(error.message))
+      )
       .finally(() => setCarregando(false));
   }, [id, hash]);
 
@@ -180,6 +198,9 @@ export default function FichaPublicaPage() {
           <div className="mx-auto max-w-7xl space-y-12 px-6 py-12">
             {/* 0. História, Contexto e Acautelamento Oficial (Padrão IPHAN / SECMA) */}
             <FichaNarrativaIphan bem={bem} midia={midia} />
+
+            {/* 0.1. Atos de Proteção, Linha do Tempo, Salvaguarda e Documentos do Banco */}
+            {dossie && <FichaDossieInstitucional dossie={dossie} />}
             {/* 1. Player de Áudio Condicional (PASSO 3: Surge APENAS se midia.audioReferencia existir, ex.: IMATERIAL) */}
             <PlayerAudioImaterial
               audioReferencia={midia.audioReferencia}

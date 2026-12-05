@@ -7,6 +7,7 @@ import type {
   PageDTO,
   NaturezaBem,
 } from '../types/dtos';
+import type { DossiePublicoDTO } from '../types/publicDossier';
 
 export const bemCulturalService = {
   async listar(size = 100, incluirExcluidos = false) {
@@ -76,6 +77,10 @@ export const bemCulturalService = {
   },
   async buscarPublico(codigo: string) {
     const response = await api.get<BemCulturalPublicoDTO>(`/v1/bens-culturais/publicos/${codigo}`);
+    return response.data;
+  },
+  async buscarDossiePublico(codigo: string) {
+    const response = await api.get<DossiePublicoDTO>(`/v1/bens-culturais/publicos/${codigo}/dossie`);
     return response.data;
   },
   async mapaPublico(busca?: string) {

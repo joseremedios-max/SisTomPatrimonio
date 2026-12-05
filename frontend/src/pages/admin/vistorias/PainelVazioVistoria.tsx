@@ -14,23 +14,22 @@ export const PainelVazioVistoria: React.FC = () => {
       </span>
       <p className="font-semibold text-gray-700">Nenhuma vistoria selecionada no momento</p>
       <p className="text-xs text-gray-500 mt-1.5 max-w-md leading-relaxed">
-        Clique em{' '}
+        Selecione uma vistoria na lista ao lado para{' '}
         <strong className="inline-flex items-center gap-1 align-middle text-gray-700">
           “<IconAdminDocumentos size={13} className="text-emerald-700" />
           <span>Visualizar Laudo</span>”
-        </strong>{' '}
-        para ler o parecer completo,{' '}
+        </strong>
+        ,{' '}
         <strong className="inline-flex items-center gap-1 align-middle text-gray-700">
           “<IconEditar size={13} className="text-amber-700" />
-          <span>Revisar Matriz QA (ADMIN)</span>”
+          <span>Preencher / Revisar Laudo</span>”
         </strong>{' '}
-        para corrigir classificações de patologias e consolidar laudos vindos do modo offline PWA,
         ou{' '}
         <strong className="inline-flex items-center gap-1 align-middle text-gray-700">
           “<IconLixeira size={13} className="text-red-700" />
           <span>Remover</span>”
         </strong>{' '}
-        para descartar duplicidades com auditoria.
+        com registro em auditoria.
       </p>
     </div>
   );

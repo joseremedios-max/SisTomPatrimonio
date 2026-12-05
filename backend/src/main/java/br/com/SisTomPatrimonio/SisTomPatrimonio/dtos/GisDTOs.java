@@ -42,6 +42,7 @@ public class GisDTOs {
         private Boolean sigilosoArqueologico;
         private String datum;
         private String tipoFeicao;
+        private String tipoZonaCartografica; // POLIGONAL_TOMBAMENTO | AREA_ENTORNO
         private Map<String, Object> poligonalTombamento;
         private Boolean validadaParaPublicacao;
         private String observacaoCartografica;
@@ -55,6 +56,7 @@ public class GisDTOs {
     @AllArgsConstructor
     public static class SalvarPoligonalRequest {
         private String tipoFeicao; // POLYGON, LINESTRING, POINT
+        private String tipoZonaCartografica; // POLIGONAL_TOMBAMENTO | AREA_ENTORNO
         @NotNull(message = "A geometria GeoJSON em SIRGAS 2000 (EPSG:4326) é obrigatória.")
         private Map<String, Object> geojson;
         private Double latitudeExata;

@@ -1,10 +1,16 @@
 import type { FormEvent } from 'react';
+import { FieldLabel, FormRequiredLegend } from '../../../components/forms/FieldLabel';
 import { Input } from '../../../components/ui/Input';
 import {
   IconAdminTombamento,
   IconAdminWizard,
   IconCadeado,
 } from '../../../components/icons/SipmaIcons';
+import {
+  LIVROS_REGISTRO_IMATERIAIS,
+  LIVROS_TOMBO_MATERIAIS,
+  TODOS_LIVROS_OFICIAIS,
+} from './livrosTombo';
 
 type ProtecaoCreateFormProps = {
   podeAlterar: boolean;
@@ -82,10 +88,10 @@ export function ProtecaoCreateForm({
             </h2>
           </div>
 
+          <FormRequiredLegend extraHint="Livro, Inscrição e Ato Normativo passam a ser obrigatórios na fase HOMOLOGADO." />
+
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Número do Processo Administrativo *
-            </label>
+            <FieldLabel label="Número do Processo Administrativo" required />
             <Input
               value={numeroProcesso}
               onChange={(e) => onChangeNumeroProcesso(e.target.value)}
@@ -96,7 +102,7 @@ export function ProtecaoCreateForm({
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Esfera</label>
+              <FieldLabel label="Esfera" required />
               <select
                 value={esfera}
                 onChange={(e) => onChangeEsfera(e.target.value)}
@@ -110,9 +116,7 @@ export function ProtecaoCreateForm({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Tipo de Proteção
-              </label>
+              <FieldLabel label="Tipo de Proteção" required />
               <select
                 value={tipoProtecao}
                 onChange={(e) => onChangeTipoProtecao(e.target.value)}
@@ -125,9 +129,7 @@ export function ProtecaoCreateForm({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Fase Inicial
-              </label>
+              <FieldLabel label="Fase Inicial" required />
               <select
                 value={fase}
                 onChange={(e) => onChangeFase(e.target.value)}
@@ -151,9 +153,7 @@ export function ProtecaoCreateForm({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Data de Abertura
-              </label>
+              <FieldLabel label="Data de Abertura" optional />
               <Input
                 type="date"
                 value={dataAbertura}
@@ -161,9 +161,11 @@ export function ProtecaoCreateForm({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Ato Normativo {fase === 'HOMOLOGADO' ? '*' : '(Decreto/Portaria)'}
-              </label>
+              <FieldLabel
+                label={fase === 'HOMOLOGADO' ? 'Ato Normativo' : 'Ato Normativo (Decreto/Portaria)'}
+                required={fase === 'HOMOLOGADO'}
+                optional={fase !== 'HOMOLOGADO'}
+              />
               <Input
                 value={atoNormativo}
                 onChange={(e) => onChangeAtoNormativo(e.target.value)}
@@ -175,20 +177,43 @@ export function ProtecaoCreateForm({
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Livro do Tombo {fase === 'HOMOLOGADO' ? '*' : ''}
-              </label>
-              <Input
+              <FieldLabel
+                label="Livro do Tombo / Registro"
+                required={fase === 'HOMOLOGADO'}
+                optional={fase !== 'HOMOLOGADO'}
+              />
+              <select
                 value={livroTombo}
                 onChange={(e) => onChangeLivroTombo(e.target.value)}
-                placeholder="Livro Histórico"
                 required={fase === 'HOMOLOGADO'}
-              />
+                className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800"
+              >
+                <option value="">Selecione o Livro...</option>
+                <optgroup label="Livros do Tombo (Decreto-Lei nº 25/1937)">
+                  {LIVROS_TOMBO_MATERIAIS.map((livro) => (
+                    <option key={livro} value={livro}>
+                      {livro}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Livros de Registro Imaterial (Decreto nº 3.551/2000)">
+                  {LIVROS_REGISTRO_IMATERIAIS.map((livro) => (
+                    <option key={livro} value={livro}>
+                      {livro}
+                    </option>
+                  ))}
+                </optgroup>
+                {livroTombo && !TODOS_LIVROS_OFICIAIS.includes(livroTombo as never) && (
+                  <option value={livroTombo}>{livroTombo}</option>
+                )}
+              </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Nº de Inscrição {fase === 'HOMOLOGADO' ? '*' : ''}
-              </label>
+              <FieldLabel
+                label="Nº de Inscrição"
+                required={fase === 'HOMOLOGADO'}
+                optional={fase !== 'HOMOLOGADO'}
+              />
               <Input
                 value={numeroInscricao}
                 onChange={(e) => onChangeNumeroInscricao(e.target.value)}
@@ -197,7 +222,7 @@ export function ProtecaoCreateForm({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">Folha</label>
+              <FieldLabel label="Folha" optional />
               <Input
                 value={folha}
                 onChange={(e) => onChangeFolha(e.target.value)}
@@ -207,9 +232,7 @@ export function ProtecaoCreateForm({
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Parecer Técnico / Delimitação da Poligonal de Entorno
-            </label>
+            <FieldLabel label="Parecer Técnico / Delimitação da Poligonal de Entorno" optional />
             <textarea
               value={observacao}
               onChange={(e) => onChangeObservacao(e.target.value)}
