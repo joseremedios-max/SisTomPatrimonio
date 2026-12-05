@@ -45,21 +45,11 @@ docs/
 
 ---
 
-## Cobertura da Camada de Serviços e Testes Automatizados
+## Cobertura de Serviços, Controllers e Entidades
 
-O sistema conta com 100% dos seus serviços de negócio testados unitariamente através de testes automatizados com JUnit 5 e Mockito, cobrindo tanto o caminho feliz (funcionalidades) quanto o tratamento de restrições e exceções de negócio. O guia prático de execução e organização técnica está documentado em [src/test/README.md](../src/test/README.md):
+O mapa vivo atualizado diretamente a partir do código-fonte fica em [`../../docs/generated/BACKEND_INDEX.md`](../../docs/generated/BACKEND_INDEX.md). O guia técnico de organização dos testes está em [src/test/README.md](../src/test/README.md).
 
-| Serviço de Negócio | Classe de Teste Unitário | Cenários Cobertos |
-| :--- | :--- | :--- |
-| `UsuarioService` | [UsuarioServiceTest](../src/test/java/br/com/SisTomPatrimonio/SisTomPatrimonio/services/UsuarioServiceTest.java) | Restrições de e-mail único, campos vazios, autenticação BCrypt, DTO sem vazamento de hash |
-| `BemCulturalService` | [BemCulturalServiceTest](../src/test/java/br/com/SisTomPatrimonio/SisTomPatrimonio/services/BemCulturalServiceTest.java) | Cadastro, publicação, arquivamento com eventos de auditoria desacoplados |
-| `SalvaguardaService` | [SalvaguardaServiceTest](../src/test/java/br/com/SisTomPatrimonio/SisTomPatrimonio/services/SalvaguardaServiceTest.java) | Validação da Regra RN02 (exclusividade imaterial), obrigatoriedade de plano, listagem |
-| `VistoriaService` | [VistoriaServiceTest](../src/test/java/br/com/SisTomPatrimonio/SisTomPatrimonio/services/VistoriaServiceTest.java) | Criação planejada, bloqueio de homologação prévia, homologação com status REALIZADA |
-| `ProtecaoService` | [ProtecaoServiceTest](../src/test/java/br/com/SisTomPatrimonio/SisTomPatrimonio/services/ProtecaoServiceTest.java) | Abertura de processo, homologação de tombamento, transição do bem para TOMBADO |
-| `DocumentoService` | [DocumentoServiceTest](../src/test/java/br/com/SisTomPatrimonio/SisTomPatrimonio/services/DocumentoServiceTest.java) | Gestão documental, integração com StorageService, cálculo de SHA-256 e download |
-| `EventoBemService` | [EventoBemServiceTest](../src/test/java/br/com/SisTomPatrimonio/SisTomPatrimonio/services/EventoBemServiceTest.java) | Linha do tempo de intervenções, incidentes e restauros com integridade referencial |
-| `ProcessoJudicialService`| [ProcessoJudicialServiceTest](../src/test/java/br/com/SisTomPatrimonio/SisTomPatrimonio/services/ProcessoJudicialServiceTest.java) | Cadastro judicial, unicidade do número CNJ do processo, listagem geral |
-| `AuditoriaService` | [AuditoriaServiceTest](../src/test/java/br/com/SisTomPatrimonio/SisTomPatrimonio/services/AuditoriaServiceTest.java) | Consulta paginada por entidade, mapeamento DTO, suporte a ações de sistema |
+A suíte do backend cobre unitariamente e via integração (`MockMvc` + H2 Spatial) todos os módulos principais de domínio: usuários/JWT, acervo (`BemCultural`), salvaguarda (`RN02`), vistorias, tombamento/proteção, documentos/ClamAV/SHA-256, eventos históricos, processos judiciais (CNJ), sala de situação de risco, georreferenciamento GIS, relatórios/BI, relatos cidadãos, configurações globais, auditoria *append-only* e endurecimento de segurança (`SecurityHardeningControllerTest`).
 
 ---
 

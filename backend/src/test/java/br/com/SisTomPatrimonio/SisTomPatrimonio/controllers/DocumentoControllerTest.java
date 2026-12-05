@@ -2,15 +2,21 @@ package br.com.SisTomPatrimonio.SisTomPatrimonio.controllers;
 
 import br.com.SisTomPatrimonio.SisTomPatrimonio.AbstractIntegrationTest;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.Documento;
+import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.Usuario;
+import br.com.SisTomPatrimonio.SisTomPatrimonio.models.enums.PerfilUsuario;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.services.DocumentoService;
+import br.com.SisTomPatrimonio.SisTomPatrimonio.services.JwtService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -25,8 +31,20 @@ class DocumentoControllerTest extends AbstractIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private JwtService jwtService;
+
     @MockitoBean
     private DocumentoService documentoService;
+
+    private String tokenAdmin() {
+        return jwtService.gerarToken(Usuario.builder()
+                .id(UUID.randomUUID())
+                .email("admin.doc@secma.ma.gov.br")
+                .perfil(PerfilUsuario.ADMIN)
+                .ativo(true)
+                .build());
+    }
 
     @Test
     @DisplayName("Deve realizar upload multipart de documento, registrar storage key e retornar HTTP 201")
@@ -45,6 +63,7 @@ class DocumentoControllerTest extends AbstractIntegrationTest {
 
         mockMvc.perform(multipart("/api/documentos/upload")
                 .file(arquivo)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenAdmin())
                 .param("titulo", "Decreto de Tombamento")
                 .contentType(MediaType.MULTIPART_FORM_DATA))
                 .andExpect(status().isCreated())

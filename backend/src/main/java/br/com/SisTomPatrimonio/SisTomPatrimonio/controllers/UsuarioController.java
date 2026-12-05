@@ -3,6 +3,7 @@ package br.com.SisTomPatrimonio.SisTomPatrimonio.controllers;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.dtos.UsuarioDTO;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.dtos.UsuarioResponseDTO;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.services.UsuarioService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -21,9 +22,13 @@ public class UsuarioController {
     private static final long DEFAULT_REFRESH_MAX_AGE = 28800L;
 
     private final UsuarioService service;
+    private final boolean cookieSecure;
 
-    public UsuarioController(UsuarioService service) {
+    public UsuarioController(
+            UsuarioService service,
+            @Value("${security.cookie.secure:false}") boolean cookieSecure) {
         this.service = service;
+        this.cookieSecure = cookieSecure;
     }
 
     @PostMapping
@@ -68,7 +73,7 @@ public class UsuarioController {
     private ResponseCookie criarCookieRefresh(String refreshToken, long maxAgeSeconds) {
         return ResponseCookie.from(REFRESH_COOKIE_NAME, refreshToken != null ? refreshToken : "")
                 .httpOnly(true)
-                .secure(false)
+                .secure(cookieSecure)
                 .sameSite("Strict")
                 .path("/api/usuarios")
                 .maxAge(maxAgeSeconds)

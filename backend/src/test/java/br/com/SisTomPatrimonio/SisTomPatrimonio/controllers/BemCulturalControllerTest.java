@@ -2,15 +2,21 @@ package br.com.SisTomPatrimonio.SisTomPatrimonio.controllers;
 
 import br.com.SisTomPatrimonio.SisTomPatrimonio.AbstractIntegrationTest;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.BemCultural;
+import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.Usuario;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.enums.NaturezaBem;
+import br.com.SisTomPatrimonio.SisTomPatrimonio.models.enums.PerfilUsuario;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.services.BemCulturalService;
+import br.com.SisTomPatrimonio.SisTomPatrimonio.services.JwtService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -24,8 +30,20 @@ class BemCulturalControllerTest extends AbstractIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private JwtService jwtService;
+
     @MockitoBean
     private BemCulturalService bemCulturalService;
+
+    private String tokenAdmin() {
+        return jwtService.gerarToken(Usuario.builder()
+                .id(UUID.randomUUID())
+                .email("admin.bem@secma.ma.gov.br")
+                .perfil(PerfilUsuario.ADMIN)
+                .ativo(true)
+                .build());
+    }
 
     @Test
     @DisplayName("Deve registrar um Bem Cultural Imaterial via POST com JSONB e retornar HTTP 201")
@@ -49,6 +67,7 @@ class BemCulturalControllerTest extends AbstractIntegrationTest {
         when(bemCulturalService.criar(any())).thenReturn(mockEntity);
 
         mockMvc.perform(post("/api/bens")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenAdmin())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(payloadJson))
                 .andExpect(status().isCreated())
@@ -66,6 +85,7 @@ class BemCulturalControllerTest extends AbstractIntegrationTest {
             """;
 
         mockMvc.perform(post("/api/bens")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenAdmin())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(payloadInvalidoJson))
                 .andExpect(status().isBadRequest());

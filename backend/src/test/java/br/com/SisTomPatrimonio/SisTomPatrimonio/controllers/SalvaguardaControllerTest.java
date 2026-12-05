@@ -12,11 +12,13 @@ import br.com.SisTomPatrimonio.SisTomPatrimonio.models.enums.StatusSalvaguarda;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.BemCulturalRepository;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.OrganizacaoRepository;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.UsuarioRepository;
+import br.com.SisTomPatrimonio.SisTomPatrimonio.services.JwtService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -32,6 +34,9 @@ class SalvaguardaControllerTest extends AbstractIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private JwtService jwtService;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -78,6 +83,7 @@ class SalvaguardaControllerTest extends AbstractIntegrationTest {
         );
 
         mockMvc.perform(post("/api/salvaguardas")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.gerarToken(usuario))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isCreated())
@@ -106,7 +112,8 @@ class SalvaguardaControllerTest extends AbstractIntegrationTest {
                 .atualizadoPor(usuario)
                 .build());
 
-        mockMvc.perform(get("/api/salvaguardas/bem/" + bem.getId()))
+        mockMvc.perform(get("/api/salvaguardas/bem/" + bem.getId())
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.gerarToken(usuario)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray());
     }

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
+echo "=== [pre-commit] Checando limite de 450 linhas ==="
+node scripts/check-file-lines.mjs
+
+echo "=== [pre-commit] Checando contexto dinamico (docs/generated/) ==="
+node scripts/generate-context.mjs --check
+
+STAGED="$(git diff --cached --name-only || true)"
+
+if echo "$STAGED" | grep -q '^frontend/'; then
+  echo "=== [pre-commit] Validando frontend (oxlint + tsc) ==="
+  npm --prefix frontend run lint
+  (cd frontend && npx tsc -b)
+fi
+
+if echo "$STAGED" | grep -q '^backend/'; then
+  echo "=== [pre-commit] Validando compilacao backend ==="
+  (cd backend && bash ./mvnw -q test-compile)
+fi

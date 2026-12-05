@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PageShell from '../PageShell';
-import api from '../../services/api';
+import api, { isMockFallbackEnabled } from '../../services/api';
 import type { PageDTO } from '../../types/dtos';
 import {
   IconAdminGeoGis,
@@ -15,119 +15,42 @@ import {
   IconRelogioHistorico,
   IconSincronizarPwa,
 } from '../../components/icons/SipmaIcons';
-
-interface LogAuditoria {
-  id: number;
-  usuarioId?: string;
-  usuarioNome?: string;
-  usuarioEmail?: string;
-  ocorridoEm: string;
-  acao: string;
-  metodoHttp?: string;
-  endpoint?: string;
-  entidade: string;
-  entidadeId?: string;
-  dadosAnteriores: Record<string, unknown> | null;
-  dadosNovos: Record<string, unknown> | null;
-  origem: string;
-  correlationId: string;
-}
-
-const LOGS_FORENSES_FALLBACK: LogAuditoria[] = [
-  {
-    id: 9041,
-    usuarioEmail: 'tecnico.silva@secma.ma.gov.br',
-    usuarioNome: 'Carlos Silva',
-    ocorridoEm: '2026-11-17T22:15:11.450-03:00',
-    acao: 'SOFT_DELETE_DOCUMENTO_SHA256',
-    metodoHttp: 'DELETE',
-    endpoint: '/api/v1/documentos/hash-xyz',
-    entidade: 'Documento',
-    entidadeId: 'proc-0801234-embargo',
-    dadosAnteriores: { statusValidacao: 'VALIDADO', nomeArquivo: 'laudo_embargo_pge.pdf' },
-    dadosNovos: { excluidoLogicamente: true, sha256Preservado: 'e3b0c44298fc1c149afbf4c8996fb924' },
-    origem: '177.105.84.22 (Rede Móvel 4G)',
-    correlationId: 'req-987abc-456',
-  },
-  {
-    id: 9042,
-    usuarioEmail: 'consultor.ext@terceiro.ma.gov.br',
-    usuarioNome: 'Consultor Externo',
-    ocorridoEm: '2026-11-18T03:12:08.119-03:00',
-    acao: 'LEITURA_DOCUMENTO_SEGREDO_JUSTICA',
-    metodoHttp: 'GET',
-    endpoint: '/api/v1/documentos/doc-sigiloso-002',
-    entidade: 'ProcessoJudicial',
-    entidadeId: '0809876-12.2026.4.01.3700',
-    dadosAnteriores: null,
-    dadosNovos: { segredoJustica: true, perfilAcesso: 'CONSULTOR', resultado: 'VISUALIZACAO_SINALIZADA' },
-    origem: '189.44.19.102',
-    correlationId: 'req-654def-321',
-  },
-  {
-    id: 9043,
-    usuarioEmail: 'admin@secma.ma.gov.br',
-    usuarioNome: 'Administrador Geral SECMA',
-    ocorridoEm: '2026-11-18T14:19:33.450-03:00',
-    acao: 'ALTERACAO_CONFIGURACAO_GLOBAL_ADMIN',
-    metodoHttp: 'PUT',
-    endpoint: '/api/v1/configuracoes/upload_maximo_mb',
-    entidade: 'CONFIGURACAO_GLOBAL',
-    entidadeId: 'cfg-upload-mb',
-    dadosAnteriores: { chave: 'upload_maximo_mb', valorAnterior: '50' },
-    dadosNovos: { chave: 'upload_maximo_mb', valorNovo: '30', ipOrigem: '10.10.2.15' },
-    origem: '10.10.2.15 (Rede SECMA)',
-    correlationId: 'req-987abc-456',
-  },
-  {
-    id: 9044,
-    usuarioEmail: 'cartografo@iphan.gov.br',
-    usuarioNome: 'Perito Cartógrafo IPHAN',
-    ocorridoEm: '2020-05-12T10:04:22.018-03:00',
-    acao: 'VALIDACAO_CAMADA_GIS_ADMIN',
-    metodoHttp: 'PUT',
-    endpoint: '/api/v1/gis/camadas/slz-mat-001',
-    entidade: 'GeorreferenciamentoGIS',
-    entidadeId: 'slz-mat-001',
-    dadosAnteriores: { validadaParaPublicacao: false },
-    dadosNovos: { datum: 'SIRGAS 2000 (EPSG:4326)', geom_exata: 'POLYGON((-44.3082 -2.5284,...))', semAlteracoesApos: '2020-05-12' },
-    origem: '200.137.10.4 (Rede IPHAN-MA)',
-    correlationId: 'req-gis-2020-001',
-  },
-];
-
-function formatarTimestampMilissegundos(iso: string): string {
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  const pad = (n: number, len = 2) => String(n).padStart(len, '0');
-  return `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad(
-    dt.getHours()
-  )}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}.${pad(dt.getMilliseconds(), 3)}`;
-}
+import { AuditoriaSnapshotModal } from './auditoria/AuditoriaSnapshotModal';
+import {
+  formatarTimestampMilissegundos,
+  LOGS_FORENSES_FALLBACK,
+  type LogAuditoria,
+} from './auditoria/auditoriaTypes';
 
 export const AuditoriaPage: React.FC = () => {
   const [logs, setLogs] = useState<LogAuditoria[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Filtros Forenses
   const [termo, setTermo] = useState('');
   const [filtroMetodo, setFiltroMetodo] = useState('TODOS');
   const [filtroEntidade, setFiltroEntidade] = useState('TODAS');
   const [filtroCorrelationId, setFiltroCorrelationId] = useState('');
-
-  // Registro selecionado no Inspetor Forense (Snapshot Antes × Depois)
   const [logSelecionado, setLogSelecionado] = useState<LogAuditoria | null>(null);
+  const [usandoFallback, setUsandoFallback] = useState(false);
+  const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
 
   const carregarLogs = async () => {
     try {
       setLoading(true);
+      setUsandoFallback(false);
+      setErroCarregamento(null);
       const res = await api.get<PageDTO<LogAuditoria>>('/v1/auditorias', {
         params: { size: 200, sort: 'ocorridoEm,desc' },
       });
-      const dados = res.data.content && res.data.content.length > 0 ? res.data.content : LOGS_FORENSES_FALLBACK;
-      setLogs(dados);
+      setLogs(res.data.content ?? []);
     } catch {
-      setLogs(LOGS_FORENSES_FALLBACK);
+      if (isMockFallbackEnabled()) {
+        setLogs(LOGS_FORENSES_FALLBACK);
+        setUsandoFallback(true);
+      } else {
+        setLogs([]);
+        setErroCarregamento('Falha ao consultar a trilha oficial de auditoria no servidor.');
+      }
     } finally {
       setLoading(false);
     }
@@ -197,7 +120,6 @@ export const AuditoriaPage: React.FC = () => {
       title="Trilha de Auditoria Forense (Append-Only)"
       subtitle="Caixa-preta imutável: timestamps ao milissegundo, ator JWT, IP, método HTTP, snapshots Antes/Depois e Correlation ID."
     >
-      {/* Barra Append-Only + Exportação de Prova para Corregedoria/MP/TCE (Padrão Institucional Limpo) */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-slate-700 shadow-sm">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-700">
@@ -242,7 +164,23 @@ export const AuditoriaPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Filtros Forenses + Atalhos Rápidos dos 3 Cenários de Investigação */}
+      {usandoFallback && (
+        <div
+          role="status"
+          className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-900"
+        >
+          Modo demonstração offline: exibindo registros simulados porque o endpoint `/v1/auditorias` não respondeu.
+        </div>
+      )}
+      {erroCarregamento && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-800"
+        >
+          {erroCarregamento}
+        </div>
+      )}
+
       <div className="mb-5 space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="font-bold text-slate-600">Atalhos Forenses:</span>
@@ -351,7 +289,6 @@ export const AuditoriaPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Tabela Forense (Sem nenhum botão de Editar ou Excluir) */}
       {loading ? (
         <div className="py-10 text-center text-xs text-slate-500">Carregando trilha de auditoria...</div>
       ) : (
@@ -446,54 +383,10 @@ export const AuditoriaPage: React.FC = () => {
         </div>
       )}
 
-      {/* Modal Inspetor Forense: Snapshot JSON (Antes × Depois) */}
-      {logSelecionado && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
-          <div className="w-full max-w-3xl rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
-              <div>
-                <h3 className="inline-flex items-center gap-2 font-serif text-base font-bold text-slate-900">
-                  <IconEscudoOuvidoria size={17} className="text-[#0F2C3D]" />
-                  <span>Inspetor Forense de Snapshot (Registro #{logSelecionado.id})</span>
-                </h3>
-                <p className="mt-0.5 font-mono text-[11px] text-slate-500">
-                  {formatarTimestampMilissegundos(logSelecionado.ocorridoEm)} · {logSelecionado.usuarioEmail} · IP: {logSelecionado.origem} · Correlation: {logSelecionado.correlationId}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setLogSelecionado(null)}
-                className="text-xs font-bold text-slate-500 hover:text-slate-900"
-              >
-                Fechar
-              </button>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2 text-xs">
-              <div>
-                <span className="mb-1.5 block font-bold uppercase text-slate-600">
-                  Snapshot Anterior (Antes)
-                </span>
-                <pre className="max-h-64 overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-[11px] text-slate-700">
-                  {logSelecionado.dadosAnteriores
-                    ? JSON.stringify(logSelecionado.dadosAnteriores, null, 2)
-                    : 'null (evento de criação ou leitura)'}
-                </pre>
-              </div>
-              <div>
-                <span className="mb-1.5 block font-bold uppercase text-emerald-800">
-                  Snapshot Novo (Depois / Payload)
-                </span>
-                <pre className="max-h-64 overflow-auto rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 font-mono text-[11px] text-slate-800">
-                  {logSelecionado.dadosNovos
-                    ? JSON.stringify(logSelecionado.dadosNovos, null, 2)
-                    : '{}'}
-                </pre>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <AuditoriaSnapshotModal
+        logSelecionado={logSelecionado}
+        onClose={() => setLogSelecionado(null)}
+      />
     </PageShell>
   );
 };

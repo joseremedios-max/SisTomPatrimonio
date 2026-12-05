@@ -1,44 +1,67 @@
 # SIP-MA Frontend — Portal Cidadão, Painel RBAC & PWA Offline-First
 
-Aplicação Web e Progressive Web App (PWA) do **Sistema de Informação do Patrimônio Cultural do Maranhão (SIP-MA)**, desenvolvida em **React 19 + TypeScript + Vite + Tailwind CSS v4**.
+Aplicação Web e Progressive Web App (PWA) do **Sistema de Informação do Patrimônio Cultural do Maranhão (SIP-MA)**.
 
-Para a documentação integral Full-Stack (Backend + Frontend), consulte o [README raiz do projeto](../README.md).
+Para a visão Full-Stack e os guardrails globais, consulte o [README raiz](../README.md) e [AGENTS.md](../AGENTS.md).
 
----
-
-## Stack Tecnológica
-
-- **Framework & Linguagem:** React 19, TypeScript 5.8, Vite 6.
-- **Identidade Visual & Estilização:** Tailwind CSS v4 (*Herança Azulejar Contemporânea* — `#1B4965`, `#C85A32`, `#D99B26`, `#F8F6F0`).
-- **Iconografia 100% Autoral SVG:** Todos os brasões, logos institucionais (SECMA, IPHAN, Governo do MA, UEMA), ícones de navegação/sistema e ícones únicos de domínio centralizados em [`src/components/icons/SipmaIcons.tsx`](src/components/icons/SipmaIcons.tsx).
-- **Cartografia Web (GIS):** Leaflet + React-Leaflet com *Esri World Imagery*, desenho vetorial de poligonais em SIRGAS 2000 (`EPSG:4326`), edição de vértices e mascaramento arqueológico público (Lei Federal nº 3.924/1961).
-- **Estado, Dados & Offline-First:** Zustand (sessão RBAC / JWT em memória), TanStack React Query v5, Axios e Dexie.js (IndexedDB para coleta de vistorias em campo sem internet).
-- **Testes & Qualidade:** Vitest (`10/10` testes aprovados) e Oxlint (`0` erros).
+> [!NOTE]
+> As métricas, tabela de rotas e índice de documentação abaixo são sincronizados automaticamente a partir do código-fonte por [`../scripts/generate-context.mjs`](../scripts/generate-context.mjs).
 
 ---
 
-## Rotas e Módulos Implementados
+## Stack & Inventário Vivo (Auto-Gerado)
 
-### 1. Portal Público do Cidadão
-- `/` — Home Institucional (com verificação dinâmica de **Modo de Manutenção** via `/api/v1/public/status-sistema`).
-- `/mapa` — Mapa Público do Patrimônio com obfuscação obrigatória de sítios arqueológicos.
-- `/acervo` e `/bens/:id` — Consulta pública ao acervo e ficha patrimonial.
-- `/relatar-inconsistencia` e `/status-protocolo` — Ouvidoria Cidadã com geração e acompanhamento de protocolo.
+<!-- SIPMA:FRONTEND_METRICS:START -->
+<!-- GERADO AUTOMATICAMENTE por scripts/generate-context.mjs. NAO EDITE A MAO. -->
+- **Stack Detectada:** React **19.2.8** · TypeScript **6.0.2** · Vite **8.3.0** · Tailwind CSS **4.3.3** · React Router DOM **7.18.4**
+- **UI, Mapas & Dados:** TanStack React Query **5.104.2** · Leaflet **1.9.4** · Photo Sphere Viewer **6.2.3** · IndexedDB nativo (`src/utils/offlineDb.ts`)
+- **Qualidade & Código:** **162** arquivos em `src/` · **27** rotas · **4** suítes Vitest (**5.0.4**) · Oxlint (**1.81.0**)
+- **Inventário completo:** [docs/generated/FRONTEND_INDEX.md](../docs/generated/FRONTEND_INDEX.md)
+<!-- SIPMA:FRONTEND_METRICS:END -->
 
-### 2. Painel Administrativo Governamental (`/admin/*` — 5 Perfis RBAC)
-- `/admin/dashboard` — Painel Executivo consolidado.
-- `/admin/bens` e `/admin/bens/:id` — Gestão do Acervo Cultural e Dossiê 360°.
-- `/admin/vistorias` — Vistorias Técnicas, matriz de patologias JSONB e sincronização PWA Offline-First.
-- `/admin/protecoes` — Tombamento, Livro do Tombo e Decretos.
-- `/admin/salvaguarda` — Planos de Salvaguarda Imaterial (**RN02**).
-- `/admin/processos` — Processos Judiciais (máscara **CNJ** e **Segredo de Justiça**).
-- `/admin/documentos` — Cofre Digital de Evidências (**SHA-256** e Quarentena **ClamAV**).
-- `/admin/risco` — Sala de Situação de Risco e Conservação (Vistorias + Ouvidoria + Defesa Civil).
-- `/admin/georreferenciamento` — Cartografia Oficial GIS com coordenadas exatas (`geom_exata`) e exportação GeoJSON.
-- `/admin/relatorios` — Business Intelligence, templates salvos e exportações CSV (TCE-MA e Dados Abertos).
-- `/admin/usuarios` — Gestão de Usuários, Delegação RBAC, Reset de Senha/2FA e Inativação (**Exclusivo `ADMIN`**).
-- `/admin/configuracoes` — Configurações Globais OWASP, ClamAV, Upload e Modo de Manutenção (**Exclusivo `ADMIN`**).
-- `/admin/auditoria` — Trilha de Auditoria Forense *Append-Only* com *snapshots* JSONB Antes/Depois e `correlationId`.
+### Arquitetura e Diferenciais Principais
+- **Identidade Visual (*Herança Azulejar Contemporânea*):** Tailwind CSS v4 em [`src/assets/styles/globals.css`](src/assets/styles/globals.css) com `@layer base` protegendo a cascata de links e botões.
+- **Iconografia Autoral SVG:** brasões institucionais e ícones próprios reunidos via barrel [`src/components/icons/SipmaIcons.tsx`](src/components/icons/SipmaIcons.tsx) (`LogoIcons`, `HeritageIcons`, `AdminIcons`).
+- **Cartografia Web (GIS):** Leaflet + React-Leaflet com *Esri World Imagery*, desenho de poligonais em SIRGAS 2000 (`EPSG:4326`), edição de vértices e mascaramento arqueológico público (Lei Federal nº 3.924/1961).
+- **Experiência Imersiva 360º & Multimídia:** visualizador WebGL `VisitaVirtual360` carregado sob demanda com `React.lazy`, player de áudio imaterial e vídeo curatorial com skeletons de carregamento.
+- **Autenticação OWASP & Offline-First:** sessão gerenciada por [`AuthContext`](src/context/AuthContext.tsx) com access token em memória + refresh via cookie `HttpOnly` ([`src/services/api.ts`](src/services/api.ts)), e persistência offline em IndexedDB ([`src/utils/offlineDb.ts`](src/utils/offlineDb.ts)).
+
+---
+
+## Rotas e Módulos (Auto-Gerado de `AppRoutes.tsx`)
+
+<!-- SIPMA:FRONTEND_ROUTES:START -->
+<!-- GERADO AUTOMATICAMENTE por scripts/generate-context.mjs. NAO EDITE A MAO. -->
+| Rota | Componente | Acesso / Perfis |
+| :--- | :--- | :--- |
+| `/` | `HomeMapPage` | Publico |
+| `/acervo` | `AcervoPublicoPage` | Publico |
+| `/acervo/imaterial` | `CategoriaPublicaPage` | Publico |
+| `/acervo/arqueologico` | `CategoriaPublicaPage` | Publico |
+| `/acervo/:id` | `FichaPublicaPage` | Publico |
+| `/ficha/:id` | `FichaPublicaPage` | Publico |
+| `/relatar-inconsistencia` | `ReportarInconsistenciaPage` | Publico |
+| `/reportar-inconsistencia` | `ReportarInconsistenciaPage` | Publico |
+| `/admin/login` | `LoginPage` | Publico |
+| `/admin/2fa` | `TwoFactorPage` | Publico |
+| `/admin/recuperar-credenciais` | `RecoverCredentialsPage` | Publico |
+| `/admin` | `DashboardPage` | Autenticado (todos) |
+| `/admin/dashboard` | `DashboardPage` | Autenticado (todos) |
+| `/admin/bens` | `BensPage` | Autenticado (todos) |
+| `/admin/protecao` | `ProtecaoPage` | Autenticado (todos) |
+| `/admin/processos` | `ModuloJuridicoPage` | Autenticado (todos) |
+| `/admin/documentos` | `DocumentosPage` | Autenticado (todos) |
+| `/admin/risco` | `RiscoPage` | Autenticado (todos) |
+| `/admin/georreferenciamento` | `GeorreferenciamentoPage` | Autenticado (todos) |
+| `/admin/relatorios` | `RelatoriosPage` | Autenticado (todos) |
+| `/admin/vistorias` | `VistoriasPage` | ADMIN, TECNICO, CONSULTOR |
+| `/admin/bens/novo` | `BemCulturalWizardPage` | ADMIN, TECNICO |
+| `/admin/bens/:id/editar` | `BemCulturalWizardPage` | ADMIN, TECNICO |
+| `/admin/salvaguarda` | `SalvaguardaPage` | ADMIN, TECNICO |
+| `/admin/auditoria` | `AuditoriaPage` | ADMIN, TECNICO |
+| `/admin/usuarios` | `UsuariosPage` | ADMIN |
+| `/admin/configuracoes` | `ConfiguracoesPage` | ADMIN |
+<!-- SIPMA:FRONTEND_ROUTES:END -->
 
 ---
 
@@ -51,23 +74,36 @@ npm install
 # Rodar ambiente de desenvolvimento (http://localhost:5173)
 npm run dev
 
-# Executar testes unitários (Vitest — 4 suítes / 10 testes)
-npm test
-
-# Executar verificação estática de código (Oxlint)
+# Análise estática (Oxlint)
 npm run lint
 
-# Gerar build de produção (TypeScript + Vite + PWA)
+# Testes unitários (Vitest)
+npm test
+
+# Verificação estrita TypeScript + build de produção
 npm run build
 ```
 
+Na raiz do monorepo, prefira `./scripts/verify.sh fast` ou `./scripts/verify.sh full` para validar também o limite de 450 linhas por arquivo e a sincronia da documentação.
+
 ---
 
-## Documentação Complementar
+## Documentação Complementar (Auto-Gerado)
 
-Toda a especificação detalhada do frontend encontra-se em [`docs/frontend/`](docs/frontend/), incluindo:
-- [01 — Setup e Visão Geral](docs/frontend/01-setup-e-visao-geral.md)
-- [03 — Design System e Identidade Visual](docs/frontend/03-design-system-e-identidade-visual.md)
-- [08 — Relatório de Implementação do Roadmap](docs/frontend/08-relatorio-implementacao-roadmap.md)
-- [09 — Manual de Homologação de Módulos e RBAC](docs/frontend/09-manual-homologacao-modulos-e-rbac.md)
-- [11 — Governança Integral dos Módulos Administrativos e Dossiê 360°](docs/frontend/11-governanca-acervo-vistorias-rbac-e-360.md)
+<!-- SIPMA:FRONTEND_DOCS:START -->
+<!-- GERADO AUTOMATICAMENTE por scripts/generate-context.mjs. NAO EDITE A MAO. -->
+- [01 setup e visao geral](docs/frontend/01-setup-e-visao-geral.md)
+- [02 arquitetura e pastas](docs/frontend/02-arquitetura-e-pastas.md)
+- [03 design system](docs/frontend/03-design-system.md)
+- [04 integracao api](docs/frontend/04-integracao-api.md)
+- [05 geoprocessamento leaflet](docs/frontend/05-geoprocessamento-leaflet.md)
+- [05 modulo juridico e vistorias](docs/frontend/05-modulo-juridico-e-vistorias.md)
+- [05 upload e documentos](docs/frontend/05-upload-e-documentos.md)
+- [05 wizard cadastro bens](docs/frontend/05-wizard-cadastro-bens.md)
+- [06 qualidade e testes](docs/frontend/06-qualidade-e-testes.md)
+- [07 arquitetura de seguranca](docs/frontend/07-arquitetura-de-seguranca.md)
+- [08 relatorio implementacao roadmap](docs/frontend/08-relatorio-implementacao-roadmap.md)
+- [09 manual homologacao modulos e rbac](docs/frontend/09-manual-homologacao-modulos-e-rbac.md)
+- [10 portal publico cidadao imersivo](docs/frontend/10-portal-publico-cidadao-imersivo.md)
+- [11 governanca acervo vistorias rbac e 360](docs/frontend/11-governanca-acervo-vistorias-rbac-e-360.md)
+<!-- SIPMA:FRONTEND_DOCS:END -->

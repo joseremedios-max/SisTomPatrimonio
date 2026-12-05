@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { bemCulturalService } from '../../services/bemCulturalService';
 import type { BemCulturalPublicoDTO } from '../../types/dtos';
 import { obterMidiaCuratorial } from '../../components/public/culturalMedia';
-import { VisitaVirtual360 } from '../../components/public/VisitaVirtual360';
+const VisitaVirtual360 = lazy(() =>
+  import('../../components/public/VisitaVirtual360').then((m) => ({
+    default: m.VisitaVirtual360,
+  }))
+);
 import {
   ImagemCuratorialComFallback,
   PlayerAudioImaterial,
@@ -30,6 +34,8 @@ export default function FichaPublicaPage() {
   const [carregando, setCarregando] = useState<boolean>(true);
   const [erro, setErro] = useState<string | null>(null);
   const [simulandoRedeLenta, setSimulandoRedeLenta] = useState<boolean>(false);
+  const mostrarSimuladorRede =
+    import.meta.env.DEV || new URLSearchParams(window.location.search).get('debug') === '1';
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -114,25 +120,27 @@ export default function FichaPublicaPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {/* Botão de Teste de Rede Lenta (Throttling 3G / Skeletons — Passo 5) */}
-                  <button
-                    type="button"
-                    data-testid="btn-simular-rede-lenta"
-                    aria-pressed={simulandoRedeLenta}
-                    onClick={() => setSimulandoRedeLenta((prev) => !prev)}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-bold transition ${
-                      simulandoRedeLenta
-                        ? 'border-amber-300 bg-amber-400 text-slate-950 shadow-md'
-                        : 'border-white/25 bg-black/25 text-amber-200 hover:bg-white/15'
-                    }`}
-                  >
-                    <IconRedeSinal size={14} />
-                    <span>
-                      {simulandoRedeLenta
-                        ? 'Simulação 3G Ativa (Exibindo Skeletons)'
-                        : 'Testar Rede Lenta (3G Skeletons)'}
-                    </span>
-                  </button>
+                  {/* Botão de Teste de Rede Lenta (habilitado em DEV ou via ?debug=1) */}
+                  {mostrarSimuladorRede && (
+                    <button
+                      type="button"
+                      data-testid="btn-simular-rede-lenta"
+                      aria-pressed={simulandoRedeLenta}
+                      onClick={() => setSimulandoRedeLenta((prev) => !prev)}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-bold transition ${
+                        simulandoRedeLenta
+                          ? 'border-amber-300 bg-amber-400 text-slate-950 shadow-md'
+                          : 'border-white/25 bg-black/25 text-amber-200 hover:bg-white/15'
+                      }`}
+                    >
+                      <IconRedeSinal size={14} />
+                      <span>
+                        {simulandoRedeLenta
+                          ? 'Simulação 3G Ativa (Exibindo Skeletons)'
+                          : 'Testar Rede Lenta (3G Skeletons)'}
+                      </span>
+                    </button>
+                  )}
 
                   {bem.status && (
                     <span className="rounded-full bg-emerald-400 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-slate-950">
@@ -176,11 +184,17 @@ export default function FichaPublicaPage() {
             />
 
             {/* 2. Visita Virtual 360º Interativa com Isolamento de Scroll (PASSO 4) */}
-            <VisitaVirtual360
-              nomeBem={bem.nome}
-              midia={midia}
-              simulandoRedeLenta={simulandoRedeLenta}
-            />
+            <Suspense
+              fallback={
+                <div className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-slate-100" />
+              }
+            >
+              <VisitaVirtual360
+                nomeBem={bem.nome}
+                midia={midia}
+                simulandoRedeLenta={simulandoRedeLenta}
+              />
+            </Suspense>
 
             {/* 3. Vídeo Nativo (<video controls muted autoPlay>) vs. Iframe Embed (PASSO 4) */}
             <SecaoVideoPatrimonial

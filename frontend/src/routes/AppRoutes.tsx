@@ -1,30 +1,43 @@
+import { lazy } from 'react';
 import { Navigate, Route } from 'react-router-dom';
 import PublicLayout from '../layout/PublicLayout';
 import { AdminLayout } from '../layout/AdminLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 import HomeMapPage from '../pages/public/HomeMapPage';
-import AcervoPublicoPage from '../pages/public/AcervoPublicoPage';
-import FichaPublicaPage from '../pages/public/FichaPublicaPage';
-import ReportarInconsistenciaPage from '../pages/public/ReportarInconsistenciaPage';
-import LoginPage from '../pages/admin/auth/LoginPage';
-import TwoFactorPage from '../pages/admin/auth/TwoFactorPage';
-import RecoverCredentialsPage from '../pages/admin/auth/RecoverCredentialsPage';
-import DashboardPage from '../pages/admin/DashboardPage';
-import { BemCulturalWizardPage } from '../pages/admin/BemCulturalWizardPage';
-import { VistoriasPage } from '../pages/admin/VistoriasPage';
-import ModuloJuridicoPage from '../pages/admin/ModuloJuridicoPage';
-import { SalvaguardaPage } from '../pages/admin/SalvaguardaPage';
-import { AuditoriaPage } from '../pages/admin/AuditoriaPage';
-import DocumentosPage from '../pages/admin/DocumentosPage';
-import UsuariosPage from '../pages/admin/UsuariosPage';
-import RiscoPage from '../pages/admin/RiscoPage';
-import GeorreferenciamentoPage from '../pages/admin/GeorreferenciamentoPage';
-import RelatoriosPage from '../pages/admin/RelatoriosPage';
-import ConfiguracoesPage from '../pages/admin/ConfiguracoesPage';
-import BensPage from '../pages/admin/BensPage';
-import ProtecaoPage from '../pages/admin/ProtecaoPage';
-import CategoriaPublicaPage from '../pages/public/CategoriaPublicaPage';
 import { NaturezaBem } from '../types/dtos';
+
+const AcervoPublicoPage = lazy(() => import('../pages/public/AcervoPublicoPage'));
+const CategoriaPublicaPage = lazy(() => import('../pages/public/CategoriaPublicaPage'));
+const FichaPublicaPage = lazy(() => import('../pages/public/FichaPublicaPage'));
+const ReportarInconsistenciaPage = lazy(() => import('../pages/public/ReportarInconsistenciaPage'));
+
+const LoginPage = lazy(() => import('../pages/admin/auth/LoginPage'));
+const TwoFactorPage = lazy(() => import('../pages/admin/auth/TwoFactorPage'));
+const RecoverCredentialsPage = lazy(() => import('../pages/admin/auth/RecoverCredentialsPage'));
+
+const DashboardPage = lazy(() => import('../pages/admin/DashboardPage'));
+const BensPage = lazy(() => import('../pages/admin/BensPage'));
+const ProtecaoPage = lazy(() => import('../pages/admin/ProtecaoPage'));
+const ModuloJuridicoPage = lazy(() => import('../pages/admin/ModuloJuridicoPage'));
+const DocumentosPage = lazy(() => import('../pages/admin/DocumentosPage'));
+const RiscoPage = lazy(() => import('../pages/admin/RiscoPage'));
+const GeorreferenciamentoPage = lazy(() => import('../pages/admin/GeorreferenciamentoPage'));
+const RelatoriosPage = lazy(() => import('../pages/admin/RelatoriosPage'));
+const UsuariosPage = lazy(() => import('../pages/admin/UsuariosPage'));
+const ConfiguracoesPage = lazy(() => import('../pages/admin/ConfiguracoesPage'));
+
+const VistoriasPage = lazy(() =>
+  import('../pages/admin/VistoriasPage').then((m) => ({ default: m.VistoriasPage }))
+);
+const BemCulturalWizardPage = lazy(() =>
+  import('../pages/admin/BemCulturalWizardPage').then((m) => ({ default: m.BemCulturalWizardPage }))
+);
+const SalvaguardaPage = lazy(() =>
+  import('../pages/admin/SalvaguardaPage').then((m) => ({ default: m.SalvaguardaPage }))
+);
+const AuditoriaPage = lazy(() =>
+  import('../pages/admin/AuditoriaPage').then((m) => ({ default: m.AuditoriaPage }))
+);
 
 export default function AppRoutes() {
   return (

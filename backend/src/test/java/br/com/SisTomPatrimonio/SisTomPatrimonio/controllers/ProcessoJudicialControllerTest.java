@@ -34,17 +34,19 @@ class ProcessoJudicialControllerTest extends AbstractIntegrationTest {
     @Autowired
     private JwtService jwtService;
 
-    @Test
-    @DisplayName("Deve cadastrar um novo processo judicial no padrao CNJ autenticado como JURIDICO")
-    void deveCadastrarProcessoJudicial() throws Exception {
-        String tokenJuridico = jwtService.gerarToken(Usuario.builder()
+    private String tokenJuridico() {
+        return jwtService.gerarToken(Usuario.builder()
                 .id(UUID.randomUUID())
                 .nome("Procurador Teste")
                 .email("procurador.teste@pge.ma.gov.br")
                 .perfil(PerfilUsuario.JURIDICO)
                 .ativo(true)
                 .build());
+    }
 
+    @Test
+    @DisplayName("Deve cadastrar um novo processo judicial no padrao CNJ autenticado como JURIDICO")
+    void deveCadastrarProcessoJudicial() throws Exception {
         ProcessoJudicialDTO dto = new ProcessoJudicialDTO(
                 null,
                 "0809988-55.2026.8.10.0001",
@@ -56,7 +58,7 @@ class ProcessoJudicialControllerTest extends AbstractIntegrationTest {
         );
 
         mockMvc.perform(post("/api/processos-judiciais")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenJuridico)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenJuridico())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isCreated())
@@ -67,7 +69,8 @@ class ProcessoJudicialControllerTest extends AbstractIntegrationTest {
     @Test
     @DisplayName("Deve listar todos os processos judiciais")
     void deveListarProcessosJudiciais() throws Exception {
-        mockMvc.perform(get("/api/processos-judiciais"))
+        mockMvc.perform(get("/api/processos-judiciais")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenJuridico()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray());
     }

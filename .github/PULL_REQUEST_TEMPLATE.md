@@ -12,7 +12,8 @@
 
 ## Validação
 
-- [ ] Executei `./mvnw clean test`
+- [ ] Executei `./scripts/verify.sh full` (450 linhas, contexto dinâmico, frontend e `./mvnw test`)
+- [ ] Executei `node scripts/generate-context.mjs` caso tenha alterado rotas, endpoints ou arquivos
 - [ ] Atualizei a coleção do Insomnia, quando aplicável
 - [ ] Verifiquei que não há segredos ou dados reais nos arquivos
 

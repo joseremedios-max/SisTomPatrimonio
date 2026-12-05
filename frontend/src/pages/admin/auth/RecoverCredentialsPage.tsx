@@ -14,7 +14,9 @@ export default function RecoverCredentialsPage() {
           <span>Redefinição Auditada SECMA / IPHAN</span>
         </div>
         <p className="text-sm text-slate-700">
-          Informe seu e-mail institucional para iniciar a recuperação.
+          Por política de segurança institucional, o sistema não possui autoatendimento anônimo de redefinição de senha.
+          Solicite a redefinição ou o desbloqueio de conta ao perfil <strong className="font-semibold text-slate-900">ADMIN</strong> em{' '}
+          <span className="font-medium text-slate-900">Governança → Usuários &amp; RBAC</span>. Toda alteração gera registro imutável na trilha de auditoria.
         </p>
         <Link
           to="/admin/login"

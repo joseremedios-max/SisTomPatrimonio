@@ -25,6 +25,16 @@ export function getAccessToken(): string | null {
   return inMemoryAccessToken;
 }
 
+/**
+ * Controla se telas administrativas podem exibir dados locais de demonstração quando a API falhar.
+ * Em produção, permanece desativado salvo se VITE_ENABLE_MOCK_FALLBACK=true for explicitamente definido.
+ */
+export function isMockFallbackEnabled(): boolean {
+  if (import.meta.env.VITE_ENABLE_MOCK_FALLBACK === 'true') return true;
+  if (import.meta.env.VITE_ENABLE_MOCK_FALLBACK === 'false') return false;
+  return import.meta.env.DEV;
+}
+
 export const api = axios.create({
   // Garante que a requisição vá para o Spring Boot (porta 8080) caso a variável de ambiente não exista
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',

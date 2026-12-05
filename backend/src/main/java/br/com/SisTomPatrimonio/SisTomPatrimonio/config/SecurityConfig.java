@@ -1,5 +1,6 @@
 package br.com.SisTomPatrimonio.SisTomPatrimonio.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -16,6 +17,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -23,9 +25,16 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final List<String> allowedOrigins;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecurityConfig(
+            JwtAuthenticationFilter jwtAuthenticationFilter,
+            @Value("${security.cors.allowed-origins:http://localhost:5173,http://127.0.0.1:5173}") String allowedOriginsCsv) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.allowedOrigins = Arrays.stream(allowedOriginsCsv.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toList();
     }
 
     @Bean
@@ -60,8 +69,18 @@ public class SecurityConfig {
                         "/api/actuator/health"
                 ).permitAll()
 
-                .requestMatchers("/api/bens/**", "/api/documentos/**", "/api/eventos/**",
-                        "/api/processos-judiciais/**", "/api/salvaguardas/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/bens/**", "/api/eventos/**", "/api/salvaguardas/**")
+                    .hasAnyRole("ADMIN", "TECNICO", "JURIDICO", "CONSULTOR", "LEITOR")
+                .requestMatchers("/api/bens/**", "/api/eventos/**", "/api/salvaguardas/**")
+                    .hasAnyRole("ADMIN", "TECNICO")
+                .requestMatchers(HttpMethod.GET, "/api/processos-judiciais/**")
+                    .hasAnyRole("ADMIN", "JURIDICO", "TECNICO", "CONSULTOR", "LEITOR")
+                .requestMatchers("/api/processos-judiciais/**").hasAnyRole("ADMIN", "JURIDICO")
+                .requestMatchers(HttpMethod.GET, "/api/documentos/**")
+                    .hasAnyRole("ADMIN", "JURIDICO", "TECNICO", "CONSULTOR", "LEITOR")
+                .requestMatchers(HttpMethod.POST, "/api/documentos/**")
+                    .hasAnyRole("ADMIN", "JURIDICO", "TECNICO", "CONSULTOR")
+                .requestMatchers("/api/documentos/**").hasAnyRole("ADMIN", "JURIDICO", "TECNICO")
                 .requestMatchers("/api/usuarios").hasRole("ADMIN")
                 .requestMatchers("/api/v1/administracao/**", "/api/v1/configuracoes/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/auditorias/**").hasAnyRole("ADMIN", "TECNICO")
@@ -114,7 +133,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://127.0.0.1:5173"));
+        configuration.setAllowedOrigins(allowedOrigins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         configuration.setAllowedHeaders(List.of("Authorization", "Cache-Control", "Content-Type", "X-Usuario-Id"));
         configuration.setAllowCredentials(true);

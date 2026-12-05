@@ -12,14 +12,9 @@ import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.VistoriaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
-import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -31,8 +26,6 @@ import java.util.UUID;
 
 @Service
 public class RiscoService {
-
-    private static final List<String> NIVEIS_VALIDOS = List.of("BAIXO", "MEDIO", "ALTO", "CRITICO");
 
     private final BemCulturalRepository bemRepository;
     private final VistoriaRepository vistoriaRepository;
@@ -57,7 +50,6 @@ public class RiscoService {
     public List<RiscoDTOs.OcorrenciaRiscoDTO> listarPainelSituacao(boolean incluirArquivados) {
         List<RiscoDTOs.OcorrenciaRiscoDTO> ocorrencias = new ArrayList<>();
 
-        // 1. Alertas manuais / classificações executivas diretamente no Bem Cultural
         for (BemCultural bem : bemRepository.findAll()) {
             Map<String, Object> dados = bem.getDadosEspecificos();
             if (dados == null) continue;
@@ -67,38 +59,10 @@ public class RiscoService {
             Object alertaManual = dados.get("alertaManualAdmin");
             Object nivelObj = dados.get("nivelRisco");
             if (Boolean.TRUE.equals(alertaManual) || (nivelObj != null && !String.valueOf(nivelObj).isBlank())) {
-                String nivel = normalizarNivel(nivelObj != null ? String.valueOf(nivelObj) : "CRITICO");
-                String statusTriagem = dados.get("statusTriagemRisco") != null
-                        ? String.valueOf(dados.get("statusTriagemRisco"))
-                        : (arquivado ? "ARQUIVADO" : "ABERTO");
-                String criadoEmStr = dados.get("alertaRiscoCriadoEm") != null
-                        ? String.valueOf(dados.get("alertaRiscoCriadoEm"))
-                        : (bem.getCriadoEm() != null ? bem.getCriadoEm().toString() : OffsetDateTime.now().toString());
-
-                ocorrencias.add(RiscoDTOs.OcorrenciaRiscoDTO.builder()
-                        .id("BEM-" + bem.getId())
-                        .referenciaId(bem.getId())
-                        .origem(Boolean.TRUE.equals(alertaManual) ? "ALERTA_EXECUTIVO_ADMIN" : "VISTORIA_CAMPO")
-                        .protocolo(String.valueOf(dados.getOrDefault("protocoloAlertaRisco", "RISCO-" + bem.getCodigo())))
-                        .bemId(bem.getId())
-                        .bemCodigo(bem.getCodigo())
-                        .bemNome(bem.getNome())
-                        .natureza(bem.getNatureza() != null ? bem.getNatureza().name() : null)
-                        .nivelRisco(nivel)
-                        .situacaoConservacao(String.valueOf(dados.getOrDefault("situacaoConservacao", "PRECARIEDADE_ESTRUTURAL")))
-                        .statusTriagem(statusTriagem)
-                        .titulo(String.valueOf(dados.getOrDefault("origemAlertaExterno", "Classificação de Risco do Acervo")))
-                        .descricao(String.valueOf(dados.getOrDefault("descricaoAlertaRisco", "Indicador de risco ativo no acervo estadual.")))
-                        .patologias(List.of())
-                        .criadoEm(criadoEmStr)
-                        .diasEmAberto(calcularDiasEmAberto(criadoEmStr))
-                        .responsavelPerfil(Boolean.TRUE.equals(alertaManual) ? "ADMIN" : "TECNICO")
-                        .justificativaIntervencao(dados.get("justificativaRisco") != null ? String.valueOf(dados.get("justificativaRisco")) : null)
-                        .build());
+                ocorrencias.add(RiscoPainelSupport.construirOcorrenciaBem(bem, dados, arquivado));
             }
         }
 
-        // 2. Patologias e níveis de risco espelhados das Vistorias em Campo (CONSULTOR / TECNICO)
         for (Vistoria v : vistoriaRepository.findAll()) {
             if ("CANCELADA".equalsIgnoreCase(v.getStatus()) || v.getBem() == null) continue;
             if (v.getNivelRisco() == null || v.getNivelRisco().isBlank()) continue;
@@ -107,77 +71,17 @@ public class RiscoService {
             boolean arquivado = patMap != null && Boolean.TRUE.equals(patMap.get("alertaRiscoArquivado"));
             if (arquivado && !incluirArquivados) continue;
 
-            List<String> patologiasLista = new ArrayList<>();
-            if (patMap != null) {
-                patMap.forEach((k, val) -> {
-                    if (Boolean.TRUE.equals(val) && !"alertaRiscoArquivado".equals(k)) {
-                        patologiasLista.add(k);
-                    }
-                });
-            }
-
-            String statusTriagem = patMap != null && patMap.get("statusTriagemRisco") != null
-                    ? String.valueOf(patMap.get("statusTriagemRisco"))
-                    : (arquivado ? "ARQUIVADO" : "ABERTO");
-            String criadoEmStr = v.getRealizadaEm() != null
-                    ? v.getRealizadaEm().toString()
-                    : (v.getCriadoEm() != null ? v.getCriadoEm().toString() : OffsetDateTime.now().toString());
-
-            ocorrencias.add(RiscoDTOs.OcorrenciaRiscoDTO.builder()
-                    .id("VIST-" + v.getId())
-                    .referenciaId(v.getId())
-                    .origem("VISTORIA_CAMPO")
-                    .protocolo(v.getCodigo())
-                    .bemId(v.getBem().getId())
-                    .bemCodigo(v.getBem().getCodigo())
-                    .bemNome(v.getBem().getNome())
-                    .natureza(v.getBem().getNatureza() != null ? v.getBem().getNatureza().name() : null)
-                    .nivelRisco(normalizarNivel(v.getNivelRisco()))
-                    .situacaoConservacao(v.getSituacaoConservacao() != null ? v.getSituacaoConservacao() : "REGULAR")
-                    .statusTriagem(statusTriagem)
-                    .titulo("Matriz de Patologias — Vistoria " + v.getCodigo())
-                    .descricao(v.getResumo() != null ? v.getResumo() : "Vistoria técnica sincronizada do campo.")
-                    .patologias(patologiasLista)
-                    .criadoEm(criadoEmStr)
-                    .diasEmAberto(calcularDiasEmAberto(criadoEmStr))
-                    .responsavelPerfil(v.getResponsavel() != null && v.getResponsavel().getPerfil() != null
-                            ? v.getResponsavel().getPerfil().name()
-                            : "CONSULTOR")
-                    .justificativaIntervencao(patMap != null && patMap.get("justificativaRisco") != null
-                            ? String.valueOf(patMap.get("justificativaRisco"))
-                            : null)
-                    .build());
+            ocorrencias.add(RiscoPainelSupport.construirOcorrenciaVistoria(v, patMap, arquivado));
         }
 
-        // 3. Denúncias com protocolo da Ouvidoria Cidadã
         for (RelatoInconsistencia r : relatoRepository.findAll()) {
             if ("ARQUIVADO".equalsIgnoreCase(r.getStatus()) && !incluirArquivados) continue;
             if (r.getBem() == null) continue;
-
-            String criadoEmStr = r.getCriadoEm() != null ? r.getCriadoEm().toString() : OffsetDateTime.now().toString();
-            ocorrencias.add(RiscoDTOs.OcorrenciaRiscoDTO.builder()
-                    .id("OUV-" + r.getId())
-                    .referenciaId(r.getId())
-                    .origem("OUVIDORIA_CIDADA")
-                    .protocolo("OUV-" + r.getId().toString().substring(0, 8).toUpperCase())
-                    .bemId(r.getBem().getId())
-                    .bemCodigo(r.getBem().getCodigo())
-                    .bemNome(r.getBem().getNome())
-                    .natureza(r.getBem().getNatureza() != null ? r.getBem().getNatureza().name() : null)
-                    .nivelRisco("ALTO")
-                    .situacaoConservacao("DENUNCIA_CIDADAO")
-                    .statusTriagem(r.getStatus() != null ? r.getStatus().toUpperCase() : "ABERTO")
-                    .titulo("Denúncia Ouvidoria Cidadã (" + r.getContato() + ")")
-                    .descricao(r.getDescricao())
-                    .patologias(List.of("Relato Público"))
-                    .criadoEm(criadoEmStr)
-                    .diasEmAberto(calcularDiasEmAberto(criadoEmStr))
-                    .responsavelPerfil("OUVIDORIA")
-                    .build());
+            ocorrencias.add(RiscoPainelSupport.construirOcorrenciaOuvidoria(r));
         }
 
         ocorrencias.sort(Comparator
-                .comparingInt((RiscoDTOs.OcorrenciaRiscoDTO o) -> prioridadeNivel(o.getNivelRisco()))
+                .comparingInt((RiscoDTOs.OcorrenciaRiscoDTO o) -> RiscoPainelSupport.prioridadeNivel(o.getNivelRisco()))
                 .reversed()
                 .thenComparingLong(RiscoDTOs.OcorrenciaRiscoDTO::getDiasEmAberto)
                 .reversed());
@@ -187,7 +91,7 @@ public class RiscoService {
 
     @Transactional
     public RiscoDTOs.OcorrenciaRiscoDTO criarAlertaManualAdmin(RiscoDTOs.CriarAlertaManualRequest req, String ipOrigem) {
-        if (!isUsuarioAdmin()) {
+        if (!RiscoPainelSupport.isUsuarioAdmin()) {
             throw new AccessDeniedException(
                     "Autoridade exclusiva: Apenas o perfil ADMIN pode inserir alertas manuais de risco extremo no painel (ex: ofício da Defesa Civil).");
         }
@@ -195,7 +99,7 @@ public class RiscoService {
         BemCultural bem = bemRepository.findById(req.getBemId())
                 .orElseThrow(() -> new RegraNegocioRunTime("Bem cultural não encontrado."));
 
-        String nivel = normalizarNivel(req.getNivelRisco());
+        String nivel = RiscoPainelSupport.normalizarNivel(req.getNivelRisco());
         String protocolo = "CRISE-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
         String agora = OffsetDateTime.now().toString();
 
@@ -214,7 +118,7 @@ public class RiscoService {
         dados.put("descricaoAlertaRisco", req.getDescricao().trim());
         dados.put("protocoloAlertaRisco", protocolo);
         dados.put("alertaRiscoCriadoEm", agora);
-        dados.put("alertaRiscoCriadoPor", obterEmailAtual());
+        dados.put("alertaRiscoCriadoPor", RiscoPainelSupport.obterEmailAtual());
 
         bem.setDadosEspecificos(dados);
         bemRepository.save(bem);
@@ -227,7 +131,7 @@ public class RiscoService {
                         "bemNome", bem.getNome(),
                         "nivelRisco", nivel,
                         "origemExterna", req.getOrigemExterna().trim(),
-                        "adminEmail", obterEmailAtual()
+                        "adminEmail", RiscoPainelSupport.obterEmailAtual()
                 ),
                 ipOrigem
         );
@@ -258,7 +162,7 @@ public class RiscoService {
             UUID bemId,
             RiscoDTOs.AtualizarRiscoRequest req,
             String ipOrigem) {
-        String perfil = obterPerfilAtual();
+        String perfil = RiscoPainelSupport.obterPerfilAtual();
         if (!"ADMIN".equals(perfil) && !"TECNICO".equals(perfil)) {
             throw new AccessDeniedException(
                     "Acesso bloqueado (RBAC): Os perfis JURIDICO, CONSULTOR e LEITOR não podem alterar matrizes de patologia, classificação de risco ou status de conservação.");
@@ -273,7 +177,7 @@ public class RiscoService {
 
         String nivelAnterior = dados.get("nivelRisco") != null ? String.valueOf(dados.get("nivelRisco")) : "MEDIO";
         String novoNivel = req.getNivelRisco() != null && !req.getNivelRisco().isBlank()
-                ? normalizarNivel(req.getNivelRisco())
+                ? RiscoPainelSupport.normalizarNivel(req.getNivelRisco())
                 : nivelAnterior;
         String novoStatus = req.getStatusTriagem() != null && !req.getStatusTriagem().isBlank()
                 ? req.getStatusTriagem().trim().toUpperCase()
@@ -300,7 +204,7 @@ public class RiscoService {
             dados.put("justificativaRisco", req.getJustificativa().trim());
         }
         dados.put("ultimaIntervencaoPerfil", perfil);
-        dados.put("ultimaIntervencaoEmail", obterEmailAtual());
+        dados.put("ultimaIntervencaoEmail", RiscoPainelSupport.obterEmailAtual());
 
         bem.setDadosEspecificos(dados);
         bemRepository.save(bem);
@@ -338,7 +242,7 @@ public class RiscoService {
 
     @Transactional
     public void triarOuvidoria(UUID relatoId, String statusTriagem, String justificativa, String ipOrigem) {
-        String perfil = obterPerfilAtual();
+        String perfil = RiscoPainelSupport.obterPerfilAtual();
         if (!"ADMIN".equals(perfil) && !"TECNICO".equals(perfil)) {
             throw new AccessDeniedException(
                     "Acesso bloqueado (RBAC): Apenas TECNICO e ADMIN podem realizar triagem de denúncias da Ouvidoria Cidadã.");
@@ -362,7 +266,7 @@ public class RiscoService {
                 Map.of(
                         "statusNovo", statusLimpo,
                         "justificativa", justificativa != null ? justificativa.trim() : "",
-                        "executorEmail", obterEmailAtual()
+                        "executorEmail", RiscoPainelSupport.obterEmailAtual()
                 ),
                 ipOrigem
         );
@@ -370,7 +274,7 @@ public class RiscoService {
 
     @Transactional
     public void arquivarFalsoAlertaAdmin(String origem, UUID referenciaId, String justificativa, String ipOrigem) {
-        if (!isUsuarioAdmin()) {
+        if (!RiscoPainelSupport.isUsuarioAdmin()) {
             throw new AccessDeniedException(
                     "Autoridade exclusiva: Apenas o perfil ADMIN pode descartar/arquivar alertas falsos do painel de Risco.");
         }
@@ -415,61 +319,11 @@ public class RiscoService {
                 Map.of(
                         "origem", origemNorm,
                         "justificativa", justificativa.trim(),
-                        "adminEmail", obterEmailAtual(),
+                        "adminEmail", RiscoPainelSupport.obterEmailAtual(),
                         "ipOrigem", ipOrigem != null ? ipOrigem : "0.0.0.0"
                 ),
                 ipOrigem
         );
-    }
-
-    private String normalizarNivel(String nivel) {
-        String n = nivel != null ? nivel.trim().toUpperCase() : "MEDIO";
-        if (!NIVEIS_VALIDOS.contains(n)) {
-            throw new RegraNegocioRunTime("Nível de risco inválido. Utilize: BAIXO, MEDIO, ALTO ou CRITICO.");
-        }
-        return n;
-    }
-
-    private int prioridadeNivel(String nivel) {
-        return switch (nivel != null ? nivel.toUpperCase() : "") {
-            case "CRITICO" -> 4;
-            case "ALTO" -> 3;
-            case "MEDIO" -> 2;
-            default -> 1;
-        };
-    }
-
-    private long calcularDiasEmAberto(String isoDate) {
-        try {
-            OffsetDateTime data = OffsetDateTime.parse(isoDate);
-            return Math.max(0, Duration.between(data, OffsetDateTime.now()).toDays());
-        } catch (Exception ignored) {
-            return 0;
-        }
-    }
-
-    private boolean isUsuarioAdmin() {
-        return "ADMIN".equals(obterPerfilAtual());
-    }
-
-    private String obterPerfilAtual() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated() || auth.getAuthorities() == null || auth.getAuthorities().isEmpty()) {
-            return "ADMIN";
-        }
-        for (GrantedAuthority authority : auth.getAuthorities()) {
-            String role = authority.getAuthority().replace("ROLE_", "");
-            if (!role.isBlank()) return role;
-        }
-        return "LEITOR";
-    }
-
-    private String obterEmailAtual() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getName() != null && !auth.getName().isBlank()) {
-            return auth.getName();
-        }
-        return "sala.situacao@secma.ma.gov.br";
     }
 
     private void publicarAuditoria(String acao, UUID entidadeId, Map<String, Object> detalhes, String ipOrigem) {

@@ -281,7 +281,7 @@ export default function AcervoPublicoPage() {
                     <span>Ver ficha pública completa</span>
                     <IconSetaDireita size={16} />
                   </Link>
-                  <span className="text-[11px] font-semibold text-slate-400">
+                  <span className="text-[11px] font-semibold text-slate-600">
                     {midia.cenas360.length} cenas 360º
                   </span>
                 </div>

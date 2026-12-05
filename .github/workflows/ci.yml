@@ -7,6 +7,24 @@ on:
     branches: [ main, develop ]
 
 jobs:
+  repo-guardrails:
+    name: Guardrails (Limite 450L & Contexto Dinâmico)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check max 450 lines per source file
+        run: node scripts/check-file-lines.mjs
+
+      - name: Check dynamic context docs are up-to-date
+        run: node scripts/generate-context.mjs --check
+
   backend-test-and-build:
     name: Backend (Java 17 / Spring Boot 3)
     runs-on: ubuntu-latest

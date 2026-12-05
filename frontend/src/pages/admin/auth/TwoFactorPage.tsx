@@ -15,7 +15,8 @@ export default function TwoFactorPage() {
           <span>Verificação 2FA TOTP / Token Institucional</span>
         </div>
         <p className="text-sm text-slate-700">
-          Informe o código enviado pelo seu autenticador.
+          A política global de obrigatoriedade de 2FA já é parametrizável pelo perfil <strong className="font-semibold text-slate-900">ADMIN</strong> no módulo de Governança.
+          A validação interativa de tokens TOTP/IdP no endpoint de autenticação encontra-se em implantação; utilize seu e-mail institucional e senha no acesso padrão.
         </p>
         <Link
           to="/admin/login"

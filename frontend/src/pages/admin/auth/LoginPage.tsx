@@ -229,10 +229,19 @@ export default function LoginPage() {
               {carregando ? 'Entrando...' : 'Entrar'}
             </Button>
 
-            <div className="border-t border-slate-100 pt-4 text-center">
+            <div className="border-t border-slate-100 pt-4 text-center space-y-1.5">
               <p className="text-xs text-slate-500">
-                Recuperação e desafio 2FA serão ativados pela API.
+                Governança institucional de credenciais e 2FA gerenciada pela diretoria (`ADMIN`).
               </p>
+              <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-semibold">
+                <Link to="/admin/recuperar-credenciais" className="text-[#0F2C3D] hover:underline">
+                  Como recuperar credenciais
+                </Link>
+                <span className="text-slate-300">·</span>
+                <Link to="/admin/2fa" className="text-[#0F2C3D] hover:underline">
+                  Política 2FA
+                </Link>
+              </div>
             </div>
           </form>
         </div>

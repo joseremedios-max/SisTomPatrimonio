@@ -39,6 +39,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (jwtService != null && header != null && header.startsWith("Bearer ")) {
             try {
                 Claims claims = jwtService.validar(header.substring(7));
+                if (jwtService.isRefreshToken(claims)) {
+                    SecurityContextHolder.clearContext();
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Refresh token não pode ser usado como access token.");
+                    return;
+                }
                 String perfil = jwtService.extrairPerfil(claims);
 
                 // Bloqueio imediato de tokens JWT de contas inativadas/suspensas (Soft Delete)

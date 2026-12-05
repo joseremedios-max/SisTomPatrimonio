@@ -3,7 +3,6 @@ package br.com.SisTomPatrimonio.SisTomPatrimonio.services;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.dtos.MovimentacaoJudicialDTO;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.dtos.ProcessoBemDTO;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.dtos.ProcessoJudicialDTO;
-import br.com.SisTomPatrimonio.SisTomPatrimonio.events.AuditoriaEvent;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.exceptions.RegraNegocioRunTime;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.BemCultural;
 import br.com.SisTomPatrimonio.SisTomPatrimonio.models.entities.MovimentacaoJudicial;
@@ -17,19 +16,13 @@ import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.ProcessoBemReposito
 import br.com.SisTomPatrimonio.SisTomPatrimonio.repositories.ProcessoJudicialRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Service
@@ -37,8 +30,6 @@ public class ProcessoJudicialService {
 
     public static final Pattern PADRAO_CNJ = Pattern.compile("^\\d{7}-\\d{2}\\.\\d{4}\\.\\d\\.\\d{2}\\.\\d{4}$");
     public static final Pattern PADRAO_SHA256 = Pattern.compile("^[a-fA-F0-9]{64}$");
-    private static final Pattern METADADO_DOC_PATTERN =
-            Pattern.compile("\\[DOC-PROBATÓRIO:\\s*([^|\\]]+)\\s*\\|\\s*SHA-256:\\s*([a-fA-F0-9]{64})\\]");
 
     private final ProcessoJudicialRepository repository;
     private final ProcessoBemRepository processoBemRepository;
@@ -66,7 +57,7 @@ public class ProcessoJudicialService {
 
     @Transactional
     public ProcessoJudicialDTO criar(ProcessoJudicialDTO dto) {
-        exigirPermissaoEscritaJuridica();
+        ProcessoJudicialSecurityHelper.exigirPermissaoEscritaJuridica();
 
         String numeroLimpo = dto.getNumeroProcesso() != null ? dto.getNumeroProcesso().trim() : "";
         repository.findByNumeroProcesso(numeroLimpo).ifPresent(p -> {
@@ -75,48 +66,14 @@ public class ProcessoJudicialService {
 
         validarMascaraCnj(numeroLimpo);
 
-        boolean segredo = Boolean.TRUE.equals(dto.getSegredoJustica());
-        String classificacaoInicial = segredo ? "SIGILOSA" : "INTERNA";
-
-        ProcessoJudicial entity = ProcessoJudicial.builder()
-                .numeroProcesso(numeroLimpo)
-                .tribunal(dto.getTribunal())
-                .varaComarca(dto.getVaraComarca())
-                .tipoAcao(dto.getTipoAcao() != null && !dto.getTipoAcao().isBlank()
-                        ? dto.getTipoAcao().trim()
-                        : "ACAO_CIVIL_PUBLICA")
-                .fase(dto.getFase() != null ? dto.getFase() : FaseProcessoJudicial.INICIAL)
-                .dataDistribuicao(dto.getDataDistribuicao())
-                .assunto(dto.getAssunto() != null && !dto.getAssunto().isBlank()
-                        ? dto.getAssunto().trim()
-                        : "Ação Judicial de Proteção Patrimonial")
-                .valorCausa(dto.getValorCausa())
-                .segredoJustica(segredo)
-                .classificacao(classificacaoInicial)
-                .build();
-
-        entity = repository.save(entity);
-
-        publicarAuditoria(
-                "CRIACAO_PROCESSO_JUDICIAL_CNJ",
-                entity.getId(),
-                Map.of(
-                        "numeroCnj", entity.getNumeroProcesso(),
-                        "tribunal", String.valueOf(entity.getTribunal()),
-                        "tipoAcao", String.valueOf(entity.getTipoAcao()),
-                        "fase", entity.getFase().name(),
-                        "segredoJustica", Boolean.TRUE.equals(entity.getSegredoJustica()),
-                        "perfilExecutor", obterPerfilAtual()
-                ),
-                "0.0.0.0"
-        );
-
+        ProcessoJudicial entity = repository.save(ProcessoJudicialMapper.buildNovaEntidade(dto, numeroLimpo));
+        ProcessoJudicialAuditoriaHelper.auditarCriacao(eventPublisher, entity);
         return toDto(entity);
     }
 
     @Transactional
     public ProcessoJudicialDTO atualizar(UUID id, ProcessoJudicialDTO dto, String justificativa) {
-        exigirPermissaoEscritaJuridica();
+        ProcessoJudicialSecurityHelper.exigirPermissaoEscritaJuridica();
 
         ProcessoJudicial entity = buscarProcessoAtivo(id);
 
@@ -131,58 +88,15 @@ public class ProcessoJudicialService {
             entity.setNumeroProcesso(novoNumero);
         }
 
-        if (dto.getTribunal() != null && !dto.getTribunal().isBlank()) {
-            entity.setTribunal(dto.getTribunal().trim());
-        }
-        if (dto.getVaraComarca() != null) {
-            entity.setVaraComarca(dto.getVaraComarca().trim());
-        }
-        if (dto.getTipoAcao() != null && !dto.getTipoAcao().isBlank()) {
-            entity.setTipoAcao(dto.getTipoAcao().trim());
-        }
-        if (dto.getFase() != null) {
-            entity.setFase(dto.getFase());
-        }
-        if (dto.getDataDistribuicao() != null) {
-            entity.setDataDistribuicao(dto.getDataDistribuicao());
-        }
-        if (dto.getAssunto() != null && !dto.getAssunto().isBlank()) {
-            entity.setAssunto(dto.getAssunto().trim());
-        }
-        if (dto.getValorCausa() != null) {
-            entity.setValorCausa(dto.getValorCausa());
-        }
-        if (dto.getSegredoJustica() != null) {
-            boolean segredo = Boolean.TRUE.equals(dto.getSegredoJustica());
-            entity.setSegredoJustica(segredo);
-            if (!"SOLICITA_EXCLUSAO".equalsIgnoreCase(entity.getClassificacao())) {
-                entity.setClassificacao(segredo ? "SIGILOSA" : "INTERNA");
-            }
-        }
-
+        ProcessoJudicialMapper.aplicarCamposAtualizaveis(entity, dto);
         ProcessoJudicial salvo = repository.save(entity);
-
-        String acaoAuditoria = isUsuarioAdmin()
-                ? "AUDITORIA_CONFORMIDADE_PROCESSO_ADMIN"
-                : "EDICAO_PROCESSO_JUDICIAL_JURIDICO";
-
-        Map<String, Object> detalhes = new LinkedHashMap<>();
-        detalhes.put("numeroCnj", salvo.getNumeroProcesso());
-        detalhes.put("fase", salvo.getFase().name());
-        detalhes.put("segredoJustica", Boolean.TRUE.equals(salvo.getSegredoJustica()));
-        detalhes.put("perfilExecutor", obterPerfilAtual());
-        if (justificativa != null && !justificativa.isBlank()) {
-            detalhes.put("justificativa", justificativa.trim());
-        }
-
-        publicarAuditoria(acaoAuditoria, salvo.getId(), detalhes, "0.0.0.0");
-
+        ProcessoJudicialAuditoriaHelper.auditarAtualizacao(eventPublisher, salvo, justificativa);
         return toDto(salvo);
     }
 
     @Transactional
     public ProcessoJudicialDTO alternarSegredoJustica(UUID id, boolean segredoJustica, String justificativa) {
-        exigirPermissaoEscritaJuridica();
+        ProcessoJudicialSecurityHelper.exigirPermissaoEscritaJuridica();
 
         ProcessoJudicial entity = buscarProcessoAtivo(id);
         boolean estadoAnterior = Boolean.TRUE.equals(entity.getSegredoJustica());
@@ -192,24 +106,14 @@ public class ProcessoJudicialService {
         }
 
         ProcessoJudicial salvo = repository.save(entity);
-
-        Map<String, Object> detalhes = new LinkedHashMap<>();
-        detalhes.put("numeroCnj", salvo.getNumeroProcesso());
-        detalhes.put("segredoJusticaAnterior", estadoAnterior);
-        detalhes.put("segredoJusticaNovo", segredoJustica);
-        detalhes.put("perfilExecutor", obterPerfilAtual());
-        detalhes.put("justificativa", justificativa != null && !justificativa.isBlank()
-                ? justificativa.trim()
-                : (segredoJustica ? "Ativação de Segredo de Justiça para proteção de litígio sensível" : "Levantamento de Segredo de Justiça"));
-
-        publicarAuditoria("ALTERACAO_SEGREDO_JUSTICA_PROCESSO", salvo.getId(), detalhes, "0.0.0.0");
-
+        ProcessoJudicialAuditoriaHelper.auditarSegredoJustica(
+                eventPublisher, salvo, estadoAnterior, segredoJustica, justificativa);
         return toDto(salvo);
     }
 
     @Transactional
     public ProcessoJudicialDTO solicitarExclusaoAdmin(UUID id, String motivo) {
-        exigirPermissaoEscritaJuridica();
+        ProcessoJudicialSecurityHelper.exigirPermissaoEscritaJuridica();
 
         if (motivo == null || motivo.trim().length() < 10) {
             throw new RegraNegocioRunTime(
@@ -223,38 +127,26 @@ public class ProcessoJudicialService {
         if (movimentacaoRepository != null) {
             movimentacaoRepository.save(MovimentacaoJudicial.builder()
                     .processoJudicial(salvo)
-                    .dataMovimentacao(java.time.LocalDate.now())
+                    .dataMovimentacao(LocalDate.now())
                     .descricao("SOLICITAÇÃO DE EXCLUSÃO ADMINISTRATIVA ENCAMINHADA AO ADMIN")
-                    .observacao("Solicitante (" + obterEmailAtual() + "): " + motivo.trim())
+                    .observacao("Solicitante (" + ProcessoJudicialSecurityHelper.obterEmailAtual() + "): " + motivo.trim())
                     .build());
         }
 
-        publicarAuditoria(
-                "SOLICITACAO_EXCLUSAO_PROCESSO_JURIDICO",
-                salvo.getId(),
-                Map.of(
-                        "numeroCnj", salvo.getNumeroProcesso(),
-                        "motivoSolicitacao", motivo.trim(),
-                        "solicitanteEmail", obterEmailAtual(),
-                        "perfilExecutor", obterPerfilAtual()
-                ),
-                "0.0.0.0"
-        );
-
+        ProcessoJudicialAuditoriaHelper.auditarSolicitacaoExclusao(eventPublisher, salvo, motivo);
         return toDto(salvo);
     }
 
     @Transactional
     public void removerProcesso(UUID id, String justificativa, String ipOrigem) {
-        exigirPermissaoEscritaJuridica();
+        ProcessoJudicialSecurityHelper.exigirPermissaoEscritaJuridica();
 
         ProcessoJudicial entity = buscarProcessoAtivo(id);
-        List<MovimentacaoJudicial> movimentacoes = listarEntidadesMovimentacao(id);
-        int qtdDocsSha256 = contarDocumentosSha256(movimentacoes);
+        List<MovimentacaoJudicial> movimentacoes =
+                ProcessoJudicialMapper.listarEntidadesMovimentacao(movimentacaoRepository, id);
+        int qtdDocsSha256 = ProcessoJudicialMapper.contarDocumentosSha256(movimentacoes);
 
-        boolean isAdmin = isUsuarioAdmin();
-
-        if (!isAdmin) {
+        if (!ProcessoJudicialSecurityHelper.isUsuarioAdmin()) {
             // Perfil JURIDICO: pode remover apenas rascunhos iniciados por engano sem movimentações ou documentos
             boolean possuiMovimentacoesOuDocs = !movimentacoes.isEmpty() || qtdDocsSha256 > 0;
             boolean processoConsolidado = entity.getFase() != null && entity.getFase() != FaseProcessoJudicial.INICIAL;
@@ -266,20 +158,7 @@ public class ProcessoJudicialService {
 
             entity.setClassificacao("EXCLUIDO_RASCUNHO");
             repository.save(entity);
-
-            publicarAuditoria(
-                    "REMOCAO_RASCUNHO_PROCESSO_JURIDICO",
-                    entity.getId(),
-                    Map.of(
-                            "numeroCnj", entity.getNumeroProcesso(),
-                            "justificativa", justificativa != null && !justificativa.isBlank()
-                                    ? justificativa.trim()
-                                    : "Descarte de cadastro inicial criado por engano sem movimentações/documentos",
-                            "executorEmail", obterEmailAtual(),
-                            "ipOrigem", ipOrigem != null ? ipOrigem : "0.0.0.0"
-                    ),
-                    ipOrigem
-            );
+            ProcessoJudicialAuditoriaHelper.auditarRemocaoRascunho(eventPublisher, entity, justificativa, ipOrigem);
             return;
         }
 
@@ -291,28 +170,14 @@ public class ProcessoJudicialService {
 
         entity.setClassificacao("EXCLUIDO_ADMIN");
         repository.save(entity);
-
-        publicarAuditoria(
-                "SOFT_DELETE_PROCESSO_JUDICIAL_ADMIN",
-                entity.getId(),
-                Map.of(
-                        "numeroCnj", entity.getNumeroProcesso(),
-                        "tribunal", String.valueOf(entity.getTribunal()),
-                        "faseNoMomentoDaExclusao", entity.getFase() != null ? entity.getFase().name() : "INICIAL",
-                        "segredoJustica", Boolean.TRUE.equals(entity.getSegredoJustica()),
-                        "justificativa", justificativa.trim(),
-                        "adminEmail", obterEmailAtual(),
-                        "ipOrigem", ipOrigem != null ? ipOrigem : "0.0.0.0"
-                ),
-                ipOrigem
-        );
+        ProcessoJudicialAuditoriaHelper.auditarSoftDeleteAdmin(eventPublisher, entity, justificativa, ipOrigem);
     }
 
     @Transactional(readOnly = true)
     public List<ProcessoJudicialDTO> listarTodos() {
-        boolean podeVerSigilosos = possuiAcessoSigiloTotal();
+        boolean podeVerSigilosos = ProcessoJudicialSecurityHelper.possuiAcessoSigiloTotal();
         return repository.findAll().stream()
-                .filter(p -> !isExcluidoLogicamente(p))
+                .filter(p -> !ProcessoJudicialMapper.isExcluidoLogicamente(p))
                 .filter(p -> podeVerSigilosos || !Boolean.TRUE.equals(p.getSegredoJustica()))
                 .map(this::toDto)
                 .toList();
@@ -320,7 +185,7 @@ public class ProcessoJudicialService {
 
     @Transactional
     public void vincularBem(UUID processoId, ProcessoBemDTO dto) {
-        exigirPermissaoEscritaJuridica();
+        ProcessoJudicialSecurityHelper.exigirPermissaoEscritaJuridica();
 
         ProcessoJudicial processo = buscarProcessoAtivo(processoId);
         BemCultural bem = bemCulturalRepository.findById(dto.getBemId())
@@ -342,81 +207,53 @@ public class ProcessoJudicialService {
     @Transactional(readOnly = true)
     public List<ProcessoBemDTO> listarBens(UUID processoId) {
         ProcessoJudicial processo = buscarProcessoAtivo(processoId);
-        validarVisualizacaoCondicionalSigilo(processo);
+        ProcessoJudicialSecurityHelper.validarVisualizacaoCondicionalSigilo(processo);
 
         if (processoBemRepository == null) {
             return Collections.emptyList();
         }
 
-        return processoBemRepository.findByProcessoJudicialId(processoId).stream().map(v -> {
-            ProcessoBemDTO dto = new ProcessoBemDTO();
-            dto.setBemId(v.getBemCultural().getId());
-            dto.setPapelDoBem(v.getPapelDoBem());
-            dto.setImpactoConservacao(v.getImpactoConservacao());
-            dto.setObservacao(v.getObservacao());
-            return dto;
-        }).toList();
+        return processoBemRepository.findByProcessoJudicialId(processoId).stream()
+                .map(ProcessoJudicialMapper::toProcessoBemDto)
+                .toList();
     }
 
     @Transactional(readOnly = true)
     public List<MovimentacaoJudicialDTO> listarMovimentacoes(UUID processoId) {
         ProcessoJudicial processo = buscarProcessoAtivo(processoId);
-        validarVisualizacaoCondicionalSigilo(processo);
+        ProcessoJudicialSecurityHelper.validarVisualizacaoCondicionalSigilo(processo);
 
-        return listarEntidadesMovimentacao(processoId).stream()
+        return ProcessoJudicialMapper.listarEntidadesMovimentacao(movimentacaoRepository, processoId).stream()
                 .map(this::toMovimentacaoDto)
                 .toList();
     }
 
     @Transactional
     public MovimentacaoJudicialDTO registrarMovimentacao(UUID processoId, MovimentacaoJudicialDTO dto) {
-        exigirPermissaoEscritaJuridica();
+        ProcessoJudicialSecurityHelper.exigirPermissaoEscritaJuridica();
 
         ProcessoJudicial processo = buscarProcessoAtivo(processoId);
         if (movimentacaoRepository == null) {
             throw new RegraNegocioRunTime("Repositório de movimentações judiciais indisponível.");
         }
 
-        String observacaoFinal = dto.observacao() != null ? dto.observacao().trim() : "";
-        String nomeDoc = dto.nomeDocumento() != null ? dto.nomeDocumento().trim() : "";
         String hashSha256 = dto.sha256() != null ? dto.sha256().trim().toLowerCase() : "";
-
-        if (!hashSha256.isEmpty() || !nomeDoc.isEmpty()) {
-            if (!PADRAO_SHA256.matcher(hashSha256).matches()) {
-                throw new RegraNegocioRunTime(
-                        "O hash SHA-256 do documento probatório ou petição deve conter exatamente 64 caracteres hexadecimais.");
-            }
-            String docLabel = nomeDoc.isEmpty() ? "Peticao_Procuradoria_PGE.pdf" : nomeDoc;
-            String tagDoc = "[DOC-PROBATÓRIO: " + docLabel + " | SHA-256: " + hashSha256 + "]";
-            observacaoFinal = observacaoFinal.isEmpty() ? tagDoc : observacaoFinal + " " + tagDoc;
-        }
+        String observacaoFinal = ProcessoJudicialMapper.montarObservacaoMovimentacao(dto, hashSha256);
 
         MovimentacaoJudicial salvo = movimentacaoRepository.save(MovimentacaoJudicial.builder()
                 .processoJudicial(processo)
                 .dataMovimentacao(dto.dataMovimentacao())
                 .descricao(dto.descricao().trim())
-                .observacao(observacaoFinal.isEmpty() ? null : observacaoFinal)
+                .observacao(observacaoFinal)
                 .build());
 
-        publicarAuditoria(
-                "REGISTRO_MOVIMENTACAO_PROCESSO_JUDICIAL",
-                processo.getId(),
-                Map.of(
-                        "numeroCnj", processo.getNumeroProcesso(),
-                        "movimentacaoId", salvo.getId() != null ? salvo.getId().toString() : "N/A",
-                        "possuiHashSha256", !hashSha256.isEmpty(),
-                        "sha256", hashSha256,
-                        "perfilExecutor", obterPerfilAtual()
-                ),
-                "0.0.0.0"
-        );
-
+        ProcessoJudicialAuditoriaHelper.auditarMovimentacao(eventPublisher, processo, salvo, hashSha256);
         return toMovimentacaoDto(salvo);
     }
 
     @Transactional
     public void desvincularBem(UUID processoId, UUID bemId) {
-        exigirPermissaoEscritaJuridica();
+        ProcessoJudicialSecurityHelper.exigirPermissaoEscritaJuridica();
 
         ProcessoBemId id = new ProcessoBemId(processoId, bemId);
         if (!processoBemRepository.existsById(id)) {
@@ -426,57 +263,11 @@ public class ProcessoJudicialService {
     }
 
     public MovimentacaoJudicialDTO toMovimentacaoDto(MovimentacaoJudicial entity) {
-        String obs = entity.getObservacao();
-        String nomeDocumento = null;
-        String sha256 = null;
-        if (obs != null) {
-            Matcher matcher = METADADO_DOC_PATTERN.matcher(obs);
-            if (matcher.find()) {
-                nomeDocumento = matcher.group(1).trim();
-                sha256 = matcher.group(2).trim();
-            }
-        }
-        return new MovimentacaoJudicialDTO(
-                entity.getId(),
-                entity.getDataMovimentacao(),
-                entity.getDescricao(),
-                obs,
-                nomeDocumento,
-                sha256
-        );
+        return ProcessoJudicialMapper.toMovimentacaoDto(entity);
     }
 
     private ProcessoJudicialDTO toDto(ProcessoJudicial entity) {
-        List<MovimentacaoJudicial> movs = entity.getId() != null
-                ? listarEntidadesMovimentacao(entity.getId())
-                : Collections.emptyList();
-        int qtdMovs = movs.size();
-        int qtdDocs = contarDocumentosSha256(movs);
-        int qtdBens = (entity.getId() != null && processoBemRepository != null)
-                ? processoBemRepository.findByProcessoJudicialId(entity.getId()).size()
-                : 0;
-        boolean rascunhoRemovivel = qtdMovs == 0
-                && qtdDocs == 0
-                && (entity.getFase() == null || entity.getFase() == FaseProcessoJudicial.INICIAL);
-
-        return ProcessoJudicialDTO.builder()
-                .id(entity.getId())
-                .numeroProcesso(entity.getNumeroProcesso())
-                .tribunal(entity.getTribunal())
-                .varaComarca(entity.getVaraComarca())
-                .tipoAcao(entity.getTipoAcao() != null ? entity.getTipoAcao() : "ACAO_CIVIL_PUBLICA")
-                .fase(entity.getFase())
-                .dataDistribuicao(entity.getDataDistribuicao())
-                .assunto(entity.getAssunto())
-                .valorCausa(entity.getValorCausa())
-                .segredoJustica(Boolean.TRUE.equals(entity.getSegredoJustica()))
-                .classificacao(entity.getClassificacao() != null ? entity.getClassificacao() : "INTERNA")
-                .quantidadeMovimentacoes(qtdMovs)
-                .quantidadeBensVinculados(qtdBens)
-                .quantidadeDocumentosSha256(qtdDocs)
-                .podeRemoverComoRascunho(rascunhoRemovivel)
-                .solicitacaoExclusaoAdmin("SOLICITA_EXCLUSAO".equalsIgnoreCase(entity.getClassificacao()))
-                .build();
+        return ProcessoJudicialMapper.toDto(entity, movimentacaoRepository, processoBemRepository);
     }
 
     private void validarMascaraCnj(String numeroProcesso) {
@@ -489,116 +280,9 @@ public class ProcessoJudicialService {
     private ProcessoJudicial buscarProcessoAtivo(UUID id) {
         ProcessoJudicial processo = repository.findById(id)
                 .orElseThrow(() -> new RegraNegocioRunTime("Processo judicial não encontrado."));
-        if (isExcluidoLogicamente(processo)) {
+        if (ProcessoJudicialMapper.isExcluidoLogicamente(processo)) {
             throw new RegraNegocioRunTime("Este processo judicial foi excluído logicamente da base ativa.");
         }
         return processo;
-    }
-
-    private boolean isExcluidoLogicamente(ProcessoJudicial processo) {
-        if (processo == null || processo.getClassificacao() == null) {
-            return false;
-        }
-        String c = processo.getClassificacao().toUpperCase();
-        return "EXCLUIDO_ADMIN".equals(c) || "EXCLUIDO_RASCUNHO".equals(c);
-    }
-
-    private List<MovimentacaoJudicial> listarEntidadesMovimentacao(UUID processoId) {
-        if (movimentacaoRepository == null || processoId == null) {
-            return Collections.emptyList();
-        }
-        List<MovimentacaoJudicial> lista =
-                movimentacaoRepository.findByProcessoJudicialIdOrderByDataMovimentacaoDesc(processoId);
-        return lista != null ? lista : Collections.emptyList();
-    }
-
-    private int contarDocumentosSha256(List<MovimentacaoJudicial> movimentacoes) {
-        int count = 0;
-        for (MovimentacaoJudicial m : movimentacoes) {
-            if (m.getObservacao() != null && METADADO_DOC_PATTERN.matcher(m.getObservacao()).find()) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    private void validarVisualizacaoCondicionalSigilo(ProcessoJudicial processo) {
-        if (Boolean.TRUE.equals(processo.getSegredoJustica()) && !possuiAcessoSigiloTotal()) {
-            throw new AccessDeniedException(
-                    "Sigilo Legal (Segredo de Justiça): Este processo é restrito exclusivamente à Procuradoria Jurídica (JURIDICO) e à Auditoria de Conformidade (ADMIN).");
-        }
-    }
-
-    private void exigirPermissaoEscritaJuridica() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated() || auth.getAuthorities() == null || auth.getAuthorities().isEmpty()) {
-            return; // Contexto de teste unitário sem autenticação mockada
-        }
-        boolean autorizado = auth.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .anyMatch(a -> "ROLE_JURIDICO".equals(a) || "ROLE_ADMIN".equals(a)
-                        || "JURIDICO".equals(a) || "ADMIN".equals(a));
-        if (!autorizado) {
-            throw new AccessDeniedException(
-                    "Acesso bloqueado (RBAC): Os perfis TECNICO, CONSULTOR e LEITOR possuem acesso estritamente consultivo ao Módulo Jurídico e não podem criar, editar ou remover processos.");
-        }
-    }
-
-    private boolean possuiAcessoSigiloTotal() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated() || auth.getAuthorities() == null || auth.getAuthorities().isEmpty()) {
-            return true;
-        }
-        return auth.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .anyMatch(a -> "ROLE_JURIDICO".equals(a) || "ROLE_ADMIN".equals(a)
-                        || "JURIDICO".equals(a) || "ADMIN".equals(a));
-    }
-
-    private boolean isUsuarioAdmin() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || auth.getAuthorities() == null) {
-            return false;
-        }
-        return auth.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .anyMatch(a -> "ROLE_ADMIN".equals(a) || "ADMIN".equals(a));
-    }
-
-    private String obterPerfilAtual() {
-        if (isUsuarioAdmin()) {
-            return "ADMIN";
-        }
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getAuthorities() != null) {
-            for (GrantedAuthority authority : auth.getAuthorities()) {
-                String role = authority.getAuthority().replace("ROLE_", "");
-                if (!role.isBlank()) {
-                    return role;
-                }
-            }
-        }
-        return "JURIDICO";
-    }
-
-    private String obterEmailAtual() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getName() != null && !auth.getName().isBlank()) {
-            return auth.getName();
-        }
-        return "procuradoria.juridica@secma.ma.gov.br";
-    }
-
-    private void publicarAuditoria(String acao, UUID entidadeId, Map<String, Object> detalhes, String ipOrigem) {
-        if (eventPublisher == null) {
-            return;
-        }
-        eventPublisher.publishEvent(AuditoriaEvent.builder()
-                .entidade("ProcessoJudicial")
-                .entidadeId(entidadeId)
-                .acao(acao)
-                .dadosNovos(detalhes)
-                .origem(ipOrigem != null ? ipOrigem : "0.0.0.0")
-                .build());
     }
 }
