@@ -19,7 +19,7 @@ export const AuditoriaSnapshotModal: React.FC<AuditoriaSnapshotModalProps> = ({
         <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
           <div>
             <h3 className="inline-flex items-center gap-2 font-serif text-base font-bold text-slate-900">
-              <IconEscudoOuvidoria size={17} className="text-[#0F2C3D]" />
+              <IconEscudoOuvidoria size={17} className="text-[#154348]" />
               <span>Inspetor Forense de Snapshot (Registro #{logSelecionado.id})</span>
             </h3>
             <p className="mt-0.5 font-mono text-[11px] text-slate-500">

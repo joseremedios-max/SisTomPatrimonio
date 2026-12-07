@@ -1,0 +1,209 @@
+/* ============================================================
+ * SIP-MA · Tema Tailwind v4 alinhado ao protótipo de alta fidelidade
+ * (backend/prototype/styles.css). As paletas padrão usadas no código
+ * (slate, amber, emerald, red...) são remapeadas para a paleta
+ * institucional do protótipo: neutros quentes, petróleo, ouro e argila.
+ * ============================================================ */
+@theme {
+  --font-sans: "IBM Plex Sans", -apple-system, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", "Source Serif Pro", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-white: #FBF8F0;
+  --color-black: #15191A;
+
+  /* Neutros quentes (papel → tinta) */
+  --color-slate-50: #F5F0E2;
+  --color-slate-100: #F0EADA;
+  --color-slate-200: #DED4BC;
+  --color-slate-300: #C9BD9F;
+  --color-slate-400: #9A998C;
+  --color-slate-500: #6A6E68;
+  --color-slate-600: #50544F;
+  --color-slate-700: #353A38;
+  --color-slate-800: #232826;
+  --color-slate-900: #15191A;
+  --color-slate-950: #0E1211;
+
+  --color-gray-50: #F5F0E2;
+  --color-gray-100: #F0EADA;
+  --color-gray-200: #DED4BC;
+  --color-gray-300: #C9BD9F;
+  --color-gray-400: #9A998C;
+  --color-gray-500: #6A6E68;
+  --color-gray-600: #50544F;
+  --color-gray-700: #353A38;
+  --color-gray-800: #232826;
+  --color-gray-900: #15191A;
+  --color-gray-950: #0E1211;
+
+  --color-stone-50: #F5F0E2;
+  --color-stone-100: #F0EADA;
+  --color-stone-200: #DED4BC;
+  --color-stone-300: #C9BD9F;
+  --color-stone-400: #9A998C;
+  --color-stone-500: #6A6E68;
+  --color-stone-600: #50544F;
+  --color-stone-700: #353A38;
+  --color-stone-800: #232826;
+  --color-stone-900: #15191A;
+
+  /* Petróleo — marca institucional (substitui emerald/teal/sky/blue/cyan) */
+  --color-emerald-50: #EAEFEC;
+  --color-emerald-100: #DCE5E3;
+  --color-emerald-200: #C3D3D0;
+  --color-emerald-300: #9DB8B6;
+  --color-emerald-400: #5F8F91;
+  --color-emerald-500: #3A7378;
+  --color-emerald-600: #2C7177;
+  --color-emerald-700: #1F5A60;
+  --color-emerald-800: #154348;
+  --color-emerald-900: #0E2A2C;
+  --color-emerald-950: #0A1F21;
+
+  --color-teal-50: #EAEFEC;
+  --color-teal-100: #DCE5E3;
+  --color-teal-200: #C3D3D0;
+  --color-teal-300: #9DB8B6;
+  --color-teal-400: #5F8F91;
+  --color-teal-500: #3A7378;
+  --color-teal-600: #2C7177;
+  --color-teal-700: #1F5A60;
+  --color-teal-800: #154348;
+  --color-teal-900: #0E2A2C;
+
+  --color-sky-50: #EAEFEC;
+  --color-sky-100: #DCE5E3;
+  --color-sky-200: #C3D3D0;
+  --color-sky-300: #9DB8B6;
+  --color-sky-400: #5F8F91;
+  --color-sky-500: #3A7378;
+  --color-sky-600: #2C7177;
+  --color-sky-700: #1F5A60;
+  --color-sky-800: #154348;
+  --color-sky-900: #0E2A2C;
+  --color-sky-950: #0A1F21;
+
+  --color-blue-50: #EAEFEC;
+  --color-blue-100: #DCE5E3;
+  --color-blue-200: #C3D3D0;
+  --color-blue-300: #9DB8B6;
+  --color-blue-400: #5F8F91;
+  --color-blue-500: #3A7378;
+  --color-blue-600: #2C7177;
+  --color-blue-700: #1F5A60;
+  --color-blue-800: #154348;
+  --color-blue-900: #0E2A2C;
+
+  --color-cyan-50: #EAEFEC;
+  --color-cyan-100: #DCE5E3;
+  --color-cyan-200: #C3D3D0;
+  --color-cyan-300: #9DB8B6;
+  --color-cyan-400: #5F8F91;
+  --color-cyan-500: #3A7378;
+  --color-cyan-600: #2C7177;
+  --color-cyan-700: #1F5A60;
+  --color-cyan-800: #154348;
+  --color-cyan-900: #0E2A2C;
+
+  --color-indigo-50: #EAEFEC;
+  --color-indigo-100: #DCE5E3;
+  --color-indigo-200: #C3D3D0;
+  --color-indigo-500: #3A7378;
+  --color-indigo-700: #1F5A60;
+  --color-indigo-800: #154348;
+  --color-indigo-900: #0E2A2C;
+
+  /* Ouro institucional (substitui amber/yellow) */
+  --color-amber-50: #F6EEDA;
+  --color-amber-100: #F1E6C6;
+  --color-amber-200: #E8D9AF;
+  --color-amber-300: #E8C77A;
+  --color-amber-400: #9C7A37;
+  --color-amber-500: #8A6A2E;
+  --color-amber-600: #7F6328;
+  --color-amber-700: #6B5223;
+  --color-amber-800: #5C451D;
+  --color-amber-900: #4A3816;
+  --color-amber-950: #2B210E;
+
+  --color-yellow-50: #F6EEDA;
+  --color-yellow-100: #F1E6C6;
+  --color-yellow-200: #E8D9AF;
+  --color-yellow-300: #E8C77A;
+  --color-yellow-400: #9C7A37;
+  --color-yellow-500: #8A6A2E;
+  --color-yellow-600: #7F6328;
+  --color-yellow-700: #6B5223;
+  --color-yellow-800: #5C451D;
+  --color-yellow-900: #4A3816;
+
+  /* Ocre (substitui orange) */
+  --color-orange-50: #F7EDD3;
+  --color-orange-100: #F4E8C4;
+  --color-orange-200: #EDD9AC;
+  --color-orange-300: #DDB874;
+  --color-orange-400: #C28A35;
+  --color-orange-500: #A87018;
+  --color-orange-600: #8E5E14;
+  --color-orange-700: #744C10;
+  --color-orange-800: #5C3D0E;
+  --color-orange-900: #45300C;
+
+  /* Argila — risco/erro (substitui red/rose) */
+  --color-red-50: #F7EBE3;
+  --color-red-100: #F3E2D5;
+  --color-red-200: #ECD4C5;
+  --color-red-300: #DDB09A;
+  --color-red-400: #C27E62;
+  --color-red-500: #A85738;
+  --color-red-600: #93432A;
+  --color-red-700: #7E3823;
+  --color-red-800: #692E1D;
+  --color-red-900: #532418;
+  --color-red-950: #391810;
+
+  --color-rose-50: #F7EBE3;
+  --color-rose-100: #F3E2D5;
+  --color-rose-200: #ECD4C5;
+  --color-rose-500: #A85738;
+  --color-rose-600: #93432A;
+  --color-rose-700: #7E3823;
+  --color-rose-800: #692E1D;
+  --color-rose-900: #532418;
+
+  /* Musgo — preservação (substitui green/lime) */
+  --color-green-50: #ECF0E3;
+  --color-green-100: #DDE5D2;
+  --color-green-200: #C6D3B9;
+  --color-green-300: #A2B794;
+  --color-green-400: #6F8F68;
+  --color-green-500: #4C7350;
+  --color-green-600: #3F6543;
+  --color-green-700: #355C39;
+  --color-green-800: #2B4A2E;
+  --color-green-900: #213923;
+
+  /* Raios do protótipo (3 · 5 · 8 · 10 · 14px) */
+  --radius-xs: 3px;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 5px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 14px;
+
+  /* Sombras suaves do protótipo */
+  --shadow-xs: 0 1px 2px rgba(21, 25, 26, 0.04);
+  --shadow-sm: 0 1px 3px rgba(21, 25, 26, 0.05), 0 1px 2px rgba(21, 25, 26, 0.03);
+  --shadow-md: 0 6px 16px -4px rgba(21, 25, 26, 0.1), 0 2px 4px rgba(21, 25, 26, 0.04);
+  --shadow-lg: 0 14px 36px -12px rgba(21, 25, 26, 0.16), 0 4px 8px rgba(21, 25, 26, 0.05);
+  --shadow-xl: 0 14px 36px -12px rgba(21, 25, 26, 0.16), 0 4px 8px rgba(21, 25, 26, 0.05);
+  --shadow-2xl: 0 14px 32px -8px rgba(21, 25, 26, 0.18), 0 2px 6px rgba(21, 25, 26, 0.06);
+
+  /* Pesos contidos: o protótipo nunca passa de 600 */
+  --font-weight-semibold: 500;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
+}

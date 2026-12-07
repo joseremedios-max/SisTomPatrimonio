@@ -62,7 +62,7 @@ export function DocumentosCofreList({
           {abaAtiva === 'QUARENTENA' ? (
             <IconAdminRisco size={18} className="text-red-700" />
           ) : (
-            <IconAdminDocumentos size={18} className="text-[#0F2C3D]" />
+            <IconAdminDocumentos size={18} className="text-[#154348]" />
           )}
           <span>
             {abaAtiva === 'QUARENTENA'

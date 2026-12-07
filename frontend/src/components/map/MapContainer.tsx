@@ -124,7 +124,7 @@ export function MapContainer({
               aria-pressed={basemap === key}
               className={`rounded-lg px-2.5 py-1 font-medium transition ${
                 basemap === key
-                  ? 'bg-[#0F2C3D] text-white'
+                  ? 'bg-[#154348] text-white'
                   : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
               }`}
             >

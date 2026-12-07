@@ -31,7 +31,7 @@ export function UsuarioOnboardingForm({
       className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
     >
       <h2 className="mb-3 inline-flex items-center gap-2 font-serif text-sm font-bold text-slate-900">
-        <IconAdminWizard size={16} className="text-[#0F2C3D]" />
+        <IconAdminWizard size={16} className="text-[#154348]" />
         <span>Onboarding de Novo Usuário e Delegação de Role (RBAC)</span>
       </h2>
 

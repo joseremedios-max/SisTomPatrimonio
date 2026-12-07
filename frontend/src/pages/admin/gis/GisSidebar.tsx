@@ -98,7 +98,7 @@ export function GisSidebar({
                       {c.sigilosoArqueologico ? (
                         <IconUrnaSambaqui size={14} className="text-amber-700" />
                       ) : (
-                        <IconAzulejoColonial size={14} className="text-[#0F2C3D]" />
+                        <IconAzulejoColonial size={14} className="text-[#154348]" />
                       )}
                       <span>{c.bemCodigo}</span>
                     </span>
@@ -133,7 +133,7 @@ export function GisSidebar({
       {podeEditarCartografia && camadaAtiva && (
         <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-4 text-xs shadow-sm">
           <h3 className="inline-flex items-center gap-1.5 font-serif text-sm font-bold text-slate-900">
-            <IconAdminGeoGis size={16} className="text-[#0F2C3D]" />
+            <IconAdminGeoGis size={16} className="text-[#154348]" />
             <span>Poligonal de {camadaAtiva.bemCodigo}</span>
           </h3>
 

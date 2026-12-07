@@ -89,7 +89,7 @@ export function BensTabela({
 
               return (
                 <tr className="transition hover:bg-slate-50/90" key={bem.id ?? bem.codigo}>
-                  <td className="px-5 py-3.5 font-mono text-xs font-bold text-[#0F2C3D]">
+                  <td className="px-5 py-3.5 font-mono text-xs font-bold text-[#154348]">
                     {bem.codigo}
                   </td>
                   <td className="px-5 py-3.5">
@@ -187,7 +187,7 @@ export function BensTabela({
                         target="_blank"
                         rel="noopener noreferrer"
                         title="Abrir ficha pública e Tour 360º em nova aba"
-                        className="ml-1 inline-flex items-center gap-1 text-xs font-bold text-[#0F2C3D] hover:text-emerald-800"
+                        className="ml-1 inline-flex items-center gap-1 text-xs font-bold text-[#154348] hover:text-emerald-800"
                       >
                         <IconTour360 size={14} />
                         <span>Ver 360º</span>

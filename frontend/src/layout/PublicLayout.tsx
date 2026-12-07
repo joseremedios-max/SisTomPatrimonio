@@ -2,12 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
+import { Icon } from '../components/sip/Icon';
 import api from '../services/api';
-import { IconAdminConfig, SipmaLogoMark } from '../components/icons/SipmaIcons';
 
 export default function PublicLayout({ children }: { children?: ReactNode }) {
   const { pathname, hash } = useLocation();
   const [modoManutencao, setModoManutencao] = useState(false);
+  const telaDeMapa = pathname === '/mapa' || pathname.startsWith('/mapa/');
 
   useEffect(() => {
     api
@@ -18,8 +19,7 @@ export default function PublicLayout({ children }: { children?: ReactNode }) {
 
   useEffect(() => {
     if (hash) {
-      const targetId = hash.replace('#', '');
-      const element = document.getElementById(targetId);
+      const element = document.getElementById(hash.replace('#', ''));
       if (element) {
         element.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
@@ -30,31 +30,31 @@ export default function PublicLayout({ children }: { children?: ReactNode }) {
 
   if (modoManutencao) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#071520] px-6 text-center text-white">
-        <SipmaLogoMark size={64} className="mb-4" />
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-300">
-          <IconAdminConfig size={14} />
-          <span>Modo de Manutenção Ativo</span>
-        </span>
-        <h1 className="mt-4 font-serif text-3xl font-bold">Sistema em Atualização</h1>
-        <p className="mt-2 max-w-md text-sm text-slate-300">
-          O Portal Público do SIP-MA (SECMA / IPHAN-MA) está em manutenção programada. Retorne em instantes.
-        </p>
-        <Link
-          to="/admin/login"
-          className="mt-6 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-amber-300 hover:bg-white/20"
-        >
-          Acesso Restrito (ADMIN)
-        </Link>
+      <div className="home-hero" style={{ height: '100vh', display: 'grid', placeItems: 'center' }}>
+        <div className="hero-photo-bg" aria-hidden="true" />
+        <div className="hero-photo-wash" aria-hidden="true" />
+        <div className="fade-in" style={{ position: 'relative', textAlign: 'center', padding: 24, maxWidth: 520 }}>
+          <div className="sip-crest" style={{ margin: '0 auto 18px' }} aria-hidden="true">SIP</div>
+          <div className="caps" style={{ color: 'var(--gold)' }}>Modo de manutenção ativo</div>
+          <h1 className="display" style={{ fontSize: 46, margin: '12px 0 10px', color: '#ECE6D4' }}>
+            Sistema em <em className="hero-emphasis" style={{ color: '#E8C77A' }}>atualização</em>.
+          </h1>
+          <p style={{ color: '#D8D2BE', fontSize: 15, lineHeight: 1.6 }}>
+            O portal público do SIP-MA (SECMA / IPHAN-MA) está em manutenção programada. Retorne em instantes.
+          </p>
+          <Link to="/admin/login" className="btn outline-hero" style={{ marginTop: 22, color: '#ECE6D4', borderColor: 'rgba(236,230,212,0.40)' }}>
+            <Icon name="lock" size={12} /> Acesso restrito
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-slate-900 selection:bg-amber-400 selection:text-slate-950">
+    <div className="flex min-h-screen flex-col" style={{ background: 'var(--bg)', color: 'var(--ink)' }}>
       <a
         href="#conteudo-principal"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-amber-400 focus:px-4 focus:py-2 focus:font-bold focus:text-slate-950 focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[1100] focus:rounded-md focus:bg-amber-400 focus:px-4 focus:py-2 focus:text-slate-950"
       >
         Pular para o conteúdo principal
       </a>
@@ -62,7 +62,7 @@ export default function PublicLayout({ children }: { children?: ReactNode }) {
       <main id="conteudo-principal" tabIndex={-1} className="flex-1 focus:outline-none">
         {children ?? <Outlet />}
       </main>
-      <Footer />
+      {!telaDeMapa && <Footer />}
     </div>
   );
 }

@@ -232,8 +232,8 @@ export default function RelatoriosPage() {
 
   return (
     <PageShell
-      title="Relatórios & Prestação de Contas"
-      subtitle="Indicadores operacionais do acervo, vistorias, salvaguarda e exportação de Dados Abertos."
+      title="Relatórios"
+      subtitle="Indicadores do acervo, das vistorias e da salvaguarda, com prestação de contas e exportação de dados abertos."
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-slate-700 shadow-sm">
         <div className="flex items-center gap-3">
@@ -289,7 +289,7 @@ export default function RelatoriosPage() {
               className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm"
             >
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-                <IconAdminRelatorios size={15} className="text-[#0F2C3D]" />
+                <IconAdminRelatorios size={15} className="text-[#154348]" />
                 <span>{label}</span>
               </span>
               <strong className="font-serif text-xl font-bold text-slate-900">{val}</strong>

@@ -42,21 +42,21 @@ describe('SIP-MA — Fluxos End-to-End (Cidadão e Perito)', () => {
 
   it('Fluxo do Cidadão: navega pelo Portal Público com acessibilidade WCAG 2.1 AA e envia relato de inconsistência', () => {
     cy.visit('/');
-    cy.wait('@mapaPublico');
+    cy.wait('@acervoPublico');
 
     // Verifica skip-link WCAG 2.1 AA e cabeçalho semântico
     cy.contains('a', 'Pular para o conteúdo principal').should('exist');
-    cy.contains('h1', 'Patrimônio cultural do Maranhão').should('be.visible');
-    cy.contains('1 bens disponíveis no mapa público').should('be.visible');
-
-    // Alternância de basemap (Vetorial vs. Satélite)
-    cy.contains('button', 'Imagem de Satélite (Esri)').click().should('have.attr', 'aria-pressed', 'true');
+    cy.contains('h1', 'o patrimônio do Maranhão').should('be.visible');
 
     // Navega ao Acervo Público
     cy.contains('a', 'Consultar acervo').click();
-    cy.wait('@acervoPublico');
-    cy.contains('h1', 'Acervo público').should('be.visible');
+    cy.contains('h1', 'Acervo do patrimônio cultural').should('be.visible');
     cy.contains('h2', 'Palácio dos Leões').should('be.visible');
+
+    // Filtros do mapa público (alternância por natureza)
+    cy.visit('/mapa');
+    cy.get('.atlas-filtro').first().should('have.attr', 'aria-pressed', 'true').click();
+    cy.get('.atlas-filtro').first().should('have.attr', 'aria-pressed', 'false');
 
     // Envia relato de inconsistência
     cy.intercept('POST', '**/api/v1/cadastros/relatos-inconsistencia', {
@@ -110,9 +110,9 @@ describe('SIP-MA — Fluxos End-to-End (Cidadão e Perito)', () => {
     });
 
     cy.visit('/admin/login');
-    cy.get('input[name="email"]').type('admin@local.test');
-    cy.get('input[name="senha"]').type('Admin@12345');
-    cy.contains('button', 'Entrar').click();
+    cy.get('input[name="email"]').clear().type('admin@local.test');
+    cy.get('input[name="senha"]').clear().type('Admin@12345');
+    cy.contains('button', 'Acessar sistema').click();
 
     cy.wait('@loginPerito');
 

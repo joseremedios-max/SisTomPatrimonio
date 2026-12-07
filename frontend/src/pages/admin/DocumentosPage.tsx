@@ -11,8 +11,8 @@ export default function DocumentosPage() {
 
   return (
     <PageShell
-      title="Cofre Digital de Documentos & Mídias"
-      subtitle="Repositório de evidências com integridade SHA-256, varredura ClamAV e controle RBAC."
+      title="Documentos e mídias"
+      subtitle="Repositório de evidências com verificação de integridade (SHA-256), varredura antivírus e acesso por perfil."
     >
       {/* Barra Compacta de Credencial e Contadores (Padrão Institucional Limpo) */}
       <DocumentosHeaderBar

@@ -17,8 +17,8 @@ export default function GeorreferenciamentoPage() {
 
   return (
     <PageShell
-      title="Georreferenciamento Oficial (GIS · PostGIS)"
-      subtitle="Coordenadas exatas (geom_exata) em SIRGAS 2000 (EPSG:4326) sobre imagem de satélite Esri World Imagery."
+      title="Mapa e georreferenciamento"
+      subtitle="Coordenadas exatas dos bens (SIRGAS 2000 · EPSG:4326) sobre imagem de satélite Esri World Imagery."
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-slate-700 shadow-sm">
         <div className="flex items-center gap-3">

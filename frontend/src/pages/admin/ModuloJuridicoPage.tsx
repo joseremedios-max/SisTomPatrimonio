@@ -67,8 +67,8 @@ export default function ModuloJuridicoPage() {
 
   return (
     <PageShell
-      title="Módulo de Processos Judiciais e Litígios (PGE / SECMA)"
-      subtitle="Controle de ações civis públicas, embargos judiciais de obras, documentos probatórios SHA-256 e isolamento de Segredo de Justiça."
+      title="Ações judiciais"
+      subtitle="Ações civis públicas, embargos de obras, documentos probatórios com verificação de integridade e processos em segredo de justiça (PGE / SECMA)."
     >
       <JuridicoGovernanceBanner
         perfil={perfil}

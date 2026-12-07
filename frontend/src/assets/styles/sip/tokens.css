@@ -1,0 +1,241 @@
+/* ============ DESIGN TOKENS — protótipo SIP (institucional refinado) ============ */
+:root {
+  --bg: #EFEAE0;
+  --bg-deep: #E7E1D2;
+  --paper: #FBF8F0;
+  --paper-2: #F5F0E2;
+  --paper-3: #F0EADA;
+  --ink: #15191A;
+  --ink-2: #353A38;
+  --ink-3: #6A6E68;
+  --ink-4: #9A998C;
+  --ink-5: #BAB8A7;
+
+  --line: #DED4BC;
+  --line-2: #C9BD9F;
+  --line-soft: #E8E0CA;
+  --line-strong: #A8A088;
+
+  --petroleum: #154348;
+  --petroleum-2: #1F5A60;
+  --petroleum-3: #2C7177;
+  --petroleum-soft: #DCE5E3;
+  --petroleum-tint: #EAEFEC;
+
+  --moss: #355C39;
+  --moss-soft: #DDE5D2;
+  --moss-tint: #ECF0E3;
+
+  --clay: #93432A;
+  --clay-soft: #ECD4C5;
+  --clay-tint: #F3E2D5;
+
+  --gold: #9C7A37;
+  --gold-soft: #E8D9AF;
+  --gold-tint: #F1E6C6;
+
+  --ochre: #A87018;
+  --ochre-soft: #EDD9AC;
+  --ochre-tint: #F4E8C4;
+
+  --st-preservado: var(--moss);
+  --st-atencao: var(--ochre);
+  --st-risco: var(--clay);
+  --st-restaurado: var(--petroleum);
+  --st-semvist: #5A5F58;
+
+  --side-bg: #131715;
+  --side-bg-2: #1B201D;
+  --side-line: #262C28;
+  --side-ink: #DCD7C6;
+  --side-ink-2: #98998C;
+  --side-ink-3: #686A60;
+
+  --font-display: "Instrument Serif", "Source Serif Pro", Georgia, serif;
+  --font-sans: "IBM Plex Sans", -apple-system, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-xs: 0 1px 2px rgba(21, 25, 26, 0.04);
+  --shadow-sm: 0 1px 3px rgba(21, 25, 26, 0.05), 0 1px 2px rgba(21, 25, 26, 0.03);
+  --shadow: 0 2px 6px rgba(21, 25, 26, 0.06), 0 1px 2px rgba(21, 25, 26, 0.04);
+  --shadow-md: 0 6px 16px -4px rgba(21, 25, 26, 0.1), 0 2px 4px rgba(21, 25, 26, 0.04);
+  --shadow-lg: 0 14px 36px -12px rgba(21, 25, 26, 0.16), 0 4px 8px rgba(21, 25, 26, 0.05);
+  --shadow-pop: 0 14px 32px -8px rgba(21, 25, 26, 0.18), 0 2px 6px rgba(21, 25, 26, 0.06);
+
+  --ring: 0 0 0 3px rgba(31, 90, 96, 0.18);
+  --ring-gold: 0 0 0 3px rgba(156, 122, 55, 0.22);
+
+  --t-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
+  --t: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body {
+  min-width: 320px;
+}
+::selection {
+  background: var(--petroleum);
+  color: #FBF8F0;
+}
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+/* ============ TIPOGRAFIA ============ */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  line-height: 1.14;
+}
+.serif {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+.mono {
+  font-family: var(--font-mono);
+}
+.hero-emphasis {
+  font-family: "Cormorant Garamond", "EB Garamond", "Instrument Serif", Georgia, serif !important;
+  font-style: italic !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  font-feature-settings: "liga" 1, "dlig" 1, "swsh" 1, "calt" 1, "kern" 1;
+}
+.caps {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 10.5px;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  font-size: 10px;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+/* ============ COMPATIBILIDADE COM AS UTILIDADES EXISTENTES ============
+ * Regras fora de @layer vencem as utilidades do Tailwind. Elas aplicam
+ * a linguagem do protótipo a todas as telas: títulos serifados em peso
+ * regular (Instrument Serif só existe em 400) e todo texto em caixa-alta
+ * em IBM Plex Mono espaçado, como os rótulos .caps/.label/.badge. */
+.font-serif {
+  font-weight: 400;
+  letter-spacing: -0.012em;
+}
+.uppercase {
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  font-weight: 500;
+}
+
+/* ============ SCROLLBARS ============ */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-4);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+/* ============ ANIMAÇÕES ============ */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.fade-in {
+  animation: fadeIn 220ms ease-out;
+}
+.slide-in {
+  animation: slideIn 240ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-in,
+  .slide-in {
+    animation: none;
+  }
+}
+
+/* utilidades do protótipo que não colidem com o Tailwind */
+.between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.muted {
+  color: var(--ink-3);
+}
+.hr {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+  margin: 0;
+}
+.hr-soft {
+  height: 1px;
+  background: var(--line-soft);
+  border: 0;
+  margin: 0;
+}

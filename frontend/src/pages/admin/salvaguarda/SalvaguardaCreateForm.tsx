@@ -129,7 +129,7 @@ export function SalvaguardaCreateForm({
       <button
         type="submit"
         disabled={salvando}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F2C3D] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 disabled:opacity-50"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#154348] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 disabled:opacity-50"
       >
         <IconAdminWizard size={16} />
         <span>{salvando ? 'Salvando...' : 'Registrar Plano de Salvaguarda'}</span>

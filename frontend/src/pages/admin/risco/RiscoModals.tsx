@@ -159,7 +159,7 @@ export function RiscoModals({
           <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
             <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
               <h3 className="inline-flex items-center gap-2 font-serif text-base font-bold text-slate-900">
-                <IconEditar size={17} className="text-[#0F2C3D]" />
+                <IconEditar size={17} className="text-[#154348]" />
                 <span>
                   {isAdmin ? 'Intervenção Executiva de Risco (ADMIN)' : 'Validação Pericial (TECNICO)'}
                 </span>

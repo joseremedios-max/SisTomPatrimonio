@@ -173,7 +173,7 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
               onClick={() => setModoCriacaoAdmin('ORDEM_SERVICO')}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-semibold transition ${
                 modoCriacaoAdmin === 'ORDEM_SERVICO'
-                  ? 'bg-[#0F2C3D] text-white'
+                  ? 'bg-[#154348] text-white'
                   : 'text-slate-700 hover:text-slate-900'
               }`}
             >

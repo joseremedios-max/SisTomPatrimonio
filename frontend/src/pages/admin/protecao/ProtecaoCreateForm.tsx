@@ -83,7 +83,7 @@ export function ProtecaoCreateForm({
                 : 'Instrução Processual Técnica (TECNICO)'}
             </span>
             <h2 className="mt-0.5 inline-flex items-center gap-2 font-serif text-lg font-bold text-slate-900">
-              <IconAdminTombamento size={19} className="text-[#0F2C3D]" />
+              <IconAdminTombamento size={19} className="text-[#154348]" />
               <span>Registrar Ato ou Processo de Proteção</span>
             </h2>
           </div>
@@ -244,7 +244,7 @@ export function ProtecaoCreateForm({
           <button
             type="submit"
             disabled={salvando}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F2C3D] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#154348] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 disabled:opacity-50"
           >
             <IconAdminWizard size={16} />
             <span>

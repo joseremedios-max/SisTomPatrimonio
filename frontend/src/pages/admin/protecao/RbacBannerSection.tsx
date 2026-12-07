@@ -30,7 +30,7 @@ export function RbacBannerSection({
     <section className="rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F2C3D] text-amber-300">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#154348] text-amber-300">
             <IconAdminTombamento size={18} />
           </span>
           <div className="text-xs">

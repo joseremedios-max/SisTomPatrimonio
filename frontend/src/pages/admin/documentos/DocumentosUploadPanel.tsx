@@ -64,7 +64,7 @@ export function DocumentosUploadPanel({
     <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-4">
       <h2 className="inline-flex items-center gap-2 font-serif text-base font-bold text-slate-900">
         {isConsultor ? (
-          <IconAdminVistorias size={18} className="text-[#0F2C3D]" />
+          <IconAdminVistorias size={18} className="text-[#154348]" />
         ) : (
           <IconEscudoOuvidoria size={18} className="text-emerald-800" />
         )}

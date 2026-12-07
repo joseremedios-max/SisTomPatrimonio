@@ -31,25 +31,23 @@ export function ImagemCuratorialComFallback({
   const exibirSkeleton = simulandoRedeLenta || (carregando && !falhaCarregamento);
 
   return (
-    <figure className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-      <div className="relative h-56 w-full overflow-hidden bg-slate-100">
+    <figure className="mm-figura">
+      <div className="mm-figura-img">
         {exibirSkeleton && (
           <div
             data-testid={`skeleton-imagem-${indice}`}
-            aria-label="Carregando imagem de alta resolução..."
-            className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-200 animate-pulse p-4 text-center"
+            aria-label="Carregando imagem…"
+            className="mm-carregando claro"
           >
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0F2C3D] border-t-amber-400" />
-            <span className="mt-2 text-[11px] font-semibold text-slate-600">
-              Baixando mídia em alta resolução...
-            </span>
+            <span className="mm-spinner" aria-hidden="true" />
+            <span>Carregando imagem…</span>
           </div>
         )}
 
         {falhaCarregamento ? (
           <LogoGovernoPlaceholder
             titulo={titulo}
-            subtitulo="Mídia original indisponível (onError). Substituída pelo selo institucional SECMA/IPHAN."
+            subtitulo="Imagem original indisponível — exibindo o selo institucional SECMA/IPHAN."
           />
         ) : (
           <img
@@ -61,30 +59,18 @@ export function ImagemCuratorialComFallback({
               setCarregando(false);
               setFalhaCarregamento(true);
             }}
-            className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${
-              exibirSkeleton ? 'opacity-0' : 'opacity-100'
-            }`}
+            className={exibirSkeleton ? 'oculta' : ''}
           />
         )}
       </div>
 
-      <figcaption className="p-5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-800">
-            Registro #{indice + 1}
-          </span>
-          <span
-            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-              falhaCarregamento
-                ? 'bg-amber-100 text-amber-900'
-                : 'bg-emerald-100 text-emerald-900'
-            }`}
-          >
-            {falhaCarregamento ? 'Fallback onError Ativo' : 'Alta Resolução'}
-          </span>
-        </div>
-        <h3 className="mt-1.5 font-serif text-base font-bold text-slate-900">{titulo}</h3>
-        <p className="mt-1 text-xs leading-relaxed text-slate-600">{legenda}</p>
+      <figcaption>
+        <span className="mono mm-figura-num">
+          Registro {String(indice + 1).padStart(2, '0')}
+          {falhaCarregamento && <span className="mm-tag">Imagem indisponível</span>}
+        </span>
+        <strong>{titulo}</strong>
+        <span className="mm-figura-leg">{legenda}</span>
       </figcaption>
     </figure>
   );
@@ -149,75 +135,52 @@ export function PlayerAudioImaterial({
   return (
     <section
       data-testid="secao-player-audio-imaterial"
-      aria-label="Acervo Sonoro do Patrimônio Imaterial"
-      className="rounded-3xl border border-amber-200/80 bg-gradient-to-br from-[#2B0912] via-[#451A03] to-[#0F2C3D] p-7 text-white shadow-xl"
+      aria-label="Acervo sonoro do patrimônio imaterial"
+      className="mm-card"
     >
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
-        <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-300">
-            <IconTamborCrioula size={26} />
+      <header className="mm-head">
+        <div className="mm-head-txt">
+          <span className="caps mm-kicker">
+            <IconTamborCrioula size={14} />
+            Acervo sonoro · patrimônio imaterial
           </span>
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-widest text-amber-300">
-              Fonoteca Digital · Patrimônio Imaterial
-            </span>
-            <h2 className="font-serif text-2xl font-bold text-white">
-              Escuta Curatorial &amp; Paisagem Sonora
-            </h2>
+          <h3>Escuta e paisagem sonora</h3>
+        </div>
+        <span className="mm-tag">Uma faixa por vez</span>
+      </header>
+
+      <div className="mm-corpo">
+        {simulandoRedeLenta && (
+          <div data-testid="skeleton-audio-3g" className="mm-aviso">
+            <span className="mm-spinner sm" aria-hidden="true" />
+            <span>Carregando faixas de áudio (simulação de rede lenta)…</span>
           </div>
-        </div>
-        <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold text-amber-200">
-          Controle de Exclusão Mútua Ativo (1 áudio por vez)
-        </span>
-      </div>
+        )}
 
-      {simulandoRedeLenta && (
-        <div
-          data-testid="skeleton-audio-3g"
-          className="mb-4 flex items-center gap-3 rounded-xl border border-amber-400/30 bg-black/30 p-3 text-xs text-amber-200 animate-pulse"
-        >
-          <div className="h-4 w-4 animate-spin rounded-full border-2 border-amber-400 border-t-transparent" />
-          <span>Bufferizando faixas de áudio em conexão 3G simulada...</span>
-        </div>
-      )}
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {audioReferencia.map((faixa) => {
-          const estaTocando = faixaTocandoId === faixa.id;
-          return (
-            <div
-              key={faixa.id}
-              className={`flex flex-col justify-between rounded-2xl border p-5 transition ${
-                estaTocando
-                  ? 'border-amber-400 bg-white/15 shadow-lg'
-                  : 'border-white/15 bg-black/25 hover:bg-white/10'
-              }`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <span className="font-mono text-[11px] font-bold uppercase text-amber-300">
-                    {estaTocando ? '● Reproduzindo Agora' : `Duração · ${faixa.duracao}`}
-                  </span>
-                  <h3 className="mt-1 font-serif text-base font-bold text-white">{faixa.titulo}</h3>
-                  <p className="mt-0.5 text-xs text-slate-300">{faixa.subtitulo}</p>
+        <div className="mm-faixas">
+          {audioReferencia.map((faixa) => {
+            const estaTocando = faixaTocandoId === faixa.id;
+            return (
+              <div key={faixa.id} className={`mm-faixa ${estaTocando ? 'tocando' : ''}`}>
+                <div className="mm-faixa-topo">
+                  <button
+                    type="button"
+                    data-testid={`btn-play-pause-${faixa.id}`}
+                    aria-label={estaTocando ? `Pausar ${faixa.titulo}` : `Reproduzir ${faixa.titulo}`}
+                    onClick={() => alternarReproducao(faixa.id)}
+                    className="mm-play"
+                  >
+                    {estaTocando ? <IconPause size={18} /> : <IconPlay size={18} />}
+                  </button>
+                  <div>
+                    <span className="mono mm-faixa-estado">
+                      {estaTocando ? '● Tocando agora' : `Duração · ${faixa.duracao}`}
+                    </span>
+                    <strong>{faixa.titulo}</strong>
+                    <span className="mm-faixa-sub">{faixa.subtitulo}</span>
+                  </div>
                 </div>
 
-                <button
-                  type="button"
-                  data-testid={`btn-play-pause-${faixa.id}`}
-                  aria-label={estaTocando ? `Pausar ${faixa.titulo}` : `Reproduzir ${faixa.titulo}`}
-                  onClick={() => alternarReproducao(faixa.id)}
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl font-bold transition focus:outline-none focus:ring-2 focus:ring-white ${
-                    estaTocando
-                      ? 'bg-amber-400 text-slate-950 shadow-md'
-                      : 'bg-white/15 text-white hover:bg-amber-400 hover:text-slate-950'
-                  }`}
-                >
-                  {estaTocando ? <IconPause size={20} /> : <IconPlay size={20} />}
-                </button>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-white/10">
                 <audio
                   ref={(el) => {
                     audioRefs.current[faixa.id] = el;
@@ -229,14 +192,13 @@ export function PlayerAudioImaterial({
                   onPlay={() => handleNativePlay(faixa.id)}
                   onPause={() => handleNativePause(faixa.id)}
                   onEnded={() => handleNativePause(faixa.id)}
-                  className="h-9 w-full opacity-90"
                 >
-                  Seu navegador não suporta reprodução de áudio nativo HTML5.
+                  Seu navegador não suporta reprodução de áudio.
                 </audio>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </section>
   );
@@ -259,66 +221,42 @@ export function SecaoVideoPatrimonial({
   const mostrarSkeleton = simulandoRedeLenta || carregandoMidia;
 
   return (
-    <section
-      aria-label="Documentário e Registro Audiovisual"
-      className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm"
-    >
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F2C3D] text-amber-300">
-            <IconVideoCamera size={22} />
+    <section aria-label="Documentário e registro audiovisual" className="mm-card">
+      <header className="mm-head">
+        <div className="mm-head-txt">
+          <span className="caps mm-kicker">
+            <IconVideoCamera size={14} />
+            Registro audiovisual
           </span>
-          <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-emerald-800">
-              Acervo Audiovisual &amp; Streaming Adaptativo
-            </span>
-            <h2 className="font-serif text-2xl font-bold text-slate-900">
-              {videoReferencia.titulo}
-            </h2>
-          </div>
+          <h3>{videoReferencia.titulo}</h3>
         </div>
 
-        <div className="flex items-center gap-2 rounded-xl bg-slate-100 p-1">
+        <div className="mm-seg" role="group" aria-label="Formato do vídeo">
           <button
             type="button"
             onClick={() => setModoExibicao('nativo')}
             aria-pressed={modoExibicao === 'nativo'}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
-              modoExibicao === 'nativo'
-                ? 'bg-[#0F2C3D] text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+            className={modoExibicao === 'nativo' ? 'active' : ''}
           >
-            Vídeo Nativo (&lt;video&gt;)
+            Vídeo
           </button>
           <button
             type="button"
             onClick={() => setModoExibicao('iframe')}
             aria-pressed={modoExibicao === 'iframe'}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
-              modoExibicao === 'iframe'
-                ? 'bg-[#0F2C3D] text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+            className={modoExibicao === 'iframe' ? 'active' : ''}
           >
-            Player Externo (&lt;iframe&gt;)
+            Player externo
           </button>
         </div>
-      </div>
+      </header>
 
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-[#071520]">
+      <div className="mm-video">
         {mostrarSkeleton && (
-          <div
-            data-testid="skeleton-video-player"
-            className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-900/90 p-6 text-center text-white animate-pulse"
-          >
-            <div className="h-10 w-10 animate-spin rounded-full border-3 border-amber-400 border-t-transparent" />
-            <p className="mt-3 font-serif text-sm font-bold text-amber-300">
-              Carregando stream audiovisual (Simulação 3G / Buffer)...
-            </p>
-            <p className="mt-1 text-xs text-slate-300">
-              O texto da página permanece disponível para leitura imediata enquanto o vídeo é baixado.
-            </p>
+          <div data-testid="skeleton-video-player" className="mm-carregando">
+            <span className="mm-spinner" aria-hidden="true" />
+            <strong>Carregando vídeo…</strong>
+            <span>O texto da página continua disponível enquanto o vídeo carrega.</span>
           </div>
         )}
 
@@ -337,9 +275,8 @@ export function SecaoVideoPatrimonial({
             onLoadedData={() => setCarregandoMidia(false)}
             onCanPlay={() => setCarregandoMidia(false)}
             onError={() => setCarregandoMidia(false)}
-            className="h-72 w-full object-cover sm:h-80"
           >
-            Seu navegador não suporta a tag de vídeo HTML5.
+            Seu navegador não suporta vídeo HTML5.
           </video>
         ) : (
           <iframe
@@ -347,14 +284,15 @@ export function SecaoVideoPatrimonial({
             title={videoReferencia.titulo}
             src={videoReferencia.iframeUrl}
             loading="lazy"
-            className="h-72 w-full border-0 sm:h-80"
             allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
           />
         )}
       </div>
 
-      <p className="mt-3 text-xs text-slate-600">{videoReferencia.legenda}</p>
+      <footer className="mm-foot">
+        <p>{videoReferencia.legenda}</p>
+      </footer>
     </section>
   );
 }

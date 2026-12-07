@@ -1,0 +1,226 @@
+/* ============ Acervo, imaterial e arqueológicos (protótipo · AcervoScreen) ============ */
+.pub-page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 44px 32px 80px;
+  animation: fadeIn 0.35s cubic-bezier(.4,0,.2,1);
+}
+.pub-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.pub-page-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 56px;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  margin: 10px 0 0;
+  color: var(--ink);
+}
+.pub-page-title.xl { font-size: 72px; line-height: 1.1; margin: 10px 0 14px; }
+.pub-page-title em { font-style: italic; color: var(--clay); }
+.pub-page-lead { font-size: 16px; color: var(--ink-2); max-width: 760px; line-height: 1.6; margin: 0; }
+
+/* ---- alternância grade/lista ---- */
+.view-toggle { display: flex; gap: 8px; align-items: center; }
+.view-toggle-group { display: flex; border: 1px solid var(--line-2); }
+.view-toggle-group .icon-btn { border: 0; border-radius: 0; box-shadow: none; }
+.view-toggle-group .icon-btn + .icon-btn { border-left: 1px solid var(--line-2); }
+.view-toggle-group .icon-btn.active { background: var(--ink); color: #FBF7EC; }
+
+/* ---- filtros ---- */
+.acervo-filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+  align-items: end;
+}
+.acervo-filtros.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 760px; }
+.acervo-filtros .search svg { color: var(--ink-3); flex: none; }
+
+/* ---- grade de cards ---- */
+.acervo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  padding: 1px;
+}
+/* Linhas de 1px desenhadas por cada card: células vazias ficam sem preenchimento. */
+.acervo-grid > .acervo-card { box-shadow: 0 0 0 1px var(--line); }
+.acervo-card {
+  display: block;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--paper);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--t);
+}
+.acervo-card:hover { background: #FFFDF5; }
+.acervo-card .ph-img { border: 0; border-bottom: 1px solid var(--line); }
+.acervo-card .ph-photo { transition: transform 0.6s cubic-bezier(.2,.7,.2,1); }
+.acervo-card:hover .ph-photo { transform: scale(1.03); }
+.acervo-card-body { padding: 18px 20px; }
+.acervo-card-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.acervo-code {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.acervo-name { font-family: var(--font-display); font-size: 24px; line-height: 1.1; margin: 4px 0 8px; color: var(--ink); }
+.acervo-place { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.acervo-place svg { color: var(--ink-3); }
+.acervo-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dotted var(--line-soft);
+}
+.acervo-foot .v { font-size: 12.5px; margin-top: 2px; color: var(--ink); line-height: 1.35; }
+.acervo-foot .go { display: grid; place-items: center; color: var(--ink-2); transition: transform var(--t); }
+.acervo-card:hover .acervo-foot .go { transform: translateX(3px); color: var(--petroleum); }
+.acervo-table-wrap { overflow: hidden; }
+.acervo-table-wrap .tbl tr { cursor: pointer; }
+.acervo-table-wrap .cell-bem { display: flex; align-items: center; gap: 14px; }
+
+/* ---- paginação e estados ---- */
+.acervo-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 28px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+.acervo-pager .pages { display: flex; gap: 8px; align-items: center; }
+.acervo-empty { padding: 48px 24px; text-align: center; background: var(--paper); border: 1px solid var(--line); }
+.acervo-empty p { font-family: var(--font-display); font-size: 22px; margin: 0 0 14px; color: var(--ink); }
+.acervo-alert {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 18px;
+  margin-bottom: 24px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.acervo-alert.risco { background: var(--clay-tint); border-color: var(--clay-soft); }
+.acervo-alert.ochre { background: var(--ochre-soft); border-color: var(--ochre); }
+.acervo-alert.ochre > svg { color: var(--ochre); margin-top: 2px; flex: none; }
+.acervo-alert strong { color: var(--ink); font-weight: 600; }
+.acervo-alert a { color: var(--petroleum); font-weight: 500; }
+
+/* ---- imaterial: destaque em 2 linhas ---- */
+.imaterial-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
+.imaterial-grid .acervo-card.destaque { grid-row: span 2; }
+.imaterial-grid .acervo-card.destaque .acervo-card-body { padding: 28px 32px; }
+.imaterial-grid .acervo-card.destaque .acervo-name { font-size: 40px; margin: 6px 0 10px; }
+.imaterial-grid .acervo-card:not(.destaque) .acervo-name { font-size: 22px; }
+.acervo-resumo { font-size: 13.5px; color: var(--ink-2); margin: 12px 0 0; line-height: 1.6; }
+.acervo-meta-row { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
+.acervo-meta-row span { display: flex; align-items: center; gap: 4px; }
+.acervo-badge-foot {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dotted var(--line-soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.badge.reconhecido { color: var(--petroleum); border-color: var(--petroleum); background: var(--petroleum-soft); }
+.badge.unesco { color: var(--gold); border-color: var(--gold); background: var(--gold-soft); }
+
+/* ---- arqueológicos: lista + mapa fixo ---- */
+.arq-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; }
+.arq-list { display: grid; gap: 1px; padding: 1px; align-content: start; }
+.arq-list > .arq-card { box-shadow: 0 0 0 1px var(--line); }
+.arq-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 18px;
+  align-items: start;
+  padding: 22px 24px;
+  background: var(--paper);
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--t);
+}
+.arq-card:hover { background: #FFFDF5; }
+.arq-card .acervo-name { font-size: 28px; margin: 4px 0 6px; }
+.arq-card p { font-size: 14px; color: var(--ink-2); margin: 0; line-height: 1.6; max-width: 560px; }
+.arq-card .ph-img { width: 140px; height: 110px; }
+.arq-meta { margin-top: 14px; display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; }
+.arq-meta strong { font-weight: 500; color: var(--ink); }
+.arq-map { position: sticky; top: 24px; align-self: start; height: 540px; border: 1px solid var(--line); }
+.arq-map .home-hero-map { position: absolute; inset: 0; }
+.arq-map-legend {
+  position: absolute;
+  z-index: 5;
+  top: 14px;
+  left: 14px;
+  background: rgba(251,247,236,0.95);
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+.arq-map-legend .items { font-size: 11.5px; color: var(--ink-3); margin-top: 6px; display: grid; gap: 4px; }
+.arq-map-legend .items span { display: flex; align-items: center; gap: 6px; }
+.arq-map-legend .dot { width: 9px; height: 9px; border-radius: 9px; }
+
+/* ---- participação cidadã ---- */
+.ouvidoria-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 28px;
+  align-items: center;
+  margin-top: 48px;
+  padding: 28px 32px;
+  background: var(--ink);
+  color: #F7F0DC;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+}
+.ouvidoria-card .caps { color: var(--gold-soft); }
+.ouvidoria-card h2 { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1.12; margin: 8px 0 8px; }
+.ouvidoria-card p { margin: 0; font-size: 14px; line-height: 1.6; color: rgba(247,240,220,0.72); max-width: 680px; }
+.ouvidoria-card .acts { display: flex; gap: 10px; flex-wrap: wrap; }
+
+@media (max-width: 1100px) {
+  .acervo-grid, .imaterial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .imaterial-grid .acervo-card.destaque { grid-row: auto; grid-column: 1 / -1; }
+  .acervo-filtros { grid-template-columns: 1fr 1fr; }
+  .acervo-filtros > :first-child { grid-column: 1 / -1; }
+  .arq-layout { grid-template-columns: 1fr; }
+  .arq-map { position: relative; top: 0; height: 420px; }
+  .pub-page-title.xl { font-size: 56px; }
+}
+@media (max-width: 720px) {
+  .pub-page { padding: 32px 18px 64px; }
+  .pub-page-head { flex-direction: column; align-items: flex-start; }
+  .pub-page-title, .pub-page-title.xl { font-size: 40px; }
+  .acervo-grid, .imaterial-grid, .acervo-filtros, .acervo-filtros.cols-3 { grid-template-columns: 1fr; }
+  .acervo-pager { flex-direction: column; align-items: flex-start; }
+  .arq-card { grid-template-columns: 1fr; }
+  .ouvidoria-card { grid-template-columns: 1fr; padding: 24px; }
+}

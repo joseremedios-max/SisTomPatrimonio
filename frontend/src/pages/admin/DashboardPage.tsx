@@ -1,290 +1,165 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import PageShell from '../PageShell';
-import api from '../../services/api';
 import { useAuth } from '../../hooks/useAuth';
-import type { PerfilUsuario } from '../../context/AuthContext';
-import type { AlertaDTO, DashboardDTO } from '../../types/dtos';
-import {
-  IconAdminGeoGis,
-  IconAdminJuridico,
-  IconAdminRelatorios,
-  IconAdminRisco,
-  IconAdminTombamento,
-  IconAdminVistorias,
-  IconAdminWizard,
-  IconAzulejoColonial,
-  IconEscudoOuvidoria,
-  IconSetaDireita,
-  IconSetaNordeste,
-  IconTamborCrioula,
-} from '../../components/icons/SipmaIcons';
+import { Icon } from '../../components/sip/Icon';
+import { NATUREZAS, NATUREZA_META } from '../../components/sip/natureza';
+import { BarraDistribuicao, BarrasRanking, CardLista, ItemAlerta, ItemBem, ItemVistoria, StatBox } from './dashboard/DashboardBlocos';
+import { useDashboardDados } from './dashboard/useDashboardDados';
 
-const initialDashboard: DashboardDTO = {
-  totalBens: 0,
-  bensPublicados: 0,
-  bensEmRevisao: 0,
-  vistoriasPendentes: 0,
-  bensAltoRisco: 0,
-  processosAbertos: 0,
-};
+const MUNICIPIOS_MA = 217;
 
+function momentoAtual() {
+  const agora = new Date();
+  const h = agora.getHours();
+  return {
+    saudacao: h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite',
+    hoje: agora
+      .toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+      .replace('.', '')
+      .replace(/ de /g, ' '),
+  };
+}
+
+const fmt = (n: number) => n.toLocaleString('pt-BR');
+
+/** Visão geral do painel (protótipo · DashScreen) com indicadores reais. */
 export default function DashboardPage() {
   const { usuario } = useAuth();
-  const [dashboard, setDashboard] = useState(initialDashboard);
-  const [alertas, setAlertas] = useState<AlertaDTO[]>([]);
-  const [erro, setErro] = useState<string | null>(null);
+  const perfil = usuario?.perfil;
+  const podeVerVistorias = perfil === 'ADMIN' || perfil === 'TECNICO' || perfil === 'CONSULTOR';
+  const podeEditar = perfil === 'ADMIN' || perfil === 'TECNICO';
+  const { carregado, erro, resumo, alertas, bens, publicos, vistorias } = useDashboardDados(podeVerVistorias);
 
-  const temPermissao = (perfis?: PerfilUsuario[]) => {
-    if (!perfis || perfis.length === 0) return true;
-    if (!usuario?.perfil) return false;
-    return perfis.includes(usuario.perfil);
-  };
-
-  useEffect(() => {
-    Promise.all([
-      api.get<DashboardDTO>('/v1/dashboard'),
-      api.get<AlertaDTO[]>('/v1/dashboard/alertas'),
-    ])
-      .then(([dashboardResponse, alertasResponse]) => {
-        setDashboard(dashboardResponse.data);
-        setAlertas(alertasResponse.data);
-      })
-      .catch((error: Error) => setErro(error.message));
-  }, []);
-
-  const cards: {
-    label: string;
-    value: number;
-    sub: string;
-    icon: ReactNode;
-    cor: string;
-    link: string;
-    novaAba?: boolean;
-    perfis?: PerfilUsuario[];
-  }[] = [
-    {
-      label: 'Bens cadastrados',
-      value: dashboard.totalBens,
-      sub: 'Inventário Estadual Integrado',
-      icon: <IconAzulejoColonial size={22} />,
-      cor: 'bg-sky-50 text-[#0F2C3D] border-sky-200',
-      link: '/admin/bens',
-    },
-    {
-      label: 'Bens publicados',
-      value: dashboard.bensPublicados,
-      sub: 'Abrir Vitrine Pública (Nova Aba)',
-      icon: <IconAdminTombamento size={22} />,
-      cor: 'bg-emerald-50 text-emerald-900 border-emerald-200',
-      link: '/acervo',
-      novaAba: true,
-    },
-    {
-      label: 'Vistorias pendentes',
-      value: dashboard.vistoriasPendentes,
-      sub: 'Inspeções de campo agendadas',
-      icon: <IconAdminVistorias size={22} />,
-      cor: 'bg-amber-50 text-amber-900 border-amber-200',
-      link: '/admin/vistorias',
-      perfis: ['ADMIN', 'TECNICO', 'CONSULTOR'],
-    },
-    {
-      label: 'Bens em revisão',
-      value: dashboard.bensEmRevisao,
-      sub: 'Instrução Técnica / Homologação',
-      icon: <IconTamborCrioula size={22} />,
-      cor: 'bg-indigo-50 text-indigo-900 border-indigo-200',
-      link: '/admin/protecao',
-      perfis: ['ADMIN', 'TECNICO'],
-    },
-    {
-      label: 'Bens em alto risco',
-      value: dashboard.bensAltoRisco,
-      sub: 'Prioridade de Conservação',
-      icon: <IconAdminRisco size={22} />,
-      cor: 'bg-red-50 text-red-900 border-red-200',
-      link: '/admin/risco',
-    },
-    {
-      label: 'Ações judiciais (apoio)',
-      value: dashboard.processosAbertos,
-      sub: 'Apoio Jurídico à Proteção',
-      icon: <IconAdminJuridico size={22} />,
-      cor: 'bg-slate-100 text-slate-900 border-slate-300',
-      link: '/admin/processos',
-      perfis: ['ADMIN', 'JURIDICO'],
-    },
-  ];
+  const porNatureza = useMemo(
+    () =>
+      NATUREZAS.map((n) => ({
+        label: NATUREZA_META[n].plural,
+        n: bens.filter((b) => b.natureza === n).length,
+        cor: NATUREZA_META[n].cor,
+      })),
+    [bens]
+  );
+  const porMunicipio = useMemo(() => {
+    const cont = new Map<string, number>();
+    publicos.forEach((b) => b.municipioNome && cont.set(b.municipioNome, (cont.get(b.municipioNome) ?? 0) + 1));
+    return [...cont.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  }, [publicos]);
+  const recentes = useMemo(
+    () =>
+      [...bens]
+        .sort((a, b) => (b.atualizadoEm ?? b.criadoEm ?? '').localeCompare(a.atualizadoEm ?? a.criadoEm ?? ''))
+        .slice(0, 5),
+    [bens]
+  );
+  const vistoriasRecentes = useMemo(
+    () =>
+      [...(vistorias ?? [])]
+        .sort((a, b) => (b.realizadaEm ?? b.agendadaEm ?? '').localeCompare(a.realizadaEm ?? a.agendadaEm ?? ''))
+        .slice(0, 5),
+    [vistorias]
+  );
+  const municipiosPublicos = new Set(publicos.map((b) => b.municipioNome).filter(Boolean)).size;
+  const pctPublicado = resumo.totalBens ? Math.round((resumo.bensPublicados / resumo.totalBens) * 100) : 0;
+  const [{ saudacao, hoje }] = useState(momentoAtual);
+  const primeiroNome = (usuario?.nome || '').split(' ')[0];
+  const v = (n: number) => (carregado ? fmt(n) : '—');
 
   return (
-    <PageShell
-      title="Painel de Gestão"
-      subtitle="Visão consolidada do inventário patrimonial, vistorias de conservação e processos de proteção."
-    >
+    <section className="admin-page">
+      <div className="admin-page-head">
+        <div>
+          <div className="caps">Painel · {hoje}</div>
+          <h1>
+            {saudacao}
+            {primeiroNome ? `, ${primeiroNome}` : ''}.
+          </h1>
+          <p>
+            <span style={{ color: 'var(--clay)', fontWeight: 500 }}>● {v(resumo.bensAltoRisco)} em alto risco</span> ·{' '}
+            {v(resumo.vistoriasPendentes)} vistorias pendentes · {v(resumo.processosAbertos)} ações judiciais ativas
+          </p>
+        </div>
+        <div className="admin-page-actions">
+          <Link to="/admin/relatorios" className="btn">
+            <Icon name="down2" size={13} />
+            Relatórios
+          </Link>
+          {podeEditar && (
+            <Link to="/admin/bens/novo" className="btn primary">
+              <Icon name="plus" size={12} />
+              Cadastrar bem
+            </Link>
+          )}
+        </div>
+      </div>
+
       {erro && (
-        <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {erro}
-        </p>
+        <div role="alert" className="card acervo-alert risco">
+          Não foi possível carregar os indicadores: {erro}
+        </div>
       )}
 
-      {/* Cards de Indicadores Executivos Respeitando o Escopo RBAC */}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map((item) => {
-          const podeAcessarRota = temPermissao(item.perfis);
-
-          const conteudoCard = (
-            <>
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    {item.label}
-                  </p>
-                  <strong className="mt-2 block font-serif text-4xl font-bold text-slate-900">
-                    {item.value}
-                  </strong>
-                </div>
-                <span
-                  className={`flex h-12 w-12 items-center justify-center rounded-xl border ${item.cor}`}
-                >
-                  {item.icon}
-                </span>
-              </div>
-
-              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-slate-600">
-                <span>{item.sub}</span>
-                {podeAcessarRota &&
-                  (item.novaAba ? <IconSetaNordeste size={14} /> : <IconSetaDireita size={15} />)}
-              </div>
-            </>
-          );
-
-          if (!podeAcessarRota) {
-            return (
-              <div
-                key={item.label}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-              >
-                {conteudoCard}
-              </div>
-            );
-          }
-
-          return (
-            <Link
-              key={item.label}
-              to={item.link}
-              target={item.novaAba ? '_blank' : undefined}
-              rel={item.novaAba ? 'noopener noreferrer' : undefined}
-              className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#0F2C3D]/40 hover:shadow-lg"
-            >
-              {conteudoCard}
-            </Link>
-          );
-        })}
+      <div className="dash-stats">
+        <StatBox k="Total de bens" v={v(resumo.totalBens)} d="Acervo cadastrado" accent />
+        <StatBox k="Bens publicados" v={v(resumo.bensPublicados)} d={`${pctPublicado}% do acervo`} />
+        <StatBox k="Bens em alto risco" v={v(resumo.bensAltoRisco)} d="Prioridade de conservação" risk />
+        <StatBox k="Vistorias pendentes" v={v(resumo.vistoriasPendentes)} d="Inspeções de campo" />
+      </div>
+      <div className="dash-stats" style={{ marginBottom: 28 }}>
+        <StatBox k="Bens em revisão" v={v(resumo.bensEmRevisao)} d="Instrução técnica" />
+        <StatBox k="Ações judiciais ativas" v={v(resumo.processosAbertos)} d="Apoio jurídico à proteção" />
+        <StatBox k="Municípios com bens públicos" v={carregado ? `${municipiosPublicos} / ${MUNICIPIOS_MA}` : '—'} d={`${Math.round((municipiosPublicos / MUNICIPIOS_MA) * 100)}% do estado`} />
+        <StatBox k="Alertas ativos" v={v(alertas.length)} d="Monitoramento automático" />
       </div>
 
-      {/* Atalhos Operacionais Filtrados por Perfil RBAC */}
-      <div className="grid gap-4 md:grid-cols-3">
-        {temPermissao(['ADMIN', 'TECNICO']) ? (
-          <Link
-            to="/admin/bens/novo"
-            className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-amber-400 hover:shadow-md"
-          >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0F2C3D] text-amber-300">
-              <IconAdminWizard size={20} />
-            </span>
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">Cadastrar Bem Cultural</h2>
-              <p className="text-xs text-slate-500">Cadastro em 10 etapas com salvamento automático</p>
-            </div>
-          </Link>
-        ) : (
-          <Link
-            to="/admin/relatorios"
-            className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-amber-400 hover:shadow-md"
-          >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0F2C3D] text-amber-300">
-              <IconAdminRelatorios size={20} />
-            </span>
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">Relatórios e Indicadores</h2>
-              <p className="text-xs text-slate-500">Exportação gerencial e estatísticas do acervo</p>
-            </div>
-          </Link>
-        )}
-
-        <Link
-          to="/admin/georreferenciamento"
-          className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-500 hover:shadow-md"
-        >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-900 text-emerald-200">
-            <IconAdminGeoGis size={20} />
-          </span>
-          <div>
-            <h2 className="text-sm font-bold text-slate-900">Cartografia &amp; Poligonais GIS</h2>
-            <p className="text-xs text-slate-500">Perímetros tombados e entorno (SIRGAS 2000)</p>
+      <div className="dash-charts">
+        <div className="card" style={{ padding: 24 }}>
+          <div className="caps">Distribuição por natureza</div>
+          <div className="display" style={{ fontSize: 22, margin: '4px 0 18px' }}>
+            {v(bens.length)} bens classificados
           </div>
-        </Link>
-
-        <Link
-          to="/reportar-inconsistencia"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center justify-between gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-sky-500 hover:shadow-md"
-        >
-          <div className="flex items-center gap-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-900">
-              <IconEscudoOuvidoria size={20} />
-            </span>
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">Canal da Ouvidoria (Nova Aba)</h2>
-              <p className="text-xs text-slate-500">Consultar e triar relatos públicos sem sair do painel</p>
-            </div>
-          </div>
-          <IconSetaNordeste size={15} className="shrink-0 text-slate-400" />
-        </Link>
-      </div>
-
-      {/* Painel de Alertas Operacionais */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
-              <IconAdminRisco size={18} />
-            </span>
-            <div>
-              <h2 className="font-serif text-lg font-bold text-slate-900">
-                Alertas operacionais
-              </h2>
-              <p className="text-xs text-slate-500">
-                Monitoramento automático de conservação, prazos processuais e vistorias
-              </p>
-            </div>
-          </div>
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
-            {alertas.length} {alertas.length === 1 ? 'alerta ativo' : 'alertas ativos'}
-          </span>
+          <BarraDistribuicao dados={porNatureza} />
         </div>
+        <div className="card" style={{ padding: 24 }}>
+          <div className="caps">Bens públicos por município (top 8)</div>
+          <div style={{ marginTop: 18 }}>
+            <BarrasRanking itens={porMunicipio} />
+          </div>
+        </div>
+      </div>
 
-        {alertas.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-600">Nenhum alerta de risco no momento.</p>
-        ) : (
-          <ul className="mt-4 space-y-2.5">
-            {alertas.map((alerta) => (
-              <li
-                key={`${alerta.referenciaId}-${alerta.tipo}-${alerta.mensagem}`}
-                className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-sm font-medium text-amber-950"
-              >
-                <span>{alerta.mensagem}</span>
-                <span className="shrink-0 rounded bg-amber-200/70 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
-                  {alerta.tipo === 'PROCESSO_JUDICIAL' ? 'Ação Judicial' : 'Risco de Conservação'}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </PageShell>
+      <div className="dash-cols">
+        <CardLista
+          caps="Últimos bens atualizados"
+          titulo="Atividade recente"
+          acao={
+            <Link to="/admin/bens" className="dash-link">
+              Ver todos →
+            </Link>
+          }
+        >
+          {recentes.length ? recentes.map((b) => <ItemBem key={b.id ?? b.codigo} bem={b} podeEditar={podeEditar} />) : <p className="dash-empty">Nenhum bem cadastrado.</p>}
+        </CardLista>
+
+        <CardLista caps="Vistorias recentes" titulo="Atividade de campo">
+          {vistorias === null ? (
+            <p className="dash-empty">Vistorias disponíveis para perfis técnicos.</p>
+          ) : vistoriasRecentes.length ? (
+            vistoriasRecentes.map((vi) => <ItemVistoria key={vi.id ?? vi.codigo} v={vi} />)
+          ) : (
+            <p className="dash-empty">Nenhuma vistoria registrada.</p>
+          )}
+        </CardLista>
+
+        <CardLista
+          escuro
+          caps="Alertas críticos"
+          titulo={alertas.length ? `${alertas.length} ${alertas.length === 1 ? 'item requer' : 'itens requerem'} ação` : 'Nenhum alerta ativo'}
+        >
+          {alertas.map((a) => (
+            <ItemAlerta key={`${a.referenciaId}-${a.tipo}-${a.mensagem}`} a={a} />
+          ))}
+        </CardLista>
+      </div>
+    </section>
   );
 }

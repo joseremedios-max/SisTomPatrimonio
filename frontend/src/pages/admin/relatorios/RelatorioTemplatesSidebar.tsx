@@ -34,7 +34,7 @@ export function RelatorioTemplatesSidebar({
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5">
           <h2 className="inline-flex items-center gap-1.5 font-serif text-sm font-bold text-slate-900">
-            <IconAdminRelatorios size={16} className="text-[#0F2C3D]" />
+            <IconAdminRelatorios size={16} className="text-[#154348]" />
             <span>{isConsultor ? 'Minha Visão' : 'Templates Oficiais'}</span>
           </h2>
           {isAdmin && (
@@ -66,7 +66,7 @@ export function RelatorioTemplatesSidebar({
                     <button
                       type="button"
                       onClick={() => onExecutarTemplate(tpl.tipoConsulta)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#0F2C3D] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#173e55]"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#154348] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#1F5A60]"
                     >
                       <IconSincronizarPwa size={11} />
                       <span>Executar</span>

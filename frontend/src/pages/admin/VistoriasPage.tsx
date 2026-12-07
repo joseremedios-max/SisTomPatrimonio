@@ -7,6 +7,7 @@ import {
   IconSincronizarPwa,
 } from '../../components/icons/SipmaIcons';
 import { formatarPerfil } from '../../utils/formatters';
+import PageShell from '../PageShell';
 import { CriarOrdemServicoForm } from './vistorias/CriarOrdemServicoForm';
 import { LaudoFormularioPanel } from './vistorias/LaudoFormularioPanel';
 import { LaudoVisualizacaoPanel } from './vistorias/LaudoVisualizacaoPanel';
@@ -95,17 +96,11 @@ export const VistoriasPage: React.FC = () => {
   } = useVistoriasPage();
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
-      <div className="flex flex-wrap justify-between items-center gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            Vistorias Técnicas e Fiscalização
-          </h1>
-          <p className="text-sm text-gray-600">
-            Agendamento de ordens de serviço, delegação de campo, registro de patologias e laudos de conservação.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+    <PageShell
+      title="Vistorias"
+      subtitle="Ordens de serviço, equipes de campo, registro de patologias e laudos de conservação."
+      actions={
+        <>
           <button
             type="button"
             onClick={() => setOnline((prev) => !prev)}
@@ -129,9 +124,10 @@ export const VistoriasPage: React.FC = () => {
               <span>Enviar ({laudosOffline.length}) laudo(s) salvo(s) offline</span>
             </button>
           )}
-        </div>
-      </div>
-
+        </>
+      }
+    >
+      <div className="space-y-6">
       {mensagemOperacao && (
         <div
           role="status"
@@ -176,7 +172,7 @@ export const VistoriasPage: React.FC = () => {
         className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-700 flex flex-wrap items-center justify-between gap-2 shadow-sm"
       >
         <div className="flex flex-wrap items-center gap-1.5">
-          <IconCadeado size={14} className="text-[#0F2C3D]" />
+          <IconCadeado size={14} className="text-[#154348]" />
           <span className="font-bold text-slate-900">
             Perfil ativo: {formatarPerfil(usuario?.perfil)} ·
           </span>{' '}
@@ -360,6 +356,7 @@ export const VistoriasPage: React.FC = () => {
           )}
         </div>
       </div>
-    </div>
+      </div>
+    </PageShell>
   );
 };

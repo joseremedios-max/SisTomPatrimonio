@@ -25,7 +25,7 @@ export function NovoProcessoForm({
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div className="flex items-center gap-2">
-          <IconAdminWizard size={18} className="text-[#0F2C3D]" />
+          <IconAdminWizard size={18} className="text-[#154348]" />
           <h2 className="font-serif text-base font-bold text-slate-900">
             Registrar Nova Ação Judicial, Embargo ou Liminar (Padrão CNJ)
           </h2>

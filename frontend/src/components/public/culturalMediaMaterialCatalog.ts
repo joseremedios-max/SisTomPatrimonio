@@ -3,8 +3,8 @@ import type { MidiaCuratorialBem } from './culturalMediaTypes';
 export const MIDIA_ALCANTARA: MidiaCuratorialBem = {
   imagemCapa: '/mock-media/Casa_da_Câmara_e_Cadeia_Alcântara_MA.jpg',
   panorama360Url: '/mock-media/Conjunto Arquitetônico e Urbanístico de Alcântara360.jpg',
-  paletaGradiente: 'from-[#1E293B] via-[#334155] to-[#7C2D12]',
-  acentoCor: '#F59E0B',
+  paletaGradiente: 'from-[#232826] via-[#353A38] to-[#93432A]',
+  acentoCor: '#9C7A37',
   etiquetaCuradoria: 'Cidade-Monumento Nacional · Século XVII',
   periodoHistorico: '1648 — Ciclo Colonial Atlântico',
   duracaoVisitaVirtual: 'Tour 360º · 4 Estações Históricas',
@@ -98,8 +98,8 @@ export const MIDIA_ALCANTARA: MidiaCuratorialBem = {
 export const MIDIA_RUA_DO_GIZ: MidiaCuratorialBem = {
   imagemCapa: '/mock-media/Sobrado Colonial da Rua do Giz nº 214.jpg',
   panorama360Url: '/mock-media/Centro Histórico de São Luís360.jpg',
-  paletaGradiente: 'from-[#0B1F2E] via-[#133A54] to-[#1E293B]',
-  acentoCor: '#F59E0B',
+  paletaGradiente: 'from-[#131715] via-[#1F5A60] to-[#232826]',
+  acentoCor: '#9C7A37',
   etiquetaCuradoria: 'Arquitetura Civil Pombalina · Praia Grande',
   periodoHistorico: 'Século XIX — Centro Histórico de São Luís',
   duracaoVisitaVirtual: 'Tour 360º · Fachada Azulejada e Mirante',
@@ -159,8 +159,8 @@ export const MIDIA_RUA_DO_GIZ: MidiaCuratorialBem = {
 export const MIDIA_SAO_LUIS_PADRAO: MidiaCuratorialBem = {
   imagemCapa: '/mock-media/Centro Histórico de São Luís.jpg',
   panorama360Url: '/mock-media/Centro Histórico de São Luís360.jpg',
-  paletaGradiente: 'from-[#0B1F2E] via-[#133A54] to-[#065F46]',
-  acentoCor: '#F59E0B',
+  paletaGradiente: 'from-[#131715] via-[#1F5A60] to-[#355C39]',
+  acentoCor: '#9C7A37',
   etiquetaCuradoria: 'Patrimônio Mundial UNESCO · Conjunto Arquitetônico Colonial',
   periodoHistorico: 'Séculos XVIII e XIX · Praia Grande & Desterro',
   duracaoVisitaVirtual: 'Tour 360º · Rua Portugal, Trapiche e Azulejaria',

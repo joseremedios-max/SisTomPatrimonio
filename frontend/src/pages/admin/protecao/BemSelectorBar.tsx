@@ -24,7 +24,7 @@ export function BemSelectorBar({
           htmlFor="seletor-bem-protecao"
           className="inline-flex items-center gap-2 text-sm font-bold text-slate-900"
         >
-          <IconAzulejoColonial size={17} className="text-[#0F2C3D]" />
+          <IconAzulejoColonial size={17} className="text-[#154348]" />
           <span>Selecionar Bem Cultural para Instrução ou Consulta de Tombamento</span>
         </label>
         {bemSelecionado && (
@@ -48,7 +48,7 @@ export function BemSelectorBar({
       <div className="mt-2 flex flex-wrap gap-2">
         <select
           id="seletor-bem-protecao"
-          className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-[#0F2C3D] focus:bg-white focus:outline-none"
+          className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-[#154348] focus:bg-white focus:outline-none"
           value={bemId}
           onChange={(e) => onChangeBemId(e.target.value)}
         >

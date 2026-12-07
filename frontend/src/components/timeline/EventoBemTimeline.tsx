@@ -10,7 +10,7 @@ export const EventoBemTimeline: React.FC<EventoBemTimelineProps> = ({ eventos })
   return (
     <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
       <div className="flex items-center gap-2 border-b pb-2">
-        <IconRelogioHistorico size={18} className="text-[#0F2C3D]" />
+        <IconRelogioHistorico size={18} className="text-[#154348]" />
         <h3 className="text-lg font-bold text-slate-800">Linha do Tempo Cronológica do Bem</h3>
       </div>
       {eventos.length === 0 ? (

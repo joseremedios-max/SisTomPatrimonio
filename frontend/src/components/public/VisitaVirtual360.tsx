@@ -7,7 +7,7 @@ interface VisitaVirtual360Props {
   nomeBem: string;
   midia: MidiaCuratorialBem;
   simulandoRedeLenta?: boolean;
-  /** Caminho da imagem equirretangular 2:1 (padrão: /mock-media/teste-360.jpg) */
+  /** Caminho da imagem equirretangular 2:1 (padrão: panorama do Centro Histórico) */
   panoramaUrl?: string;
 }
 
@@ -90,80 +90,41 @@ export function VisitaVirtual360({
   if (!cenaAtual) return null;
 
   return (
-    <section
-      id="visita-360"
-      aria-label={`Visita Virtual 360 graus de ${nomeBem}`}
-      className="overflow-hidden rounded-3xl border border-slate-200 bg-[#071520] text-white shadow-xl"
-    >
-      {/* Barra de Topo do Visualizador WebGL 360º */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0B1F2E] px-6 py-4">
-        <div>
-          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-400">
-            <IconTour360 size={16} />
-            <span>Motor WebGL 360º Equirretangular · React Photo Sphere Viewer</span>
+    <section id="visita-360" aria-label={`Visita virtual 360 graus de ${nomeBem}`} className="mm-card">
+      <header className="mm-head">
+        <div className="mm-head-txt">
+          <span className="caps mm-kicker">
+            <IconTour360 size={14} />
+            Visita virtual 360°
           </span>
-          <h3 className="mt-0.5 font-serif text-xl font-bold text-white">{cenaAtual.titulo}</h3>
-          <p className="text-xs text-slate-300">{cenaAtual.subtitulo}</p>
+          <h3>{cenaAtual.titulo}</h3>
+          <p>{cenaAtual.subtitulo}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Alternador WebGL Esférico vs. Iframe Mapa */}
-          <div className="flex rounded-xl border border-white/15 bg-black/30 p-0.5">
+        <div className="mm-head-acoes">
+          <div className="mm-seg" role="group" aria-label="Modo de visualização">
             <button
               type="button"
               onClick={() => setModoVisualizador('esfera')}
               aria-pressed={modoVisualizador === 'esfera'}
-              className={`rounded-lg px-3 py-1 text-xs font-bold transition ${
-                modoVisualizador === 'esfera'
-                  ? 'bg-amber-400 text-slate-950'
-                  : 'text-slate-300 hover:text-white'
-              }`}
+              className={modoVisualizador === 'esfera' ? 'active' : ''}
             >
-              Esfera 3D WebGL
+              Panorama 360°
             </button>
             <button
               type="button"
               onClick={() => setModoVisualizador('streetview')}
               aria-pressed={modoVisualizador === 'streetview'}
-              className={`rounded-lg px-3 py-1 text-xs font-bold transition ${
-                modoVisualizador === 'streetview'
-                  ? 'bg-amber-400 text-slate-950'
-                  : 'text-slate-300 hover:text-white'
-              }`}
+              className={modoVisualizador === 'streetview' ? 'active' : ''}
             >
-              Iframe 360º / Mapa
+              Mapa panorâmico
             </button>
           </div>
 
-          {modoVisualizador === 'esfera' &&
-            midia.cenas360.length > 1 &&
-            midia.cenas360.map((c, idx) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => {
-                  setCenaIndex(idx);
-                  setHotspotAtivo(0);
-                  focarAnguloNoWebGL(c.anguloInicial, 50);
-                }}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  cenaIndex === idx
-                    ? 'bg-emerald-400 font-bold text-slate-950'
-                    : 'border border-white/20 bg-white/5 text-slate-200 hover:bg-white/10'
-                }`}
-              >
-                Estação {idx + 1}: {c.titulo.split(' ')[0]}
-              </button>
-            ))}
-
           {modoVisualizador === 'esfera' && (
-            <button
-              type="button"
-              onClick={handleFullscreenManual}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
-            >
-              <IconTelaCheia size={14} />
-              <span>Ecrã Inteiro (Fullscreen)</span>
+            <button type="button" onClick={handleFullscreenManual} className="mm-chip">
+              <IconTelaCheia size={13} />
+              <span>Tela cheia</span>
             </button>
           )}
 
@@ -171,43 +132,51 @@ export function VisitaVirtual360({
             <button
               type="button"
               onClick={tocarPaisagemSonora}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                audioAtivo
-                  ? 'bg-emerald-400 text-slate-950'
-                  : 'border border-amber-400/50 bg-amber-400/15 text-amber-300 hover:bg-amber-400/25'
-              }`}
+              className={`mm-chip ${audioAtivo ? 'active' : ''}`}
+              aria-pressed={audioAtivo}
             >
-              {audioAtivo ? 'Reproduzindo Ambiência...' : 'Sintetizar Ambiência'}
+              {audioAtivo ? 'Tocando vinheta…' : 'Vinheta sonora'}
             </button>
           )}
         </div>
-      </div>
+      </header>
 
-      {/* Container Principal WebGL (ReactPhotoSphereViewer) com Proteção de Scroll e Limites de Zoom */}
-      <div
-        data-testid="container-panorama-360"
-        style={{ touchAction: 'none' }}
-        className="relative h-[460px] w-full overflow-hidden bg-[#050E17] select-none"
-      >
+      {modoVisualizador === 'esfera' && midia.cenas360.length > 1 && (
+        <div className="v360-estacoes" role="group" aria-label="Estações do percurso">
+          {midia.cenas360.map((c, idx) => (
+            <button
+              key={c.id}
+              type="button"
+              title={c.titulo}
+              aria-pressed={cenaIndex === idx}
+              onClick={() => {
+                setCenaIndex(idx);
+                setHotspotAtivo(0);
+                focarAnguloNoWebGL(c.anguloInicial, 50);
+              }}
+              className={cenaIndex === idx ? 'active' : ''}
+            >
+              <span className="v360-estacao-num">{idx + 1}</span>
+              <span>{c.titulo}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Palco do panorama (ReactPhotoSphereViewer) com proteção de scroll e limites de zoom */}
+      <div data-testid="container-panorama-360" style={{ touchAction: 'none' }} className="v360-palco">
         {(simulandoRedeLenta || (!viewerPronto && modoVisualizador === 'esfera')) && (
-          <div
-            data-testid="skeleton-panorama-360"
-            className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center bg-slate-950/85 p-6 text-center animate-pulse"
-          >
-            <div className="h-10 w-10 animate-spin rounded-full border-2 border-amber-400 border-t-transparent" />
-            <p className="mt-3 font-serif text-sm font-bold text-amber-300">
-              Renderizando malha esférica WebGL 2:1 ({panoramaEfetivo})...
-            </p>
-            <p className="mt-1 text-xs text-slate-300">
-              Arraste com o rato ou dedo (touch) para girar em 360º e use o scroll para zoom controlado.
-            </p>
+          <div data-testid="skeleton-panorama-360" className="mm-carregando">
+            <span className="mm-spinner" aria-hidden="true" />
+            <strong>Carregando panorama 360°…</strong>
+            <span>Arraste para girar a vista e use a roda do mouse para aproximar.</span>
           </div>
         )}
 
         {modoVisualizador === 'streetview' ? (
           <iframe
             data-testid="iframe-360-embed"
-            title={`Mapa Panorâmico 360 de ${nomeBem}`}
+            title={`Mapa panorâmico 360 de ${nomeBem}`}
             src={midia.streetViewIframeUrl}
             loading="lazy"
             className="h-full w-full border-0"
@@ -225,17 +194,17 @@ export function VisitaVirtual360({
             maxFov={90}
             touchmoveTwoFingers={false}
             mousewheelCtrlKey={false}
-            caption={`${nomeBem} — ${cenaAtual.titulo} (SIP-MA · SECMA & IPHAN)`}
+            caption={`${nomeBem} — ${cenaAtual.titulo}`}
             navbar={['zoom', 'move', 'caption', 'fullscreen']}
             lang={{
-              zoom: 'Nível de Zoom',
-              zoomOut: 'Afastar (Zoom Out)',
-              zoomIn: 'Aproximar (Zoom In)',
+              zoom: 'Zoom',
+              zoomOut: 'Afastar',
+              zoomIn: 'Aproximar',
               moveUp: 'Olhar para cima',
               moveDown: 'Olhar para baixo',
               moveLeft: 'Girar à esquerda',
               moveRight: 'Girar à direita',
-              fullscreen: 'Ecrã inteiro (ESC para sair)',
+              fullscreen: 'Tela cheia (Esc para sair)',
             }}
             onReady={() => {
               setViewerPronto(true);
@@ -251,83 +220,60 @@ export function VisitaVirtual360({
           />
         )}
 
-        {/* HUD Flutuante Superior sobre o Canvas WebGL */}
         {modoVisualizador === 'esfera' && (
-          <div className="pointer-events-none absolute left-4 right-4 top-4 z-20 flex flex-wrap items-center justify-between gap-2">
-            <span
-              data-testid="indicador-azimute-360"
-              className="rounded-full border border-white/20 bg-black/60 px-3.5 py-1 font-mono text-xs text-amber-300 backdrop-blur-md"
-            >
-              Azimute WebGL: {angulo}º · Zoom: {zoomNivel}% · SIRGAS 2000
+          <div className="v360-hud">
+            <span data-testid="indicador-azimute-360" className="v360-pill mono">
+              Direção {angulo}° · Zoom {zoomNivel}%
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 py-1 text-xs text-slate-200 backdrop-blur-md">
-              <span>Arraste (Drag &amp; Pan) · Roda do rato para Zoom · Botão</span>
-              <IconTelaCheia size={13} className="text-amber-300" />
-              <span>para Ecrã Inteiro</span>
-            </span>
+            <span className="v360-pill">Arraste para girar · roda do mouse para zoom</span>
           </div>
         )}
       </div>
 
-      {/* Painel de Pontos de Interesse (Hotspots que rotacionam a câmera WebGL 3D) */}
-      <div className="border-t border-white/10 bg-[#091926] p-6">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
-            Pontos de Interesse na Esfera 360º (Clique para direcionar a câmara 3D)
-          </span>
-          <span className="font-mono text-[11px] text-slate-400">
-            Textura Equirretangular 2:1: {panoramaEfetivo}
-          </span>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-3">
+      {/* Pontos de interesse (giram a câmera até o ângulo do ponto) */}
+      <div className="v360-pois-wrap">
+        <div className="caps v360-pois-titulo">Pontos de interesse · clique para girar a câmera</div>
+        <div className="v360-pois">
           {cenaAtual.hotspots.map((h, idx) => {
             const ativo = hotspotAtivo === idx;
             return (
               <button
                 key={h.rotulo}
                 type="button"
+                aria-pressed={ativo}
                 onClick={() => {
                   setHotspotAtivo(idx);
                   focarAnguloNoWebGL(h.angulo, 65);
                 }}
-                className={`rounded-xl border p-4 text-left transition-all ${
-                  ativo
-                    ? 'border-amber-400 bg-white/10 shadow-[0_0_20px_rgba(251,191,36,0.2)]'
-                    : 'border-white/15 bg-black/25 hover:border-white/35 hover:bg-white/5'
-                }`}
+                className={`v360-poi ${ativo ? 'active' : ''}`}
               >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1 font-mono font-bold text-amber-400">
-                    <IconPinMapa size={13} />
-                    <span>Ponto {idx + 1} ({h.angulo}º)</span>
+                <span className="v360-poi-meta">
+                  <span className="mono">
+                    <IconPinMapa size={12} />
+                    Ponto {idx + 1} · {h.angulo}°
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded bg-white/10 px-2 py-0.5 text-[10px] text-white">
+                  <span className="v360-poi-estado">
                     {ativo ? (
-                      <span>Câmara Focada</span>
+                      'Em foco'
                     ) : (
                       <>
-                        <span>Girar Câmara 3D</span>
-                        <IconSetaDireita size={11} />
+                        Ver <IconSetaDireita size={11} />
                       </>
                     )}
                   </span>
-                </div>
-                <p className="mt-2 font-serif text-base font-bold text-white">{h.rotulo}</p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-300">{h.detalhe}</p>
+                </span>
+                <strong>{h.rotulo}</strong>
+                <span className="v360-poi-det">{h.detalhe}</span>
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Nota Curatorial da Cena */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#0B1F2E] px-6 py-4 text-xs text-slate-300">
+      <footer className="mm-foot">
         <p>{cenaAtual.descricaoCuratorial}</p>
-        {midia.legendaAudio && (
-          <span className="font-medium text-amber-300">{midia.legendaAudio}</span>
-        )}
-      </div>
+        {midia.legendaAudio && <span>{midia.legendaAudio}</span>}
+      </footer>
     </section>
   );
 }

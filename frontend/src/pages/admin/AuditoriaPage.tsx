@@ -117,8 +117,8 @@ export const AuditoriaPage: React.FC = () => {
 
   return (
     <PageShell
-      title="Registro de Auditoria (Append-Only)"
-      subtitle="Histórico cronológico imutável de alterações no acervo, processos de proteção e contas de usuários."
+      title="Auditoria"
+      subtitle="Histórico imutável (somente inclusão) das alterações no acervo, nos processos de proteção e nas contas de usuários."
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-slate-700 shadow-sm">
         <div className="flex items-center gap-3">
@@ -354,7 +354,7 @@ export const AuditoriaPage: React.FC = () => {
                       type="button"
                       onClick={() => setFiltroCorrelationId(log.correlationId || '')}
                       title="Agrupar todos os eventos deste Correlation ID"
-                      className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0F2C3D] hover:bg-amber-100"
+                      className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#154348] hover:bg-amber-100"
                     >
                       {log.correlationId ? `${String(log.correlationId).slice(0, 14)}` : '—'}
                     </button>

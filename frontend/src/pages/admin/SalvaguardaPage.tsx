@@ -13,8 +13,8 @@ export const SalvaguardaPage = () => {
 
   return (
     <PageShell
-      title="Planos de salvaguarda"
-      subtitle="Ações de fomento, transmissão de saberes, oficinas comunitárias e inventários participativos para bens de Patrimônio Imaterial."
+      title="Salvaguarda imaterial"
+      subtitle="Planos de salvaguarda: fomento, transmissão de saberes, oficinas comunitárias e inventários participativos do patrimônio imaterial."
     >
       {/* Banner da Matriz RBAC e Regra RN02 */}
       <SalvaguardaRbacBanner

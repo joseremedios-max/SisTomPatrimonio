@@ -65,8 +65,8 @@ export default function ConfiguracoesPage() {
 
   return (
     <PageShell
-      title="Configurações Globais do Sistema (ADMIN)"
-      subtitle="Parametrização de segurança OWASP, limites de armazenamento, ClamAV, rótulos institucionais e manutenção."
+      title="Configurações"
+      subtitle="Parâmetros de segurança, limites de armazenamento, antivírus (ClamAV), rótulos institucionais e manutenção."
     >
       {/* Barra de Governança Exclusiva ADMIN (Padrão Institucional Limpo) */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-slate-700 shadow-sm">
@@ -116,7 +116,7 @@ export default function ConfiguracoesPage() {
         {/* 1. Segurança e Sessão (OWASP) */}
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="inline-flex items-center gap-2 border-b border-slate-100 pb-2.5 font-serif text-base font-bold text-slate-900">
-            <IconCadeado size={17} className="text-[#0F2C3D]" />
+            <IconCadeado size={17} className="text-[#154348]" />
             <span>1. Segurança e Sessão (OWASP)</span>
           </h2>
 
@@ -202,7 +202,7 @@ export default function ConfiguracoesPage() {
         {/* 2. Gestão de Arquivos, Infraestrutura e Limites */}
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="inline-flex items-center gap-2 border-b border-slate-100 pb-2.5 font-serif text-base font-bold text-slate-900">
-            <IconUploadArquivo size={17} className="text-[#0F2C3D]" />
+            <IconUploadArquivo size={17} className="text-[#154348]" />
             <span>2. Arquivos, Infraestrutura e Limites</span>
           </h2>
 
@@ -266,7 +266,7 @@ export default function ConfiguracoesPage() {
         {/* 3. Parâmetros Institucionais, Ouvidoria e Modo de Manutenção */}
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
           <h2 className="inline-flex items-center gap-2 border-b border-slate-100 pb-2.5 font-serif text-base font-bold text-slate-900">
-            <IconAdminConfig size={17} className="text-[#0F2C3D]" />
+            <IconAdminConfig size={17} className="text-[#154348]" />
             <span>3. Parâmetros Institucionais, Ouvidoria e Modo de Manutenção</span>
           </h2>
 

@@ -188,8 +188,8 @@ export default function UsuariosPage() {
 
   return (
     <PageShell
-      title="Gestão de Usuários e Controle de Identidade (ADMIN)"
-      subtitle="Onboarding, delegação RBAC, segurança OWASP (Bcrypt/2FA) e revogação lógica com preservação histórica."
+      title="Usuários e permissões"
+      subtitle="Cadastro de contas, perfis de acesso, autenticação em dois fatores e desativação com histórico preservado."
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-slate-700 shadow-sm">
         <div className="flex items-center gap-3">
@@ -307,7 +307,7 @@ export default function UsuariosPage() {
                 </td>
                 <td className="p-3.5 font-mono text-slate-700">{usuario.email}</td>
                 <td className="p-3.5">
-                  <span className="rounded-full bg-[#0F2C3D]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#0F2C3D]">
+                  <span className="rounded-full bg-[#154348]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#154348]">
                     {usuario.perfil}
                   </span>
                 </td>

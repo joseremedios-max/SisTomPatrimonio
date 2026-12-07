@@ -51,7 +51,7 @@ export function UsuarioEdicaoModal({
       <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
           <h3 className="inline-flex items-center gap-2 font-serif text-base font-bold text-slate-900">
-            <IconEditar size={17} className="text-[#0F2C3D]" />
+            <IconEditar size={17} className="text-[#154348]" />
             <span>Editar Identidade &amp; Segurança</span>
           </h3>
           <button type="button" onClick={onClose} className="text-xs font-bold text-slate-500">
@@ -137,7 +137,7 @@ export function UsuarioEdicaoModal({
               <button
                 type="button"
                 onClick={() => onForcarRedefinicaoSenha(usuarioEdicao)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F2C3D] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#173f57]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#154348] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1F5A60]"
               >
                 <IconCadeado size={12} />
                 <span>Forçar Redefinição de Senha</span>

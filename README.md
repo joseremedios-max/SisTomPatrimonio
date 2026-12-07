@@ -38,12 +38,12 @@ Projetado para apoiar a gestão técnica da **SECMA** em alinhamento com os padr
 ### Inventário Vivo & Guardrails
 | Indicador | Valor Atual | Referência |
 | :--- | :--- | :--- |
-| **Arquivos monitorados (teto 450L)** | **354** arquivos · **0** violações (maior: `frontend/src/pages/admin/BemCulturalWizardPage.tsx` com 450L) | [REPO_CONTEXT.md](docs/generated/REPO_CONTEXT.md) |
+| **Arquivos monitorados (teto 450L)** | **406** arquivos · **0** violações (maior: `frontend/src/pages/admin/BemCulturalWizardPage.tsx` com 450L) | [REPO_CONTEXT.md](docs/generated/REPO_CONTEXT.md) |
 | **Controllers & Endpoints REST** | **19** controllers · **124** mapeamentos | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | **Services, Repositórios & Entidades** | **26** services · **17** repositórios · **19** entidades JPA | [BACKEND_INDEX.md](docs/generated/BACKEND_INDEX.md) |
 | **Migrations Flyway** | **3** scripts (`V1__estrutura_inicial_patrimonio_cultural.sql`, `V2__relatos_inconsistencia.sql`, `V3__tabelas_complementares_e_templates.sql`) | [REPO_CONTEXT.md](docs/generated/REPO_CONTEXT.md) |
-| **Frontend (`frontend/src/`)** | **172** arquivos · **28** rotas · 5 páginas públicas · 72 arquivos em `pages/admin/` | [FRONTEND_INDEX.md](docs/generated/FRONTEND_INDEX.md) |
-| **Suítes de Teste** | **33** arquivos de teste no backend · **5** suítes Vitest no frontend | `./scripts/verify.sh full` |
+| **Frontend (`frontend/src/`)** | **223** arquivos · **31** rotas · 21 páginas públicas · 74 arquivos em `pages/admin/` | [FRONTEND_INDEX.md](docs/generated/FRONTEND_INDEX.md) |
+| **Suítes de Teste** | **33** arquivos de teste no backend · **6** suítes Vitest no frontend | `./scripts/verify.sh full` |
 <!-- SIPMA:METRICS:END -->
 
 ---

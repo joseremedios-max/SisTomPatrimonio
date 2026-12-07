@@ -15,7 +15,7 @@ Para a visão Full-Stack e os guardrails globais, consulte o [README raiz](../RE
 <!-- GERADO AUTOMATICAMENTE por scripts/generate-context.mjs. NAO EDITE A MAO. -->
 - **Stack Detectada:** React **19.2.8** · TypeScript **6.0.2** · Vite **8.3.0** · Tailwind CSS **4.3.3** · React Router DOM **7.18.4**
 - **UI, Mapas & Dados:** TanStack React Query **5.104.2** · Leaflet **1.9.4** · Photo Sphere Viewer **6.2.3** · IndexedDB nativo (`src/utils/offlineDb.ts`)
-- **Qualidade & Código:** **172** arquivos em `src/` · **28** rotas · **5** suítes Vitest (**5.0.4**) · Oxlint (**1.81.0**)
+- **Qualidade & Código:** **223** arquivos em `src/` · **31** rotas · **6** suítes Vitest (**5.0.4**) · Oxlint (**1.81.0**)
 - **Inventário completo:** [docs/generated/FRONTEND_INDEX.md](../docs/generated/FRONTEND_INDEX.md)
 <!-- SIPMA:FRONTEND_METRICS:END -->
 
@@ -35,6 +35,9 @@ Para a visão Full-Stack e os guardrails globais, consulte o [README raiz](../RE
 | Rota | Componente | Acesso / Perfis |
 | :--- | :--- | :--- |
 | `/` | `HomeMapPage` | Publico |
+| `/mapa` | `MapaPublicoPage` | Publico |
+| `/mapa/sao-luis` | `SaoLuisPage` | Publico |
+| `/sobre` | `SobrePage` | Publico |
 | `/acervo` | `AcervoPublicoPage` | Publico |
 | `/acervo/material` | `CategoriaPublicaPage` | Publico |
 | `/acervo/imaterial` | `CategoriaPublicaPage` | Publico |

@@ -111,7 +111,7 @@ apontam para `unpkg.com` no `index.html`).
 O projeto pode ser entregue como um pacote `.zip` contendo apenas os arquivos necessários
 para executar o protótipo — **incluindo o `SIP-MA.exe`**, que é o que dispensa qualquer
 instalação na máquina de destino. Itens de desenvolvimento local, como `.git/`,
-`.claude/`, arquivos temporários e capturas de validação, ficam fora do pacote.
+arquivos temporários e capturas de validação, ficam fora do pacote.
 
 Para executar no computador da apresentação: extrair o `.zip` (extrair de verdade, não
 abrir o zip por cima) e dar duplo-clique em `SIP-MA.exe`. Nada precisa ser instalado —

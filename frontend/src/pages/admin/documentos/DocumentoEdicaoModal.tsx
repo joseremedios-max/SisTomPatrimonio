@@ -28,7 +28,7 @@ export function DocumentoEdicaoModal({
       <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
           <h3 className="inline-flex items-center gap-2 font-serif text-base font-bold text-slate-900">
-            <IconEditar size={17} className="text-[#0F2C3D]" />
+            <IconEditar size={17} className="text-[#154348]" />
             <span>Editar Metadados do Documento</span>
           </h3>
           <button

@@ -190,8 +190,8 @@ export default function BensPage() {
 
   return (
     <PageShell
-      title="Acervo cultural"
-      subtitle="Gestão integrada do inventário estadual: cadastre novos bens em 10 etapas, retome rascunhos salvos e publique fichas no portal cidadão."
+      title="Bens culturais"
+      subtitle="Inventário estadual: cadastre bens em 10 etapas, retome rascunhos salvos e publique fichas no portal público."
     >
       {erro && (
         <div
@@ -243,7 +243,7 @@ export default function BensPage() {
           <div className="flex items-center gap-2">
             <Link
               to="/admin/bens/novo"
-              className="rounded-lg bg-[#0F2C3D] px-3 py-1.5 font-bold text-white hover:bg-emerald-900"
+              className="rounded-lg bg-[#154348] px-3 py-1.5 font-bold text-white hover:bg-emerald-900"
             >
               Retomar Rascunho (Wizard 10 Etapas)
             </Link>
@@ -271,7 +271,7 @@ export default function BensPage() {
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Filtrar por código ou nome do bem cultural..."
               aria-label="Filtrar por código ou nome do bem cultural"
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 focus:border-[#0F2C3D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 focus:border-[#154348] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
             />
           </div>
 
@@ -281,7 +281,7 @@ export default function BensPage() {
               value={naturezaFiltro}
               onChange={(e) => setNaturezaFiltro(e.target.value)}
               aria-label="Filtrar por natureza do bem"
-              className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-[#0F2C3D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-[#154348] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
             >
               <option value="">Todas as naturezas</option>
               <option value="MATERIAL_EDIFICADO">Material Edificado</option>
@@ -293,7 +293,7 @@ export default function BensPage() {
               value={statusFiltro}
               onChange={(e) => setStatusFiltro(e.target.value)}
               aria-label="Filtrar por status do cadastro"
-              className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-[#0F2C3D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-[#154348] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
             >
               <option value="">Todos os status</option>
               <option value="EM_PREENCHIMENTO">Em preenchimento (Rascunho sincronizado)</option>
@@ -312,7 +312,7 @@ export default function BensPage() {
                   type="checkbox"
                   checked={incluirExcluidos}
                   onChange={(e) => setIncluirExcluidos(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-slate-300 text-[#0F2C3D]"
+                  className="h-3.5 w-3.5 rounded border-slate-300 text-[#154348]"
                 />
                 <span>Exibir Soft Delete (ADMIN)</span>
               </label>
@@ -323,7 +323,7 @@ export default function BensPage() {
         {podeCadastrarOuEditar ? (
           <Link
             to="/admin/bens/novo"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F2C3D] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-emerald-900"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#154348] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-emerald-900"
           >
             <IconAdminWizard size={16} className="text-amber-300" />
             <span>Novo Cadastro (Wizard 10 Etapas)</span>

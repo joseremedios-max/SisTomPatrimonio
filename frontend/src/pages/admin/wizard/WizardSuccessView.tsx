@@ -24,7 +24,7 @@ export function WizardSuccessView({
       <div className="flex flex-wrap justify-center gap-3 pt-2">
         <Link
           to="/admin/bens"
-          className="rounded bg-[#0F2C3D] px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+          className="rounded bg-[#154348] px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
         >
           Voltar para o Acervo Cultural
         </Link>
