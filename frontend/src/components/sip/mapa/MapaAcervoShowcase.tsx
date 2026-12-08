@@ -27,9 +27,11 @@ export function MapaAcervoShowcase({ bens, className = '', stats = [] }: Showcas
           bare
           showChrome={false}
           showNeighbors={false}
-          renderPins={(k) => (
+          renderPins={(k, upx, regiao) => (
             <PinosAgrupados
               k={k}
+              upx={upx}
+              regiao={regiao}
               ancoras={ancoras}
               destaques={[hover?.id]}
               onHover={setHover}

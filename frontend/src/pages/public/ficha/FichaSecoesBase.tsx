@@ -175,11 +175,7 @@ export function SecaoLocalizacao({ bem, num }: Props) {
             showCompass={false}
             showScale={false}
             hideAttrib
-            renderPins={(k) =>
-              pin ? (
-                <MapPin x={pin.x} y={pin.y} emblema={meta.emblema} tinta={meta.tinta} rotulo={bem.nome} size={1.2 * k} active />
-              ) : null
-            }
+            renderPins={() => (pin ? <MapPin x={pin.x} y={pin.y} emblema={meta.emblema} tinta={meta.tinta} rotulo={bem.nome} raioPx={11} active /> : null)}
           />
         </div>
       </div>

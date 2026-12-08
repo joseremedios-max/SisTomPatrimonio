@@ -5,8 +5,9 @@ import { obterMidiaCuratorial } from '../../../components/public/culturalMedia';
 import { Icon } from '../../../components/sip/Icon';
 import { primeiroTrecho, rotaFicha, tipologiaCurta } from '../../../components/sip/acervo/bemFormat';
 import { MapaMaranhao } from '../../../components/sip/mapa/MapaMaranhao';
-import { MapPin } from '../../../components/sip/mapa/MapPin';
-import { posicionarPins } from '../../../components/sip/mapa/pinsDoAcervo';
+import { PinMiniIcon } from '../../../components/sip/mapa/MapPin';
+import { PinosAgrupados } from '../../../components/sip/mapa/PinosAgrupados';
+import { ancorarBens } from '../../../components/sip/mapa/pinsDoAcervo';
 import { NATUREZA_META } from '../../../components/sip/natureza';
 
 const META = NATUREZA_META.ARQUEOLOGICO;
@@ -14,7 +15,7 @@ const META = NATUREZA_META.ARQUEOLOGICO;
 /** Lista de sítios + mapa fixo (protótipo · ArqueoScreen). */
 export function ArqueologicoLista({ bens }: { bens: BemCulturalPublicoDTO[] }) {
   const navigate = useNavigate();
-  const pins = useMemo(() => posicionarPins(bens), [bens]);
+  const ancoras = useMemo(() => ancorarBens(bens), [bens]);
 
   return (
     <>
@@ -77,29 +78,13 @@ export function ArqueologicoLista({ bens }: { bens: BemCulturalPublicoDTO[] }) {
             showNeighbors={false}
             showCompass={false}
             showScale={false}
-            renderPins={(k) =>
-              pins.map(({ bem, x, y }) => (
-                <MapPin
-                  key={bem.id}
-                  x={x}
-                  y={y}
-                  emblema={META.emblema}
-                  tinta={META.tinta}
-                  rotulo={`${bem.nome} — ${bem.municipioNome || 'Maranhão'}`}
-                  size={1.1 * k}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    navigate(rotaFicha(bem));
-                  }}
-                />
-              ))
-            }
+            renderPins={(k, upx, regiao) => <PinosAgrupados k={k} upx={upx} regiao={regiao} ancoras={ancoras} raio={11} onPin={(bem) => navigate(rotaFicha(bem))} />}
           />
           <div className="arq-map-legend">
             <div className="caps">Sítios arqueológicos</div>
             <div className="items">
               <span>
-                <span className="dot" style={{ background: 'var(--clay)', boxShadow: '0 0 0 2px rgba(147,67,42,0.18)' }} />
+                <PinMiniIcon emblema={META.emblema} tinta={META.tinta} size={18} />
                 Referência pública generalizada
               </span>
             </div>

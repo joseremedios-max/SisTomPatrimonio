@@ -7,7 +7,20 @@ export interface VistaMapa {
   y: number;
 }
 
-export const ZOOM_MAX = 6;
+/** Tamanho do mapa na tela (px). */
+export interface Tamanho {
+  w: number;
+  h: number;
+}
+
+export interface CaixaMapa {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+export const ZOOM_MAX = 12;
 export const VISTA_INICIAL: VistaMapa = { zoom: 1, x: VB_W / 2, y: VB_H / 2 };
 
 const limitar = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -44,4 +57,20 @@ export function zoomNoPonto(v: VistaMapa, novoZoom: number, fx: number, fy: numb
   const nx = px - (0.5 + (fx - 0.5) * escalaX) * nvw + nvw / 2;
   const ny = py - (0.5 + (fy - 0.5) * escalaY) * nvh + nvh / 2;
   return limitarVista({ zoom, x: nx, y: ny });
+}
+
+/** Unidades do viewBox por pixel de tela; sem medida, estima um mapa de 600 px de altura. */
+export const unidadesPorPixel = (zoom: number, t: Tamanho | null) =>
+  t && t.w > 0 && t.h > 0 ? Math.max(VB_W / t.w, VB_H / t.h) / zoom : VB_H / 600 / zoom;
+
+/**
+ * Área realmente visível (o "meet" do preserveAspectRatio acrescenta faixas ao
+ * viewBox), ampliada por `margem` vistas inteiras para cada lado.
+ */
+export function caixaVisivel(v: VistaMapa, t: Tamanho | null, margem = 0): CaixaMapa {
+  const upx = unidadesPorPixel(v.zoom, t);
+  const medido = t && t.w > 0 && t.h > 0;
+  const meiaL = ((medido ? t.w * upx : VB_W / v.zoom) / 2) * (1 + 2 * margem);
+  const meiaA = ((medido ? t.h * upx : VB_H / v.zoom) / 2) * (1 + 2 * margem);
+  return { x0: v.x - meiaL, y0: v.y - meiaA, x1: v.x + meiaL, y1: v.y + meiaA };
 }

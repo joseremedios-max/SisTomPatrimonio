@@ -1,35 +1,42 @@
+import { useState } from 'react';
 import { MapaMaranhao } from '../../../components/sip/mapa/MapaMaranhao';
+import { ClusterMiniIcon } from '../../../components/sip/mapa/MapCluster';
 import { PinMiniIcon } from '../../../components/sip/mapa/MapPin';
 import { PinosAgrupados } from '../../../components/sip/mapa/PinosAgrupados';
 import { PreviaBem } from '../../../components/sip/mapa/PreviaBem';
+import { VISTA_INICIAL, type VistaMapa } from '../../../components/sip/mapa/vistaMapa';
 import { NATUREZAS, NATUREZA_META } from '../../../components/sip/natureza';
 import type { EstadoAtlas } from './useAtlas';
 
 /** Área do mapa do atlas: carta do Maranhão, marcadores agrupados e sobreposições. */
 export function AtlasPalco({ atlas, carregando }: { atlas: EstadoAtlas; carregando: boolean }) {
-  const { vista, camadas, ancoras, selecionado, hover } = atlas;
-  const escala = vista.zoom < 1.05 ? 'Escala estadual' : vista.zoom < 2.8 ? 'Escala regional' : 'Escala municipal';
+  const { camadas, ancoras, selecionado, hover, cameraRef } = atlas;
+  // Vista assentada (fim de gesto ou voo): só o palco renderiza de novo, não o painel.
+  const [vista, setVista] = useState<VistaMapa>(VISTA_INICIAL);
+  const escala = vista.zoom < 1.5 ? 'Escala estadual' : vista.zoom < 3.5 ? 'Escala regional' : 'Escala municipal';
 
   return (
     <div className="atlas-stage">
       <div className="atlas-map">
         <MapaMaranhao
-          bare
-          escuro
           interactive
           showGraticule
-          showCompass={false}
+          showMunicipalities
           showLabels={camadas.nomes}
           showCities={camadas.cidades}
-          view={vista}
-          onViewChange={atlas.mudarVista}
+          ref={cameraRef}
+          onViewChange={setVista}
           onBackgroundClick={() => atlas.selecionar(null)}
-          renderPins={(k) => (
+          renderPins={(k, upx, regiao) => (
             <PinosAgrupados
               k={k}
+              upx={upx}
+              regiao={regiao}
               ancoras={ancoras}
-              escala={1.3}
-              destaques={[selecionado?.id, hover?.id]}
+              raio={12}
+              nomes
+              selecionadoId={selecionado?.id}
+              destaques={[hover?.id]}
               onHover={atlas.setHover}
               onPin={atlas.selecionar}
               onGrupo={atlas.abrirGrupo}
@@ -42,7 +49,7 @@ export function AtlasPalco({ atlas, carregando }: { atlas: EstadoAtlas; carregan
         <span>{escala}</span>
         <b>{vista.zoom.toFixed(1)}×</b>
         {vista.zoom > 1.05 && (
-          <button type="button" onClick={atlas.enquadrar}>
+          <button type="button" onClick={() => atlas.enquadrar()}>
             Ver estado inteiro
           </button>
         )}
@@ -58,17 +65,12 @@ export function AtlasPalco({ atlas, carregando }: { atlas: EstadoAtlas; carregan
           </span>
         ))}
         <span>
-          <svg width="20" height="20" viewBox="-2.4 -2.4 4.8 4.8" aria-hidden="true">
-            <circle r="2.05" fill="#F2E6C6" stroke="#C9A24B" strokeWidth="0.34" />
-            <text y="0.62" textAnchor="middle" fontSize="1.75" fontFamily="var(--font-display)" fill="#1E2420">
-              3
-            </text>
-          </svg>
-          Bens agrupados
+          <ClusterMiniIcon size={20} />
+          Bens próximos (clique para aproximar)
         </span>
       </div>
 
-      <p className="atlas-hint">Role para aproximar · arraste para mover · clique num agrupamento para abri-lo</p>
+      <p className="atlas-hint">Role para aproximar · arraste para mover · clique num número para ver os bens</p>
 
       {carregando && (
         <div className="atlas-loading" role="status">

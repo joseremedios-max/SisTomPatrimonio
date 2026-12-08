@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { BemCulturalPublicoDTO } from '../../../types/dtos';
 import { Icon } from '../../../components/sip/Icon';
 import { MapaMaranhao } from '../../../components/sip/mapa/MapaMaranhao';
+import { PinMiniIcon } from '../../../components/sip/mapa/MapPin';
 import { PinosAgrupados } from '../../../components/sip/mapa/PinosAgrupados';
 import { ancorarBens, indicadoresDoAcervo } from '../../../components/sip/mapa/pinsDoAcervo';
 import { NATUREZAS, NATUREZA_META, metaNatureza } from '../../../components/sip/natureza';
@@ -22,11 +23,11 @@ export function HomeIndicadores({ bens }: { bens: BemCulturalPublicoDTO[] }) {
   return (
     <section style={{ background: 'var(--paper)', borderBottom: '1px solid var(--line)' }}>
       <div style={{ maxWidth: 1320, margin: '0 auto', padding: '0 32px' }}>
-        <div className="grid grid-cols-2 md:grid-cols-5">
+        <div className="revelar-grupo grid grid-cols-2 md:grid-cols-5">
           {itens.map(([k, v, d, destaque], i) => (
             <div key={k} style={{ padding: '26px 24px', borderRight: i < 4 ? '1px solid var(--line-soft)' : 0 }}>
-              <div className="caps">{k}</div>
-              <div className="display" style={{ fontSize: 36, marginTop: 6, color: destaque ? 'var(--clay)' : 'var(--ink)' }}>{v}</div>
+              <div className="caps" style={{ minHeight: '2.7em' }}>{k}</div>
+              <div className="display" style={{ fontSize: 36, marginTop: 2, color: destaque ? 'var(--clay)' : 'var(--ink)' }}>{v}</div>
               <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-3)', marginTop: 4, letterSpacing: '0.04em' }}>{d}</div>
             </div>
           ))}
@@ -44,7 +45,7 @@ export function HomeObjetivo() {
   ];
   return (
     <section>
-      <div style={SECAO} className="grid gap-12 lg:grid-cols-[0.9fr_1.6fr] lg:gap-20">
+      <div style={SECAO} className="revelar grid gap-12 lg:grid-cols-[0.9fr_1.6fr] lg:gap-20">
         <div>
           <div className="caps">§ 01 — Objetivo</div>
           <h2 className="display" style={{ fontSize: 44, margin: '14px 0 0', lineHeight: 1.1 }}>Integrar o que existe disperso.</h2>
@@ -56,7 +57,7 @@ export function HomeObjetivo() {
             <strong>Sistema Integrado de Informações Patrimoniais</strong> reúne essas fontes em uma plataforma única,
             georreferenciada e auditável.
           </p>
-          <p>
+          <p style={{ margin: '16px 0 0' }}>
             O sistema é mantido pela <strong>Secretaria de Estado da Cultura</strong> em cooperação com o IPHAN-MA. A
             consulta é pública e gratuita; a gestão é realizada por técnicos credenciados.
           </p>
@@ -88,14 +89,14 @@ export function HomeCategorias({ bens }: { bens: BemCulturalPublicoDTO[] }) {
   return (
     <section style={{ background: 'var(--paper-2)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
       <div style={SECAO}>
-        <div className="between" style={{ alignItems: 'end', marginBottom: 36, gap: 16, flexWrap: 'wrap' }}>
+        <div className="between revelar" style={{ alignItems: 'end', marginBottom: 36, gap: 16, flexWrap: 'wrap' }}>
           <div>
             <div className="caps">§ 02 — Categorias do acervo</div>
             <h2 className="display" style={{ fontSize: 44, margin: '12px 0 0', lineHeight: 1.1 }}>O que está catalogado.</h2>
           </div>
           <Link to="/acervo" className="btn">Ver todos os bens <Icon name="arrow" size={13} /></Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="revelar-grupo grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cats.map((c) => (
             <Link key={c.code} to={c.to} className="card hover" style={{ overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
               <div style={{ position: 'relative', aspectRatio: '4/3', overflow: 'hidden', background: '#1a1a1a', borderBottom: '1px solid var(--line)' }}>
@@ -123,7 +124,7 @@ export function HomeMapaCta({ bens }: { bens: BemCulturalPublicoDTO[] }) {
   const ancoras = ancorarBens(bens);
   return (
     <section>
-      <div style={SECAO} className="grid items-stretch gap-14 lg:grid-cols-[1fr_1.2fr]">
+      <div style={SECAO} className="revelar grid items-stretch gap-14 lg:grid-cols-[1fr_1.2fr]">
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           <div className="caps">§ 03 — Mapa interativo</div>
           <h2 className="display" style={{ fontSize: 50, margin: '14px 0 18px', lineHeight: 1.05 }}>Navegue pelo território.</h2>
@@ -136,8 +137,8 @@ export function HomeMapaCta({ bens }: { bens: BemCulturalPublicoDTO[] }) {
           </div>
           <div className="grid grid-cols-3 gap-3" style={{ marginTop: 36, padding: 16, background: 'var(--paper)', border: '1px solid var(--line)', borderRadius: 'var(--radius)' }}>
             {NATUREZAS.map((n) => (
-              <div key={n} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ width: 10, height: 10, borderRadius: 10, background: NATUREZA_META[n].cor }} />
+              <div key={n} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <PinMiniIcon emblema={NATUREZA_META[n].emblema} tinta={NATUREZA_META[n].tinta} size={22} />
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-3)', lineHeight: 1.3 }}>
                   {NATUREZA_META[n].label}
                 </span>
@@ -148,7 +149,7 @@ export function HomeMapaCta({ bens }: { bens: BemCulturalPublicoDTO[] }) {
         <div style={{ position: 'relative', borderRadius: 'var(--radius-lg)', overflow: 'hidden', border: '1px solid var(--line)', boxShadow: 'var(--shadow-md)', aspectRatio: '5/4' }}>
           <MapaMaranhao
             showChrome={false}
-            renderPins={(k) => <PinosAgrupados k={k} ancoras={ancoras} escala={1} />}
+            renderPins={(k, upx, regiao) => <PinosAgrupados k={k} upx={upx} regiao={regiao} ancoras={ancoras} raio={10} />}
           />
         </div>
       </div>
@@ -164,7 +165,7 @@ export function HomeDestaque({ bem }: { bem?: BemCulturalPublicoDTO }) {
     <section style={{ background: 'var(--paper)', borderTop: '1px solid var(--line)' }}>
       <div style={SECAO}>
         <div className="caps" style={{ marginBottom: 14 }}>§ 04 — Destaque do acervo</div>
-        <div className="grid items-stretch gap-14 lg:grid-cols-[1.1fr_1fr]">
+        <div className="revelar grid items-stretch gap-14 lg:grid-cols-[1.1fr_1fr]">
           <div className="ph-img has-photo" style={{ aspectRatio: '4/3', borderRadius: 'var(--radius)' }}>
             <img className="ph-photo" src={midia.imagemCapa} alt={bem.nome} loading="lazy" />
           </div>

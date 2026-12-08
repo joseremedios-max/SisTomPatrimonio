@@ -1,103 +1,157 @@
+import { memo } from 'react';
+import { FATIAS_COSTA, FATIAS_REGIONAIS, FATIAS_VIZINHAS } from './geometriaCarta';
 import { GRATICULA, LENCOIS, MA_OUTLINE, RIOS, UF_VIZINHAS } from './maranhaoGeo';
+import { REGIOES } from './regioesGeo';
 
-/** Extensão das camadas de fundo: cobre as faixas laterais do letterbox em telas largas ou altas. */
-const FUNDO = { x: -130, y: -70, w: 350, h: 235 };
+/** Extensão da retícula: cobre as faixas laterais do letterbox em telas largas ou altas. */
+const FUNDO = { x: -130, y: -70, width: 350, height: 235 };
+
+/** Cor lisa do mar (fundo CSS do .map-wrap): as linhas d'água são "apagadas" com ela por dentro. */
+const MAR = '#C3D6D2';
+/** Linhas d'água ao longo da costa: distância (px) e opacidade de cada uma. */
+const ONDAS: [number, number][] = [
+  [25, 0.16],
+  [18, 0.24],
+  [11.5, 0.34],
+  [5.5, 0.46],
+];
+
+interface CartaProps {
+  /** Prefixo único dos ids de <defs> desta instância. */
+  uid: string;
+  bare: boolean;
+  vizinhos: boolean;
+  graticula: boolean;
+  /** Aquarela das mesorregiões e divisas regionais. */
+  regioes: boolean;
+  /** Divisas municipais (atlas), já projetadas e fatiadas. */
+  divisasMunicipais?: string[] | null;
+}
 
 /**
- * Camadas fixas da carta do Maranhão: oceano, UFs vizinhas, território (malha
- * IBGE), dunas dos Lençóis, rios de divisa e retícula geográfica. Rótulos e
- * pinos ficam por cima, no MapaMaranhao.
+ * Espessura em pixels de tela na escala em que a camada foi desenhada (--upx da
+ * própria camada, ver camadaCongelada.ts). Faz o papel de vector-effect:
+ * non-scaling-stroke sem obrigar o navegador a repintar a camada a cada quadro
+ * em que o compositor a escala.
  */
-export function CartaMaranhao({
-  bare,
-  escuro = false,
-  vizinhos = true,
-  graticula = false,
-}: {
-  bare: boolean;
-  escuro?: boolean;
-  vizinhos?: boolean;
-  graticula?: boolean;
-}) {
-  const terraVizinha = escuro ? '#34372E' : '#E4DAB9';
-  const divisaVizinha = escuro ? 'rgba(232,224,198,0.26)' : 'rgba(120,106,70,0.42)';
-  const corRio = escuro ? '#7FB3B4' : '#3B6A6F';
-  const corReticula = escuro ? 'rgba(150,172,160,0.2)' : 'rgba(58,48,28,0.1)';
+const px = (n: number) => `calc(var(--upx, 0.1) * ${n}px)`;
+const tracos = (...ns: number[]) => ns.map(px).join(' ');
+
+/** Desenha as fatias de uma linha longa (ver geometriaCarta.ts) com o estilo herdado do grupo. */
+const fatias = (lista: string[]) => lista.map((d, i) => <path key={i} d={d} />);
+
+/** Linhas d'água ao longo do litoral: faixa na cor da tinta, apagada por dentro com a cor do mar. */
+function OndasCosta() {
+  return (
+    <g className="carta-ondas" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {ONDAS.map(([dist, opac]) => (
+        <g key={dist}>
+          <g stroke="#2F6469" strokeOpacity={opac} style={{ strokeWidth: px(dist * 2 + 1) }}>
+            {fatias(FATIAS_COSTA)}
+          </g>
+          <g stroke={MAR} style={{ strokeWidth: px(dist * 2 - 1) }}>
+            {fatias(FATIAS_COSTA)}
+          </g>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/**
+ * Camadas fixas da carta do Maranhão, em estilo de atlas antigo: linhas
+ * d'água, UFs vizinhas, território (malha IBGE) aquarelado por mesorregião,
+ * dunas dos Lençóis, divisas, rios e retícula. O mar, a vinheta e o grão do
+ * papel são CSS (map.css); rótulos e marcadores ficam em outra camada SVG.
+ * Nada aqui depende da vista: a câmera (cameraMapa.ts) só a redesenha quando
+ * o movimento assenta, sem refazer este React.
+ */
+function CartaMaranhaoBase({ uid, bare, vizinhos, graticula, regioes, divisasMunicipais }: CartaProps) {
+  const id = (nome: string) => `${uid}-${nome}`;
+  const url = (nome: string) => `url(#${id(nome)})`;
 
   return (
     <>
       <defs>
-        <pattern id="sip-ocean-fine" patternUnits="userSpaceOnUse" width="1.4" height="1.4">
-          <rect width="1.4" height="1.4" fill="rgba(31,74,78,0.022)" />
-          <circle cx="0.7" cy="0.7" r="0.08" fill="rgba(31,74,78,0.11)" />
-        </pattern>
-        <radialGradient id="sip-ocean-deep" cx="0.5" cy="0.3" r="0.7">
-          <stop offset="0%" stopColor="#CCD7D1" />
-          <stop offset="60%" stopColor="#B4C4BE" />
-          <stop offset="100%" stopColor="#9DB0AA" />
-        </radialGradient>
-        <pattern id="sip-land-tex" patternUnits="userSpaceOnUse" width="2.2" height="2.2">
-          <circle cx="1.1" cy="1.1" r="0.16" fill="rgba(109,104,80,0.08)" />
-        </pattern>
-        <pattern id="sip-dunas" patternUnits="userSpaceOnUse" width="0.7" height="0.42">
-          <path d="M 0,0.3 Q 0.175,0.14 0.35,0.3 T 0.7,0.3" fill="none" stroke="rgba(168,128,52,0.38)" strokeWidth="0.05" />
-        </pattern>
-        <linearGradient id="sip-land-fill" x1="0.15" y1="0" x2="0.6" y2="1">
-          <stop offset="0%" stopColor="#FCF5E0" />
-          <stop offset="46%" stopColor="#F3E8C4" />
-          <stop offset="100%" stopColor="#E7DAAF" />
+        <linearGradient id={id('terra')} x1="0.15" y1="0" x2="0.6" y2="1">
+          <stop offset="0%" stopColor="#FBF4DE" />
+          <stop offset="100%" stopColor="#F1E5C3" />
         </linearGradient>
-        <radialGradient id="sip-land-glow" cx="0.5" cy="0.30" r="0.9">
-          <stop offset="0%" stopColor="rgba(255,251,236,0.72)" />
-          <stop offset="100%" stopColor="rgba(255,251,236,0)" />
+        <radialGradient id={id('relevo')} gradientUnits="userSpaceOnUse" cx="37.8" cy="30.4" r="88">
+          <stop offset="55%" stopColor="rgba(96,74,32,0)" />
+          <stop offset="100%" stopColor="rgba(96,74,32,0.12)" />
         </radialGradient>
-        <radialGradient id="sip-land-relief" cx="0.40" cy="0.30" r="0.98">
-          <stop offset="52%" stopColor="rgba(96,74,32,0)" />
-          <stop offset="100%" stopColor="rgba(96,74,32,0.16)" />
-        </radialGradient>
-        <filter id="sip-ma-shadow" x="-15%" y="-15%" width="130%" height="130%">
-          <feDropShadow dx="0.15" dy="0.95" stdDeviation="0.95" floodColor="#241B0C" floodOpacity={escuro ? 0.6 : 0.3} />
+        {bare && (
+          <pattern id={id('papel')} patternUnits="userSpaceOnUse" width="2.2" height="2.2">
+            <circle cx="1.1" cy="1.1" r="0.14" fill="rgba(109,94,60,0.07)" />
+          </pattern>
+        )}
+        <pattern id={id('dunas')} patternUnits="userSpaceOnUse" width="0.7" height="0.42">
+          <path d="M 0,0.3 Q 0.175,0.14 0.35,0.3 T 0.7,0.3" fill="none" stroke="rgba(168,128,52,0.42)" strokeWidth="0.05" />
+        </pattern>
+        <filter id={id('sombra')} x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="0.15" dy="0.9" stdDeviation="0.9" floodColor="#241B0C" floodOpacity="0.28" />
         </filter>
-        <clipPath id="sip-ma-clip">
+        <clipPath id={id('ma')}>
           <path d={MA_OUTLINE} clipRule="evenodd" />
         </clipPath>
+        {regioes &&
+          REGIOES.map((r) => (
+            <clipPath key={r.id} id={id(`reg-${r.id}`)}>
+              <path d={r.d} clipRule="evenodd" />
+            </clipPath>
+          ))}
         {RIOS.map((r) => (
-          <path key={r.id} id={r.id} d={r.dRotulo} />
+          <path key={r.id} id={id(r.id)} d={r.dRotulo} />
         ))}
       </defs>
 
-      {!bare && <rect {...FUNDO} fill="url(#sip-ocean-deep)" />}
-      {!bare && <rect {...FUNDO} fill="url(#sip-ocean-fine)" />}
+      {!bare && <OndasCosta />}
 
       {vizinhos && (
         <g>
           {/* O traço da cor da terra fecha as frestas entre a malha simplificada dos vizinhos e a do MA. */}
-          <g fill={terraVizinha} stroke={terraVizinha} strokeWidth="0.25" strokeLinejoin="round">
+          <g fill="#E6DEC6" stroke="#E6DEC6" strokeWidth="0.25" strokeLinejoin="round">
             {UF_VIZINHAS.map((v) => (
               <path key={v.uf} d={v.d} fillRule="evenodd" />
             ))}
           </g>
-          <g fill="none" stroke={divisaVizinha} strokeWidth="0.8" strokeDasharray="4 3" vectorEffect="non-scaling-stroke">
-            {UF_VIZINHAS.map((v) => (
-              <path key={v.uf} d={v.d} vectorEffect="non-scaling-stroke" />
-            ))}
+          <g fill="none" stroke="rgba(112,94,58,0.55)" strokeLinecap="round" style={{ strokeWidth: px(1), strokeDasharray: tracos(1, 3) }}>
+            {fatias(FATIAS_VIZINHAS)}
           </g>
         </g>
       )}
 
       {/* Sombra só no estado recortado; com os vizinhos desenhados ela viraria uma faixa escura na divisa. */}
-      <path d={MA_OUTLINE} fillRule="evenodd" fill="url(#sip-land-fill)" filter={vizinhos ? undefined : 'url(#sip-ma-shadow)'} />
-      <g clipPath="url(#sip-ma-clip)">
-        <rect {...FUNDO} fill="url(#sip-land-tex)" />
-        <rect x="0" y="0" width="90" height="95" fill="url(#sip-land-glow)" />
-        <rect x="0" y="0" width="90" height="95" fill="url(#sip-land-relief)" />
+      <path d={MA_OUTLINE} fillRule="evenodd" fill={url('terra')} filter={vizinhos ? undefined : url('sombra')} />
+      <path d={MA_OUTLINE} fillRule="evenodd" fill={url('relevo')} />
+      {bare && <path d={MA_OUTLINE} fillRule="evenodd" fill={url('papel')} />}
+      <g clipPath={url('ma')}>
+        {regioes &&
+          REGIOES.map((r) => (
+            <g key={r.id}>
+              <path className="carta-tinta" d={r.d} fillRule="evenodd" fill={r.tinta} />
+              {/* Orla mais carregada junto às divisas, como nas cartas coloridas à mão. */}
+              <g
+                className="carta-orla"
+                fill="none"
+                stroke={r.orla}
+                strokeOpacity="0.38"
+                strokeLinejoin="round"
+                style={{ strokeWidth: px(9) }}
+                clipPath={url(`reg-${r.id}`)}
+              >
+                {fatias(r.orlaFatias)}
+              </g>
+            </g>
+          ))}
         <ellipse
           cx={LENCOIS.cx}
           cy={LENCOIS.cy}
           rx={LENCOIS.rx}
           ry={LENCOIS.ry}
           transform={`rotate(-6 ${LENCOIS.cx} ${LENCOIS.cy})`}
-          fill="rgba(226,202,140,0.4)"
+          fill="rgba(244,228,180,0.8)"
         />
         <ellipse
           cx={LENCOIS.cx}
@@ -105,36 +159,53 @@ export function CartaMaranhao({
           rx={LENCOIS.rx}
           ry={LENCOIS.ry}
           transform={`rotate(-6 ${LENCOIS.cx} ${LENCOIS.cy})`}
-          fill="url(#sip-dunas)"
+          fill={url('dunas')}
         />
       </g>
-      <path
-        d={MA_OUTLINE}
-        fillRule="evenodd"
-        fill="none"
-        stroke={escuro ? '#E9DDB6' : '#564E32'}
-        strokeOpacity={escuro ? 0.9 : 1}
-        strokeWidth="1.3"
-        strokeLinejoin="round"
-        vectorEffect="non-scaling-stroke"
-      />
 
-      <g fill="none" stroke={corRio} strokeLinecap="round" strokeLinejoin="round">
+      {divisasMunicipais && (
+        <g
+          className="carta-municipios"
+          fill="none"
+          stroke="rgba(98,78,46,0.55)"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{ strokeWidth: px(0.8), strokeDasharray: tracos(1.2, 2.4) }}
+        >
+          {fatias(divisasMunicipais)}
+        </g>
+      )}
+      {regioes && (
+        <g
+          fill="none"
+          stroke="rgba(108,74,36,0.62)"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{ strokeWidth: px(1.05), strokeDasharray: tracos(7, 2.5, 1.5, 2.5) }}
+        >
+          {fatias(FATIAS_REGIONAIS)}
+        </g>
+      )}
+      <path d={MA_OUTLINE} fillRule="evenodd" fill="none" stroke="#4E3F24" strokeLinejoin="round" style={{ strokeWidth: px(1.4) }} />
+
+      <g fill="none" stroke="#4C7E86" strokeLinecap="round" strokeLinejoin="round" style={{ strokeWidth: px(2.1) }}>
         {RIOS.map((r) => (
-          <path key={r.id} d={r.d} strokeWidth="2.2" vectorEffect="non-scaling-stroke" />
+          <path key={r.id} d={r.d} />
         ))}
       </g>
 
       {graticula && (
-        <g stroke={corReticula} strokeWidth="0.8" vectorEffect="non-scaling-stroke" style={{ pointerEvents: 'none' }}>
+        <g stroke="rgba(88,66,34,0.14)" style={{ strokeWidth: px(0.75) }}>
           {GRATICULA.meridianos.map(({ lon, x }) => (
-            <line key={lon} x1={x} x2={x} y1={FUNDO.y} y2={FUNDO.y + FUNDO.h} vectorEffect="non-scaling-stroke" />
+            <line key={lon} x1={x} x2={x} y1={FUNDO.y} y2={FUNDO.y + FUNDO.height} />
           ))}
           {GRATICULA.paralelos.map(({ lat, y }) => (
-            <line key={lat} x1={FUNDO.x} x2={FUNDO.x + FUNDO.w} y1={y} y2={y} vectorEffect="non-scaling-stroke" />
+            <line key={lat} x1={FUNDO.x} x2={FUNDO.x + FUNDO.width} y1={y} y2={y} />
           ))}
         </g>
       )}
     </>
   );
 }
+
+export const CartaMaranhao = memo(CartaMaranhaoBase);

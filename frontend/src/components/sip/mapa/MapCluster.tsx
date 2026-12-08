@@ -1,42 +1,98 @@
 import type { KeyboardEvent, MouseEvent } from 'react';
-import type { BemCulturalPublicoDTO } from '../../../types/dtos';
+import type { BemCulturalPublicoDTO, NaturezaBem } from '../../../types/dtos';
 import { NATUREZAS, NATUREZA_META } from '../natureza';
-import { PIN_PARCHMENT } from './MapPin';
+import { SELO_PAPEL } from './MapPin';
+import { RAIO_SELO, ancorar, raioGrupo } from './seloGeometria';
+
+const TINTA_GRUPO = '#2C2A21';
+
+/** Disco escuro com a contagem e um anel com a proporção de cada natureza. */
+function DiscoGrupo({ contagem }: { contagem: { n: NaturezaBem; qtd: number }[] }) {
+  const total = contagem.reduce((s, c) => s + c.qtd, 0);
+  const R = raioGrupo(total);
+  const circ = 2 * Math.PI * R;
+  const fresta = contagem.length > 1 ? 0.14 : 0;
+  const segmentos = contagem.map(({ n, qtd }, i) => {
+    const anteriores = contagem.slice(0, i).reduce((s, c) => s + c.qtd, 0);
+    const comprimento = (qtd / total) * circ;
+    return { n, comprimento: Math.max(0.01, comprimento - fresta), inicio: (anteriores / total) * circ };
+  });
+  const digitos = String(total).length;
+
+  return (
+    <>
+      <circle r={R + 0.24} fill={SELO_PAPEL} />
+      {segmentos.map((s) => (
+        <circle
+          key={s.n}
+          r={R}
+          fill="none"
+          stroke={NATUREZA_META[s.n].tinta}
+          strokeWidth="0.42"
+          strokeDasharray={`${s.comprimento} ${circ - s.comprimento}`}
+          strokeDashoffset={-s.inicio}
+          transform="rotate(-90)"
+        />
+      ))}
+      <circle r={R - 0.3} fill={TINTA_GRUPO} />
+      <text
+        y={digitos > 2 ? 0.42 : 0.5}
+        textAnchor="middle"
+        fontFamily="var(--font-sans)"
+        fontWeight="600"
+        fontSize={digitos > 2 ? 1.05 : 1.4}
+        fill={SELO_PAPEL}
+        style={{ pointerEvents: 'none' }}
+      >
+        {total}
+      </text>
+    </>
+  );
+}
+
+const contar = (bens: BemCulturalPublicoDTO[]) =>
+  NATUREZAS.map((n) => ({ n, qtd: bens.filter((b) => b.natureza === n).length })).filter((c) => c.qtd > 0);
+
+/** Agrupamento em miniatura para legendas. */
+export function ClusterMiniIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="-2.6 -2.6 5.2 5.2" style={{ flexShrink: 0 }} aria-hidden="true">
+      <DiscoGrupo
+        contagem={[
+          { n: 'MATERIAL_EDIFICADO', qtd: 2 },
+          { n: 'IMATERIAL', qtd: 1 },
+          { n: 'ARQUEOLOGICO', qtd: 1 },
+        ]}
+      />
+    </svg>
+  );
+}
 
 interface MapClusterProps {
   x: number;
   y: number;
   bens: BemCulturalPublicoDTO[];
   rotulo: string;
-  size?: number;
+  /** Raio do selo isolado em pixels (o disco do grupo cresce a partir dele). */
+  raioPx?: number;
   active?: boolean;
   onClick?: (e: MouseEvent<SVGGElement> | KeyboardEvent<SVGGElement>) => void;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
 }
 
-const R = 2.05;
-const CIRC = 2 * Math.PI * R;
-
-/**
- * Agrupamento de bens próximos: medalhão de pergaminho com a contagem e um anel
- * segmentado na tinta de cada natureza, ancorado pela mesma haste dos pinos.
- */
-export function MapCluster({ x, y, bens, rotulo, size = 1, active, onClick, onMouseEnter, onMouseLeave }: MapClusterProps) {
-  const total = bens.length;
-  const segmentos = NATUREZAS.map((n) => ({ n, comprimento: (bens.filter((b) => b.natureza === n).length / total) * CIRC }))
-    .filter((s) => s.comprimento > 0)
-    .map((s, i, todos) => ({ ...s, inicio: todos.slice(0, i).reduce((soma, t) => soma + t.comprimento, 0) }));
-
+/** Agrupamento de bens próximos, centrado no ponto médio das âncoras. */
+export function MapCluster({ x, y, bens, rotulo, raioPx = 11, active, onClick, onMouseEnter, onMouseLeave }: MapClusterProps) {
   const onKeyDown = (e: KeyboardEvent<SVGGElement>) => {
     if (!onClick || !['Enter', ' '].includes(e.key)) return;
     e.preventDefault();
     onClick(e);
   };
+  const R = raioGrupo(bens.length);
 
   return (
     <g
-      transform={`translate(${x} ${y}) scale(${size})`}
+      style={ancorar(x, y, raioPx / RAIO_SELO)}
       className={`map-pin-svg map-cluster clickable ${active ? 'active' : ''}`}
       role="button"
       tabIndex={0}
@@ -48,41 +104,9 @@ export function MapCluster({ x, y, bens, rotulo, size = 1, active, onClick, onMo
     >
       <title>{rotulo}</title>
       <g className="pin-inner">
-        <g stroke="#2B2A22" strokeWidth="0.20" strokeLinecap="round">
-          <line x1="-0.50" y1="0" x2="0.50" y2="0" />
-          <line x1="0" y1="-0.50" x2="0" y2="0.50" />
-          <circle cx="0" cy="0" r="0.13" fill="#2B2A22" stroke="none" />
-        </g>
-        <line x1="0" y1="-0.55" x2="0" y2="-1.45" stroke="#2B2A22" strokeWidth="0.13" strokeLinecap="round" />
-        <g transform="translate(0, -3.55)">
-          {active && <circle r={R + 0.75} fill="rgba(201,162,75,0.18)" stroke="#C9A24B" strokeWidth="0.16" />}
-          <ellipse cx="0.12" cy={R + 0.12} rx={R * 0.9} ry="0.24" fill="rgba(20,18,12,0.24)" />
-          <circle cx="0.42" cy="-0.34" r={R} fill="#E6D7AE" stroke="#6E6346" strokeWidth="0.12" />
-          <circle r={R} fill={PIN_PARCHMENT} />
-          {segmentos.map((s) => (
-            <circle
-              key={s.n}
-              r={R}
-              fill="none"
-              stroke={NATUREZA_META[s.n].tinta}
-              strokeWidth="0.34"
-              strokeDasharray={`${s.comprimento} ${CIRC - s.comprimento}`}
-              strokeDashoffset={-s.inicio}
-              transform="rotate(-90)"
-            />
-          ))}
-          <circle r={R - 0.36} fill="none" stroke="#6E6346" strokeWidth="0.06" opacity="0.6" />
-          <text
-            y="0.62"
-            textAnchor="middle"
-            fontFamily="var(--font-display)"
-            fontSize="1.75"
-            fill="#1E2420"
-            style={{ pointerEvents: 'none' }}
-          >
-            {total}
-          </text>
-        </g>
+        {active && <circle className="selo-pulso" r={R} fill="#C9A24B" />}
+        <circle cy="0.24" r={R + 0.34} fill="rgba(36,26,10,0.3)" />
+        <DiscoGrupo contagem={contar(bens)} />
       </g>
     </g>
   );

@@ -1,11 +1,14 @@
 import type { FocusEvent, KeyboardEvent, MouseEvent } from 'react';
 import type { EmblemaPin } from '../natureza';
+import { RAIO_SELO, ancorar } from './seloGeometria';
 
 export const PIN_PARCHMENT = '#F2E6C6';
+/** Papel do selo: emblema e aro claros sobre a tinta da natureza. */
+export const SELO_PAPEL = '#FBF6E9';
 
-/** Silhuetas arquitetônicas gravadas no medalhão (protótipo SIP). */
-export function EmblemaMedalhao({ emblema, c }: { emblema: EmblemaPin; c: string }) {
-  const p = PIN_PARCHMENT;
+/** Silhuetas arquitetônicas do selo; `vazado` é a cor das aberturas (portas, janelas). */
+export function EmblemaMedalhao({ emblema, c, vazado = PIN_PARCHMENT }: { emblema: EmblemaPin; c: string; vazado?: string }) {
+  const p = vazado;
   switch (emblema) {
     case 'igreja':
       return (
@@ -64,13 +67,24 @@ export function EmblemaMedalhao({ emblema, c }: { emblema: EmblemaPin; c: string
   }
 }
 
-/** Medalhão em miniatura usado em legendas e filtros. */
+/** Selo do bem: disco na tinta da natureza, aro de papel e emblema claro. */
+export function SeloBem({ emblema, tinta }: { emblema: EmblemaPin; tinta: string }) {
+  return (
+    <>
+      <circle r={RAIO_SELO} fill={tinta} stroke={SELO_PAPEL} strokeWidth="0.3" />
+      <circle r="1.36" fill="none" stroke={SELO_PAPEL} strokeWidth="0.06" opacity="0.4" />
+      <g transform="translate(0 0.06) scale(0.84)">
+        <EmblemaMedalhao emblema={emblema} c={SELO_PAPEL} vazado={tinta} />
+      </g>
+    </>
+  );
+}
+
+/** Selo em miniatura usado em legendas, filtros e listas. */
 export function PinMiniIcon({ emblema, tinta, size = 24 }: { emblema: EmblemaPin; tinta: string; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="-2 -2 4 4" style={{ flexShrink: 0 }} aria-hidden="true">
-      <circle cx="0" cy="0" r="1.70" fill={PIN_PARCHMENT} stroke={tinta} strokeWidth="0.22" />
-      <circle cx="0" cy="0" r="1.42" fill="none" stroke={tinta} strokeWidth="0.08" opacity="0.55" />
-      <EmblemaMedalhao emblema={emblema} c={tinta} />
+      <SeloBem emblema={emblema} tinta={tinta} />
     </svg>
   );
 }
@@ -81,10 +95,9 @@ interface MapPinProps {
   emblema: EmblemaPin;
   tinta: string;
   rotulo: string;
-  size?: number;
+  /** Raio do selo em pixels de tela. */
+  raioPx?: number;
   active?: boolean;
-  /** `medalhao` desenha só o medalhão centrado em (x, y), sem haste e cruz. */
-  variante?: 'pino' | 'medalhao';
   onClick?: (e: MouseEvent<SVGGElement> | KeyboardEvent<SVGGElement>) => void;
   onMouseEnter?: () => void;
   onMouseLeave?: () => void;
@@ -92,11 +105,9 @@ interface MapPinProps {
   onBlur?: (e: FocusEvent<SVGGElement>) => void;
 }
 
-/** Marcador gravado: âncora em cruz + medalhão de pergaminho com emblema. */
-export function MapPin({ x, y, emblema, tinta: c, rotulo, size = 1, active, variante = 'pino', onClick, ...handlers }: MapPinProps) {
+/** Marcador do bem: selo centrado na coordenada, com sombra curta e halo quando ativo. */
+export function MapPin({ x, y, emblema, tinta: c, rotulo, raioPx = 11, active, onClick, ...handlers }: MapPinProps) {
   const interativo = Boolean(onClick);
-  const medalhao = variante === 'medalhao';
-  const cy = medalhao ? 0 : -3.2;
   const handleKeyDown = (e: KeyboardEvent<SVGGElement>) => {
     if (!onClick || !['Enter', ' '].includes(e.key)) return;
     e.preventDefault();
@@ -105,7 +116,7 @@ export function MapPin({ x, y, emblema, tinta: c, rotulo, size = 1, active, vari
 
   return (
     <g
-      transform={`translate(${x} ${y}) scale(${size})`}
+      style={ancorar(x, y, raioPx / RAIO_SELO)}
       onClick={onClick}
       onKeyDown={handleKeyDown}
       className={`map-pin-svg ${interativo ? 'clickable' : ''} ${active ? 'active' : ''}`}
@@ -116,28 +127,9 @@ export function MapPin({ x, y, emblema, tinta: c, rotulo, size = 1, active, vari
     >
       <title>{rotulo}</title>
       <g className="pin-inner">
-        {active && (
-          <>
-            <circle cx="0" cy={cy} r="2.5" fill={c} fillOpacity="0.10" stroke={c} strokeOpacity="0.50" strokeWidth="0.22" />
-            <circle cx="0" cy={cy} r="2.1" fill="none" stroke={c} strokeOpacity="0.30" strokeWidth="0.12" />
-          </>
-        )}
-        {!medalhao && (
-          <>
-            <g stroke={c} strokeWidth="0.20" strokeLinecap="round">
-              <line x1="-0.50" y1="0" x2="0.50" y2="0" />
-              <line x1="0" y1="-0.50" x2="0" y2="0.50" />
-              <circle cx="0" cy="0" r="0.13" fill={c} stroke="none" />
-            </g>
-            <line x1="0" y1="-0.55" x2="0" y2="-1.55" stroke={c} strokeWidth="0.13" strokeLinecap="round" />
-          </>
-        )}
-        <g transform={`translate(0, ${cy})`}>
-          <ellipse cx="0.1" cy="1.78" rx="1.55" ry="0.22" fill="rgba(20,18,12,0.22)" />
-          <circle r="1.70" fill={PIN_PARCHMENT} stroke={c} strokeWidth="0.22" />
-          <circle r="1.42" fill="none" stroke={c} strokeWidth="0.08" opacity="0.55" />
-          <EmblemaMedalhao emblema={emblema} c={c} />
-        </g>
+        {active && <circle className="selo-pulso" r={RAIO_SELO} fill={c} />}
+        <circle cy="0.22" r={RAIO_SELO + 0.12} fill="rgba(36,26,10,0.3)" />
+        <SeloBem emblema={emblema} tinta={c} />
       </g>
     </g>
   );

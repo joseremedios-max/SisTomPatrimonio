@@ -160,7 +160,7 @@ export const ROTULOS_CONTEXTO: [string, number, number, boolean][] = (
     ['PIAUÍ', -41.8, -6.9, false],
     ['CEARÁ', -39.6, -4.6, false],
     ['BAHIA', -44.2, -11.4, false],
-    ['OCEANO ATLÂNTICO', -43.6, -1.35, true],
+    ['OCEANO ATLÂNTICO', -42.95, -1.6, true],
   ] as const
 ).map(([t, lon, lat, mar]) => {
   const { x, y } = projetar(lon, lat);

@@ -22,12 +22,12 @@ export function bemNoRecorte(b: BemCulturalPublicoDTO): boolean {
 
 const iconesCache = new Map<string, L.DivIcon>();
 
-/** Medalhão do acervo (o mesmo do atlas estadual) como ícone Leaflet. */
+/** Selo do acervo (o mesmo do atlas estadual) como ícone Leaflet. */
 function iconeMedalhao(natureza: NaturezaBem): L.DivIcon {
   const existente = iconesCache.get(natureza);
   if (existente) return existente;
   const m = metaNatureza(natureza);
-  const svg = renderToStaticMarkup(createElement(PinMiniIcon, { emblema: m.emblema, tinta: m.tinta, size: 32 }));
+  const svg = renderToStaticMarkup(createElement(PinMiniIcon, { emblema: m.emblema, tinta: m.tinta, size: 34 }));
   const icone = L.divIcon({ className: 'slz-pin', html: `<span class="slz-medalhao">${svg}</span>`, iconSize: [34, 34], iconAnchor: [17, 17] });
   iconesCache.set(natureza, icone);
   return icone;

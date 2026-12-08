@@ -66,16 +66,66 @@
   position: relative;
   width: 100%;
   height: 100%;
-  background:
-    radial-gradient(ellipse at 22% 14%, rgba(31, 90, 96, 0.12), transparent 52%),
-    radial-gradient(ellipse at 86% 88%, rgba(21, 67, 72, 0.16), transparent 55%),
-    linear-gradient(165deg, #DDD3B6 0%, #C9BC96 58%, #B4A57E 100%);
+  /* Mar da carta: a mesma cor lisa com que as linhas d'água são "apagadas" por dentro. */
+  background: #C3D6D2;
   overflow: hidden;
 }
 .map-wrap.bare {
   background: transparent;
   overflow: visible;
 }
+.map-wrap > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+/* A carta e a visão geral são camadas próprias, movidas pelo compositor durante
+   gestos (camadaCongelada.ts); a carta interativa sobra 25 % por lado. */
+.map-wrap > .carta-base,
+.map-wrap > .carta-visao {
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.map-wrap.interativo > .carta-base {
+  inset: auto;
+  left: -25%;
+  top: -25%;
+  width: 150%;
+  height: 150%;
+}
+.map-chrome { display: contents; }
+/* Grão do papel, pontilhado e vinheta de bordas mais fundas, fixos na tela
+   (antes, padrões e degradês SVG repintados a cada quadro). */
+.carta-grao {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, rgba(52, 72, 66, 0.13) 0 0.6px, transparent 1.1px) 0 0 / 11px 11px,
+    radial-gradient(circle, rgba(109, 94, 60, 0.09) 0 0.8px, transparent 1.3px) 5px 6px / 16px 16px,
+    radial-gradient(farthest-corner at 50% 42%, rgba(36, 58, 52, 0) 45%, rgba(36, 58, 52, 0.05) 72%, rgba(36, 58, 52, 0.16) 100%);
+}
+.map-wrap.interativo { touch-action: none; overscroll-behavior: contain; }
+.map-wrap.interativo[data-aproximado] { cursor: grab; }
+.map-wrap.interativo[data-arrastando] { cursor: grabbing; }
+.map-wrap[data-movendo] .carta-sobre { pointer-events: none; }
+
+/* Camadas que dependem da escala, lidas de --zoom/--upx: nas cartas, valem os da
+   própria camada (fixos entre redesenhos); nos rótulos, os da câmera a cada quadro. */
+.carta-tinta { fill-opacity: calc(0.3 + 0.28 * clamp(0, (4 / var(--zoom, 1) - 1) / 3, 1)); }
+.carta-municipios { display: none; stroke-opacity: clamp(0, calc(var(--zoom, 1) - 1.4), 1); }
+.carta-base[data-municipal] .carta-municipios { display: inline; }
+.rot-regioes { opacity: clamp(0, calc((2.6 - var(--zoom, 1)) / 1.1), 1); }
+.rot-rios text {
+  font-size: calc(var(--upx, 0.15) * 14px);
+  letter-spacing: calc(var(--upx, 0.15) * 1px);
+  stroke-width: calc(var(--upx, 0.15) * 3px);
+}
+.rot-graticula { transition: opacity 0.2s ease; }
+.map-wrap[data-movendo] .rot-graticula { opacity: 0; transition: none; }
 .map-grid {
   position: absolute;
   inset: 0;
@@ -102,26 +152,38 @@
   backdrop-filter: blur(4px);
 }
 .map-pin-svg .pin-inner {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  transition: transform var(--t), filter var(--t);
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: seloEntra 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
 }
-.map-pin-svg.clickable {
-  cursor: pointer;
+.map-pin-svg.clickable { cursor: pointer; }
+.map-pin-svg.clickable:hover .pin-inner { transform: scale(1.16); }
+.map-pin-svg.active .pin-inner { transform: scale(1.22); }
+.map-pin-svg:focus { outline: none; }
+.map-pin-svg:focus-visible .pin-inner { transform: scale(1.22); }
+.map-pin-svg .selo-pulso {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  opacity: 0;
+  animation: seloPulso 1.9s ease-out infinite;
 }
-.map-pin-svg.clickable:hover .pin-inner {
-  transform: scale(1.22) translateY(-0.4px);
-  filter: drop-shadow(0 1px 1px rgba(21, 25, 26, 0.22));
+.map-anel > g:first-child { animation: seloSurge 0.3s ease both; }
+.map-rotulos-bens > g { animation: seloSurge 0.28s ease both; }
+@keyframes seloEntra {
+  from { transform: scale(0.35); opacity: 0; }
 }
-.map-pin-svg.active .pin-inner {
-  transform: scale(1.32) translateY(-0.6px);
-  filter: drop-shadow(0 1px 2px rgba(21, 25, 26, 0.28));
+@keyframes seloSurge {
+  from { opacity: 0; }
 }
-.map-pin-svg:focus {
-  outline: none;
+@keyframes seloPulso {
+  0% { transform: scale(1); opacity: 0.45; }
+  100% { transform: scale(2.1); opacity: 0; }
 }
-.map-pin-svg:focus-visible .pin-inner {
-  transform: scale(1.32);
+@media (prefers-reduced-motion: reduce) {
+  .map-pin-svg .pin-inner,
+  .map-pin-svg .selo-pulso,
+  .map-rotulos-bens > g { animation: none; }
 }
 .gis-panel {
   background: rgba(251, 248, 240, 0.92);
@@ -174,25 +236,12 @@
   position: absolute;
   top: 14px;
   right: 14px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid rgba(26, 31, 28, 0.18);
-  background: rgba(251, 247, 236, 0.92);
-  backdrop-filter: blur(6px);
-  display: grid;
-  place-items: center;
-  box-shadow: var(--shadow-sm);
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 0 rgba(251, 246, 233, 0.9));
 }
-.map-compass svg { position: absolute; }
-.map-compass span {
-  position: absolute;
-  top: 2px;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 600;
-  color: var(--ink-2);
-}
+.map-compass svg { display: block; }
 .map-scale {
   position: absolute;
   bottom: 14px;
@@ -211,7 +260,6 @@
 .map-scale-bar i { flex: 1; height: 5px; background: currentColor; }
 .map-scale-bar i:nth-child(2) { background: transparent; }
 .map-scale-n { display: flex; justify-content: space-between; width: 102px; margin-top: 3px; }
-.map-cluster .pin-inner { transform-origin: 50% 100%; }
 
 /* ============ PRÉVIA DO MARCADOR (hover) ============ */
 .home-pin-preview {

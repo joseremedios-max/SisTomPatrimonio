@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { achatar, distSegmento, simplificar } from './malha-util.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SAIDA = path.join(ROOT, 'frontend/src/components/sip/mapa/malhaMaranhao.ts');
@@ -53,34 +54,6 @@ const geo = JSON.parse(fs.readFileSync(arquivo, 'utf8'));
 const poligonosDe = (f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates);
 const anelPrincipal = (polys) => polys.map((p) => p[0]).sort((a, b) => b.length - a.length)[0];
 
-function distSegmento([px, py], [ax, ay], [bx, by]) {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const t = dx || dy ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))) : 0;
-  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
-}
-
-function simplificar(pts, tol) {
-  if (pts.length < 4) return pts;
-  const manter = new Uint8Array(pts.length);
-  manter[0] = manter[pts.length - 1] = 1;
-  const pilha = [[0, pts.length - 1]];
-  while (pilha.length) {
-    const [i, j] = pilha.pop();
-    let max = -1;
-    let idx = -1;
-    for (let k = i + 1; k < j; k++) {
-      const d = distSegmento(pts[k], pts[i], pts[j]);
-      if (d > max) [max, idx] = [d, k];
-    }
-    if (max > tol) {
-      manter[idx] = 1;
-      pilha.push([i, idx], [idx, j]);
-    }
-  }
-  return pts.filter((_, i) => manter[i]);
-}
-
 /** Sutherland–Hodgman contra a janela retangular. */
 function recortar(anel) {
   const bordas = [
@@ -108,19 +81,6 @@ function recortar(anel) {
 function interp(a, b, eixo, v) {
   const t = (v - a[eixo]) / (b[eixo] - a[eixo]);
   return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
-}
-
-/** Milésimos de grau: o 1º par é absoluto, os seguintes são deltas do anterior (arquivo enxuto). */
-function achatar(pts) {
-  let [px, py] = [0, 0];
-  return pts
-    .map(([lon, lat]) => {
-      const [x, y] = [Math.round(lon * 1000), Math.round(lat * 1000)];
-      const par = `${x - px},${y - py}`;
-      [px, py] = [x, y];
-      return par;
-    })
-    .join(',');
 }
 
 const ma = geo.features.find((f) => String(f.properties.codarea) === UF_MA);

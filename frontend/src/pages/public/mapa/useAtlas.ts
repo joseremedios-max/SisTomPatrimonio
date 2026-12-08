@@ -1,73 +1,54 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { BemCulturalPublicoDTO } from '../../../types/dtos';
-import { ZOOM_ABRIR_GRUPOS, type GrupoPins } from '../../../components/sip/mapa/agruparPins';
+import type { GrupoPins } from '../../../components/sip/mapa/agruparPins';
+import type { CameraMapa } from '../../../components/sip/mapa/cameraMapa';
+import { VB_H, VB_W } from '../../../components/sip/mapa/maranhaoGeo';
 import { ancorarBens } from '../../../components/sip/mapa/pinsDoAcervo';
-import { VISTA_INICIAL, limitarVista, type VistaMapa } from '../../../components/sip/mapa/vistaMapa';
+import { VISTA_INICIAL, ZOOM_MAX } from '../../../components/sip/mapa/vistaMapa';
 import { useFiltroAcervo } from './useFiltroAcervo';
 
-const DURACAO_VOO = 560;
+/** Zoom mínimo ao focar um bem (escala municipal). */
+const ZOOM_FOCO = 4.5;
 
 /**
- * Estado do atlas do Maranhão: filtros do acervo, camadas, seleção e a vista do
- * mapa — com transições animadas ao focar um bem ou abrir um agrupamento.
+ * Estado do atlas do Maranhão: filtros do acervo, camadas e seleção. A vista
+ * do mapa fica na câmera (`cameraRef`), que anima voos fora do React — focar um
+ * bem ou abrir um agrupamento não renderiza a página a cada quadro.
  */
 export function useAtlas(bens: BemCulturalPublicoDTO[]) {
   const filtro = useFiltroAcervo(bens);
   const [camadas, setCamadas] = useState({ nomes: true, cidades: true });
-  const [vista, setVista] = useState<VistaMapa>(VISTA_INICIAL);
   const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
   const [hover, setHover] = useState<BemCulturalPublicoDTO | null>(null);
-  const vistaRef = useRef(vista);
-  const quadro = useRef(0);
-
-  useEffect(() => {
-    vistaRef.current = vista;
-  }, [vista]);
-  useEffect(() => () => cancelAnimationFrame(quadro.current), []);
+  const cameraRef = useRef<CameraMapa>(null);
 
   const ancoras = useMemo(() => ancorarBens(filtro.filtrados), [filtro.filtrados]);
   const selecionado = filtro.filtrados.find((b) => b.id === selecionadoId) ?? null;
-
-  const voarPara = (alvo: VistaMapa) => {
-    cancelAnimationFrame(quadro.current);
-    const de = vistaRef.current;
-    const para = limitarVista(alvo);
-    const inicio = performance.now();
-    const passo = (agora: number) => {
-      const p = Math.min(1, (agora - inicio) / DURACAO_VOO);
-      const e = 1 - Math.pow(1 - p, 3);
-      setVista({
-        zoom: de.zoom * Math.pow(para.zoom / de.zoom, e),
-        x: de.x + (para.x - de.x) * e,
-        y: de.y + (para.y - de.y) * e,
-      });
-      if (p < 1) quadro.current = requestAnimationFrame(passo);
-    };
-    quadro.current = requestAnimationFrame(passo);
-  };
+  const zoomAtual = () => cameraRef.current?.vista().zoom ?? 1;
 
   const selecionar = (bem: BemCulturalPublicoDTO | null) => {
     setSelecionadoId(bem?.id ?? null);
     if (!bem) return;
     const a = ancoras.find((x) => x.bem.id === bem.id);
-    if (a) voarPara({ zoom: Math.max(vistaRef.current.zoom, ZOOM_ABRIR_GRUPOS + 0.9), x: a.x, y: a.y + 1.2 });
+    if (a) cameraRef.current?.voarPara({ zoom: Math.max(zoomAtual(), ZOOM_FOCO), x: a.x, y: a.y });
   };
 
   return {
     ...filtro,
     camadas,
     setCamadas,
-    vista,
-    mudarVista: (v: VistaMapa) => {
-      cancelAnimationFrame(quadro.current);
-      setVista(v);
-    },
-    enquadrar: () => voarPara(VISTA_INICIAL),
+    cameraRef,
+    enquadrar: () => cameraRef.current?.voarPara(VISTA_INICIAL),
     ancoras,
     selecionado,
     selecionar,
-    abrirGrupo: (g: GrupoPins) =>
-      voarPara({ zoom: Math.max(vistaRef.current.zoom * 1.8, ZOOM_ABRIR_GRUPOS + 0.6), x: g.x, y: g.y }),
+    /** Enquadra o agrupamento: as âncoras passam a ocupar cerca de um terço da vista. */
+    abrirGrupo: (g: GrupoPins) => {
+      const w = Math.max(g.caixa.x1 - g.caixa.x0, 0.01);
+      const h = Math.max(g.caixa.y1 - g.caixa.y0, 0.01);
+      const alvo = Math.min(ZOOM_MAX, VB_W / (w * 3), VB_H / (h * 3));
+      cameraRef.current?.voarPara({ zoom: Math.max(zoomAtual() * 1.6, alvo), x: (g.caixa.x0 + g.caixa.x1) / 2, y: (g.caixa.y0 + g.caixa.y1) / 2 });
+    },
     hover,
     setHover,
   };
