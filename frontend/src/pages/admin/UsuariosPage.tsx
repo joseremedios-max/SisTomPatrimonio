@@ -246,7 +246,7 @@ export default function UsuariosPage() {
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar por nome, e-mail, CPF ou matrícula..."
-            className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs focus:border-emerald-600 focus:outline-none"
+            className="input sm pl-9 pr-3"
           />
         </div>
         <div className="flex items-center gap-1.5">
@@ -254,7 +254,7 @@ export default function UsuariosPage() {
           <select
             value={filtroPerfil}
             onChange={(e) => setFiltroPerfil(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs"
+            className="select sm"
           >
             <option value="TODOS">Todos os Perfis</option>
             <option value="ADMIN">ADMIN</option>
@@ -267,7 +267,7 @@ export default function UsuariosPage() {
         <select
           value={filtroStatus}
           onChange={(e) => setFiltroStatus(e.target.value as 'TODOS' | 'ATIVOS' | 'INATIVOS')}
-          className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs"
+          className="select sm"
         >
           <option value="TODOS">Todos os Status</option>
           <option value="ATIVOS">Apenas Ativos</option>

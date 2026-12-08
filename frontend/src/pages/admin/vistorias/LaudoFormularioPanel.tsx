@@ -103,7 +103,7 @@ export const LaudoFormularioPanel: React.FC<LaudoFormularioPanelProps> = ({
           <select
             value={situacaoConservacaoLaudo}
             onChange={(e) => onChangeSituacaoConservacao(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded text-xs bg-white"
+            className="select sm"
           >
             <option value="BOM">BOM</option>
             <option value="REGULAR">REGULAR</option>
@@ -118,7 +118,7 @@ export const LaudoFormularioPanel: React.FC<LaudoFormularioPanelProps> = ({
           <select
             value={nivelRiscoLaudo}
             onChange={(e) => onChangeNivelRisco(e.target.value as NivelRisco)}
-            className="w-full p-2 border border-gray-300 rounded text-xs bg-white"
+            className="select sm"
           >
             <option value="BAIXO">BAIXO</option>
             <option value="MEDIO">MÉDIO</option>

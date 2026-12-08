@@ -271,7 +271,7 @@ export default function BensPage() {
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Filtrar por código ou nome do bem cultural..."
               aria-label="Filtrar por código ou nome do bem cultural"
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 focus:border-[#154348] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="input pl-10 pr-4"
             />
           </div>
 
@@ -281,7 +281,7 @@ export default function BensPage() {
               value={naturezaFiltro}
               onChange={(e) => setNaturezaFiltro(e.target.value)}
               aria-label="Filtrar por natureza do bem"
-              className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-[#154348] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="select"
             >
               <option value="">Todas as naturezas</option>
               <option value="MATERIAL_EDIFICADO">Material Edificado</option>
@@ -293,7 +293,7 @@ export default function BensPage() {
               value={statusFiltro}
               onChange={(e) => setStatusFiltro(e.target.value)}
               aria-label="Filtrar por status do cadastro"
-              className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-[#154348] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="select"
             >
               <option value="">Todos os status</option>
               <option value="EM_PREENCHIMENTO">Em preenchimento (Rascunho sincronizado)</option>

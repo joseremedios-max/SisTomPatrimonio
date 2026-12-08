@@ -24,7 +24,7 @@ export default function SobrePage() {
         imateriais e sítios arqueológicos.
       </p>
 
-      <div className="grid gap-8 sm:grid-cols-2" style={{ marginTop: 56 }}>
+      <div className="revelar-grupo grid gap-8 sm:grid-cols-2" style={{ marginTop: 56 }}>
         {SECOES.map(([titulo, texto], i) => (
           <div key={titulo}>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)' }}>§ 0{i + 1}</div>
@@ -34,7 +34,7 @@ export default function SobrePage() {
         ))}
       </div>
 
-      <div className="card" style={{ marginTop: 56, padding: '32px 36px', background: 'var(--ink)', color: '#F2EDE0', border: 0 }}>
+      <div className="card revelar" style={{ marginTop: 56, padding: '32px 36px', background: 'var(--ink)', color: '#F2EDE0', border: 0 }}>
         <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
           <div>
             <div className="caps" style={{ color: 'var(--gold)' }}>Contribua</div>

@@ -207,13 +207,16 @@
 .ouvidoria-card .acts { display: flex; gap: 10px; flex-wrap: wrap; }
 
 @media (max-width: 1100px) {
-  .acervo-grid, .imaterial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .imaterial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .imaterial-grid .acervo-card.destaque { grid-row: auto; grid-column: 1 / -1; }
-  .acervo-filtros { grid-template-columns: 1fr 1fr; }
+  .acervo-filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .acervo-filtros > :first-child { grid-column: 1 / -1; }
   .arq-layout { grid-template-columns: 1fr; }
   .arq-map { position: relative; top: 0; height: 420px; }
   .pub-page-title.xl { font-size: 56px; }
+}
+@media (max-width: 900px) {
+  .acervo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
   .pub-page { padding: 32px 18px 64px; }

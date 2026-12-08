@@ -52,7 +52,7 @@ export function ProtecaoProcessList({
             aria-label="Filtrar processos por fase"
             value={filtroFase}
             onChange={(e) => onChangeFiltroFase(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800"
+            className="select sm"
           >
             <option value="TODAS">Todas as Fases ({totalProcessos})</option>
             <option value="EM_ESTUDO">EM_ESTUDO</option>

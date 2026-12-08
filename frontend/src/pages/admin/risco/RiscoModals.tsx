@@ -78,7 +78,7 @@ export function RiscoModals({
                 <select
                   value={formAlerta.bemId}
                   onChange={(e) => onChangeFormAlerta({ ...formAlerta, bemId: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                  className="select sm"
                   required
                 >
                   {bens.length > 0 ? (
@@ -99,7 +99,7 @@ export function RiscoModals({
                   <select
                     value={formAlerta.nivelRisco}
                     onChange={(e) => onChangeFormAlerta({ ...formAlerta, nivelRisco: e.target.value })}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                    className="select sm"
                   >
                     <option value="CRITICO">CRÍTICO (Prioridade Máxima)</option>
                     <option value="ALTO">ALTO</option>
@@ -129,7 +129,7 @@ export function RiscoModals({
                   onChange={(e) => onChangeFormAlerta({ ...formAlerta, descricao: e.target.value })}
                   placeholder="Ex.: Risco estrutural ou infiltração severa identificada em fachada."
                   required
-                  className="w-full rounded-xl border border-slate-300 p-2.5 text-xs"
+                  className="textarea sm"
                 />
               </div>
 
@@ -184,7 +184,7 @@ export function RiscoModals({
                   <select
                     value={formEdicao.nivelRisco}
                     onChange={(e) => onChangeFormEdicao({ ...formEdicao, nivelRisco: e.target.value })}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                    className="select sm"
                   >
                     <option value="BAIXO">BAIXO</option>
                     <option value="MEDIO">MÉDIO</option>
@@ -200,7 +200,7 @@ export function RiscoModals({
                     onChange={(e) =>
                       onChangeFormEdicao({ ...formEdicao, statusTriagem: e.target.value })
                     }
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                    className="select sm"
                   >
                     <option value="ABERTO">ABERTO</option>
                     <option value="EM_ANALISE">EM ANÁLISE</option>
@@ -236,7 +236,7 @@ export function RiscoModals({
                       ? 'Ex.: Elevado para Crítico devido à previsão de chuvas fortes na região.'
                       : 'Ex.: Escoramento emergencial e contenção da cobertura concluídos conforme laudo.'
                   }
-                  className="w-full rounded-xl border border-slate-300 p-2.5 text-xs"
+                  className="textarea sm"
                 />
               </div>
 
@@ -293,7 +293,7 @@ export function RiscoModals({
                   onChange={(e) => onChangeJustificativaArquivar(e.target.value)}
                   placeholder="Ex.: Confirmado em campo tratar-se de reforma devidamente autorizada pelo IPHAN."
                   required
-                  className="w-full rounded-xl border border-slate-300 p-2.5 text-xs"
+                  className="textarea sm"
                 />
               </div>
 

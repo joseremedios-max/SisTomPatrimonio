@@ -48,7 +48,7 @@ export function RiscoFiltersBar({
           value={busca}
           onChange={(e) => onChangeBusca(e.target.value)}
           placeholder="Buscar por bem cultural, protocolo, patologia ou relato..."
-          className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs focus:border-emerald-600 focus:outline-none"
+          className="input sm pl-9 pr-3"
         />
       </div>
 
@@ -57,7 +57,7 @@ export function RiscoFiltersBar({
         <select
           value={filtroNivel}
           onChange={(e) => onChangeFiltroNivel(e.target.value)}
-          className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs"
+          className="select sm"
         >
           <option value="TODOS">Todos os Riscos</option>
           <option value="CRITICO">Crítico</option>
@@ -70,7 +70,7 @@ export function RiscoFiltersBar({
       <select
         value={filtroOrigem}
         onChange={(e) => onChangeFiltroOrigem(e.target.value)}
-        className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs"
+        className="select sm"
       >
         <option value="TODAS">Todas as Origens</option>
         <option value="ALERTA_EXECUTIVO_ADMIN">Alerta Executivo (ADMIN)</option>
@@ -82,7 +82,7 @@ export function RiscoFiltersBar({
         <select
           value={filtroStatus}
           onChange={(e) => onChangeFiltroStatus(e.target.value)}
-          className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs"
+          className="select sm"
         >
           <option value="ATIVOS">Crises Ativas</option>
           <option value="ABERTO">Aberto</option>

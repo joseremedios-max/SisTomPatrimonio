@@ -37,7 +37,7 @@ const ANO_ATUAL = new Date().getFullYear();
 
 export function Footer() {
   return (
-    <footer role="contentinfo" style={{ background: '#161B18', color: '#B6B3A4', marginTop: 80 }}>
+    <footer role="contentinfo" className="pub-footer" style={{ background: '#161B18', color: '#B6B3A4' }}>
       <div
         className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]"
         style={{ maxWidth: 1280, margin: '0 auto', padding: '48px 32px' }}

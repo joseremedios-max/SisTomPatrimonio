@@ -52,7 +52,7 @@ export function SalvaguardaPlanList({
             aria-label="Filtrar planos por status"
             value={filtroStatus}
             onChange={(e) => onChangeFiltroStatus(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800"
+            className="select sm"
           >
             <option value="TODOS">Todos os Status ({planos.length})</option>
             <option value="PLANEJADO">PLANEJADO</option>

@@ -296,10 +296,10 @@
 .auth-dev { margin-top: 18px; padding: 12px 14px; border: 1px dashed var(--line-2); background: var(--paper-2); border-radius: var(--radius-sm); font-size: 12px; color: var(--ink-2); }
 .auth-dev .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .auth-error { padding: 10px 14px; background: var(--clay-tint); border: 1px solid var(--clay-soft); color: var(--clay); font-size: 13px; border-radius: var(--radius-sm); }
-.auth-art { background: var(--ink); position: relative; overflow: hidden; }
+.auth-art { background: var(--ink); position: sticky; top: 0; align-self: start; height: 100vh; height: 100svh; overflow: hidden; }
 .auth-art .ph-img { position: absolute; inset: 0; border: 0; }
 .auth-art .ph-photo { filter: brightness(0.55); }
-.auth-art-copy { position: absolute; inset: 0; z-index: 2; padding: 56px; display: flex; flex-direction: column; justify-content: flex-end; color: #F2EDE0; }
+.auth-art-copy { position: absolute; inset: 0; z-index: 2; padding: 56px; display: flex; flex-direction: column; justify-content: flex-end; color: #F2EDE0; background: linear-gradient(to top, rgba(16,19,17,0.9) 0%, rgba(16,19,17,0.62) 38%, rgba(16,19,17,0) 72%); }
 .auth-art-copy .caps { color: var(--gold); }
 .auth-art-copy h2 { font-family: var(--font-display); font-weight: 400; font-size: 52px; margin: 12px 0 16px; color: #FBF7EC; max-width: 560px; line-height: 1.1; }
 .auth-art-copy p { font-size: 14px; color: #D8D2BF; max-width: 480px; line-height: 1.6; margin: 0; }

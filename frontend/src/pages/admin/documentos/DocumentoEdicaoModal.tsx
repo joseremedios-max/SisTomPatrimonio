@@ -71,7 +71,7 @@ export function DocumentoEdicaoModal({
               onChange={(e) =>
                 setFormEdicao({ ...formEdicao, descricao: e.target.value })
               }
-              className="w-full rounded-xl border border-slate-300 p-2.5 text-xs"
+              className="textarea sm"
             />
           </div>
 

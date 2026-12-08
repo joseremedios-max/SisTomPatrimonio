@@ -1,0 +1,131 @@
+/* ============================================================
+ * SIP-MA · Movimento
+ * Entradas e transições suaves, no ritmo de uma página que se vira:
+ * curtas, sem quique, e desligadas para quem prefere menos movimento.
+ * ============================================================ */
+:root {
+  --ease-papel: cubic-bezier(0.2, 0.65, 0.25, 1);
+}
+
+/* ---------- Revelação ao rolar (useRevelarAoRolar) ----------
+ * Só esconde quando o hook ativou a raiz: sem JS ou sem
+ * IntersectionObserver, tudo aparece normalmente. */
+@keyframes revelarSubir {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.revelar-ativo .revelar:not(.revelado),
+.revelar-ativo .revelar-grupo:not(.revelado) > * {
+  opacity: 0;
+}
+/* "backwards": depois da entrada o elemento volta aos próprios estilos,
+ * e o hover dos cartões (que também usa transform) segue funcionando. */
+.revelar-ativo .revelar.revelado,
+.revelar-ativo .revelar-grupo.revelado > * {
+  animation: revelarSubir 0.8s var(--ease-papel) backwards;
+}
+.revelar-ativo .revelar-grupo.revelado > :nth-child(2) { animation-delay: 70ms; }
+.revelar-ativo .revelar-grupo.revelado > :nth-child(3) { animation-delay: 140ms; }
+.revelar-ativo .revelar-grupo.revelado > :nth-child(4) { animation-delay: 210ms; }
+.revelar-ativo .revelar-grupo.revelado > :nth-child(5) { animation-delay: 280ms; }
+.revelar-ativo .revelar-grupo.revelado > :nth-child(n + 6) { animation-delay: 340ms; }
+
+/* ---------- Entrada escalonada de grades (cartões do acervo) ----------
+ * Animação de montagem, não de rolagem: o cartão sempre termina visível. */
+@keyframes surgirCartao {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.acervo-grid > * {
+  animation: surgirCartao 0.55s var(--ease-papel) backwards;
+}
+.acervo-grid > :nth-child(2) { animation-delay: 50ms; }
+.acervo-grid > :nth-child(3) { animation-delay: 100ms; }
+.acervo-grid > :nth-child(4) { animation-delay: 150ms; }
+.acervo-grid > :nth-child(5) { animation-delay: 200ms; }
+.acervo-grid > :nth-child(6) { animation-delay: 250ms; }
+.acervo-grid > :nth-child(n + 7) { animation-delay: 300ms; }
+
+/* ---------- Navegação: sublinhado dourado que se desenha ---------- */
+.pub-header nav a.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 1px;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.35s var(--ease-papel);
+}
+.pub-header nav a.nav-link:hover::after {
+  transform: scaleX(0.45);
+}
+.pub-header nav a.nav-link.active::after {
+  transform: scaleX(1);
+}
+
+/* ---------- Cartões e fotos ---------- */
+.card.hover:hover {
+  transform: translateY(-2px);
+}
+.card.hover img {
+  transition: transform 0.7s var(--ease-papel);
+}
+.card.hover:hover img {
+  transform: scale(1.035);
+}
+
+/* ---------- Troca de página ---------- */
+@keyframes entrarPagina {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+:where(#conteudo-principal) > * {
+  animation: entrarPagina 0.35s ease-out backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revelar-ativo .revelar:not(.revelado),
+  .revelar-ativo .revelar-grupo:not(.revelado) > * {
+    opacity: 1;
+  }
+  .revelar-ativo .revelar.revelado,
+  .revelar-ativo .revelar-grupo.revelado > *,
+  .acervo-grid > *,
+  :where(#conteudo-principal) > * {
+    animation: none;
+  }
+  .card.hover:hover,
+  .card.hover:hover img {
+    transform: none;
+  }
+}
+
+/* Impressão (ficha em PDF): nada pode ficar à espera de rolagem. */
+@media print {
+  .revelar-ativo .revelar,
+  .revelar-ativo .revelar-grupo > *,
+  .acervo-grid > *,
+  :where(#conteudo-principal) > * {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}

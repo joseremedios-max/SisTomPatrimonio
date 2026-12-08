@@ -15,7 +15,7 @@ export function FichaSecao({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="card ficha-sec" aria-labelledby={`${id}-titulo`}>
+    <section id={id} className="card ficha-sec revelar" aria-labelledby={`${id}-titulo`}>
       <div className="ficha-sec-head">
         <div>
           <div className="ficha-sec-num">§ {num}</div>

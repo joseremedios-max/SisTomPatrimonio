@@ -214,7 +214,7 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
             }
             value={novoCodigo}
             onChange={(e) => setNovoCodigo(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded text-sm"
+            className="input"
           />
         </div>
         <div>
@@ -227,7 +227,7 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
             required
             value={novoBemId}
             onChange={(e) => setNovoBemId(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded text-sm bg-white"
+            className="select"
           >
             {bens.map((b) => (
               <option key={b.id} value={b.id}>
@@ -247,7 +247,7 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
             id="select-responsavel-delegado"
             value={novoResponsavelId}
             onChange={(e) => setNovoResponsavelId(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded text-sm bg-white"
+            className="select"
           >
             <option value="">
               {modoCriacaoAdmin === 'LAUDO_EMERGENCIA'
@@ -273,7 +273,7 @@ export const CriarOrdemServicoForm: React.FC<CriarOrdemServicoFormProps> = ({
             data-testid="select-nivel-risco-preliminar"
             value={filtroNivelRisco === 'TODOS' ? novoNivelRisco : filtroNivelRisco}
             onChange={(e) => handleMudarNivelRiscoPreliminar(e.target.value)}
-            className="w-full p-2 border border-gray-300 rounded text-sm bg-white font-medium"
+            className="select"
           >
             <option value="BAIXO">BAIXO</option>
             <option value="MEDIO">MÉDIO</option>

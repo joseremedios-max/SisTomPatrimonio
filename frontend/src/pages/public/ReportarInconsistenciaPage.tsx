@@ -164,7 +164,7 @@ export default function ReportarInconsistenciaPage() {
                   id="seletor-bem"
                   value={bemId}
                   onChange={(e) => setBemId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-900 focus:border-[#154348] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+                  className="select"
                 >
                   <option value="">-- Escolha um bem cultural da lista ou digite abaixo --</option>
                   {bens.map((b) => (
@@ -225,7 +225,7 @@ export default function ReportarInconsistenciaPage() {
                 value={descricao}
                 onChange={(e) => setDescricao(e.target.value)}
                 required
-                className="min-h-36 w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-sm text-slate-900 focus:border-[#154348] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+                className="textarea min-h-36"
                 placeholder="Descreva com detalhes a patologia observada (ex.: desprendimento de azulejos, infiltração no telhado, obra sem chancela) ou sugestão de revisão histórica..."
               />
             </div>

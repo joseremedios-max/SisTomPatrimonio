@@ -32,7 +32,9 @@
 .ficha-meta { display: flex; gap: 24px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); }
 .ficha-meta span { display: flex; align-items: center; gap: 6px; }
 .ficha-actions { display: flex; flex-direction: column; gap: 8px; flex: none; }
-.ficha-actions .btn.ghost { align-self: flex-end; }
+.ficha-actions .btn { justify-content: center; }
+.ficha-actions .btn.ghost { border-color: transparent; color: var(--ink-3); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.ficha-actions .btn.ghost:hover { color: var(--clay); background: transparent; text-decoration-color: currentColor; }
 
 /* ---- corpo: sumário · conteúdo · lateral ---- */
 .ficha-body { max-width: 1360px; margin: 0 auto; padding: 48px 32px 80px; display: grid; grid-template-columns: 200px minmax(0, 1fr) 300px; gap: 40px; }

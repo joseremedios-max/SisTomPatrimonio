@@ -71,7 +71,7 @@ export function SalvaguardaSolicitarRemocaoModal({
             onChange={(e) => onChangeMotivoSolicitacaoTecnico(e.target.value)}
             required
             minLength={10}
-            className="min-h-24 w-full rounded-xl border border-slate-300 p-3 text-sm"
+            className="textarea min-h-24"
             placeholder="Explique o erro material ou informe o ID do plano duplicado para análise do Administrador..."
           />
         </div>

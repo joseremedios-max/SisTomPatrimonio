@@ -60,7 +60,7 @@ export function NovoProcessoForm({
           <select
             value={novoProcesso.tipoAcao}
             onChange={(e) => setNovoProcesso({ ...novoProcesso, tipoAcao: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="select"
           >
             {Object.entries(TIPOS_ACAO_LABELS).map(([chave, label]) => (
               <option key={chave} value={chave}>
@@ -87,7 +87,7 @@ export function NovoProcessoForm({
           <select
             value={novoProcesso.fase}
             onChange={(e) => setNovoProcesso({ ...novoProcesso, fase: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="select"
           >
             <option value="INICIAL">INICIAL (Rascunho/Protocolo)</option>
             <option value="INSTRUCAO">INSTRUÇÃO</option>

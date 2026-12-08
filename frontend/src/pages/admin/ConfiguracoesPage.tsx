@@ -132,7 +132,7 @@ export default function ConfiguracoesPage() {
                   onChange={(e) =>
                     setConfig({ ...config, jwt_access_token_minutos: e.target.value })
                   }
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono"
+                  className="input font-mono"
                 />
                 <button
                   type="button"
@@ -157,7 +157,7 @@ export default function ConfiguracoesPage() {
                   onChange={(e) =>
                     setConfig({ ...config, jwt_refresh_token_horas: e.target.value })
                   }
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono"
+                  className="input font-mono"
                 />
                 <button
                   type="button"
@@ -179,7 +179,7 @@ export default function ConfiguracoesPage() {
                   onChange={(e) =>
                     setConfig({ ...config, obrigatoriedade_2fa: e.target.value })
                   }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
+                  className="select sm"
                 >
                   <option value="TODOS_PERFIS">Obrigatório para TODOS os perfis</option>
                   <option value="ALTO_PRIVILEGIO">Obrigatório apenas para alto privilégio (ADMIN/JURIDICO)</option>
@@ -216,7 +216,7 @@ export default function ConfiguracoesPage() {
                   max={5120}
                   value={config.upload_maximo_mb}
                   onChange={(e) => setConfig({ ...config, upload_maximo_mb: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono"
+                  className="input font-mono"
                 />
                 <button
                   type="button"
@@ -240,7 +240,7 @@ export default function ConfiguracoesPage() {
                   step={500}
                   value={config.clamav_timeout_ms}
                   onChange={(e) => setConfig({ ...config, clamav_timeout_ms: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono"
+                  className="input font-mono"
                 />
                 <button
                   type="button"
@@ -278,7 +278,7 @@ export default function ConfiguracoesPage() {
                   value={config.ambiente}
                   onChange={(e) => setConfig({ ...config, ambiente: e.target.value })}
                   placeholder="Ex.: Produção - SIP-MA Oficial"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className="input"
                 />
                 <button
                   type="button"
@@ -302,7 +302,7 @@ export default function ConfiguracoesPage() {
                     setConfig({ ...config, email_notificacao_ouvidoria: e.target.value })
                   }
                   placeholder="ouvidoria.patrimonio@secma.ma.gov.br"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className="input"
                 />
                 <button
                   type="button"

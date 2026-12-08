@@ -84,7 +84,7 @@ export function SalvaguardaEditModal({
             value={editPlanoAcao}
             onChange={(e) => onChangeEditPlanoAcao(e.target.value)}
             required
-            className="min-h-20 w-full rounded-xl border border-slate-300 p-3 text-sm"
+            className="textarea min-h-20"
           />
         </div>
 
@@ -96,7 +96,7 @@ export function SalvaguardaEditModal({
           <textarea
             value={editObjetivoMetas}
             onChange={(e) => onChangeEditObjetivoMetas(e.target.value)}
-            className="min-h-24 w-full rounded-xl border border-slate-300 p-3 text-sm"
+            className="textarea min-h-24"
             placeholder="Registre o avanço das oficinas, entregas de inventário participativo ou motivo de inviabilidade..."
           />
         </div>
@@ -107,7 +107,7 @@ export function SalvaguardaEditModal({
             <select
               value={editStatus}
               onChange={(e) => onChangeEditStatus(e.target.value as StatusCicloSalvaguarda)}
-              className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm font-bold"
+              className="select"
             >
               <option value="PLANEJADO">PLANEJADO</option>
               <option value="ATIVO">ATIVO (Em Execução)</option>

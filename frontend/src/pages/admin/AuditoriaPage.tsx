@@ -247,7 +247,7 @@ export const AuditoriaPage: React.FC = () => {
               value={termo}
               onChange={(e) => setTermo(e.target.value)}
               placeholder="Buscar por ator (e-mail), IP, ID da entidade ou endpoint..."
-              className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs focus:border-emerald-600 focus:outline-none"
+              className="input sm pl-9 pr-3"
             />
           </div>
 
@@ -256,7 +256,7 @@ export const AuditoriaPage: React.FC = () => {
             <select
               value={filtroMetodo}
               onChange={(e) => setFiltroMetodo(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold"
+              className="select sm"
             >
               <option value="TODOS">Todos Métodos HTTP</option>
               <option value="GET">GET (Leitura / Vazamento)</option>
@@ -269,7 +269,7 @@ export const AuditoriaPage: React.FC = () => {
           <select
             value={filtroEntidade}
             onChange={(e) => setFiltroEntidade(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs"
+            className="select sm"
           >
             <option value="TODAS">Todas as Entidades</option>
             {entidadesDisponiveis.map((ent) => (
@@ -284,7 +284,7 @@ export const AuditoriaPage: React.FC = () => {
             value={filtroCorrelationId}
             onChange={(e) => setFiltroCorrelationId(e.target.value)}
             placeholder="Correlation ID (fio condutor)"
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs"
+            className="input sm font-mono"
           />
         </div>
       </div>

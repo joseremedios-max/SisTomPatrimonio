@@ -116,13 +116,13 @@ export default function GeorreferenciamentoPage() {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2">
                 <input
-                  className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs"
+                  className="input sm w-28 font-mono"
                   value={gis.latitudeBusca}
                   onChange={(e) => gis.setLatitudeBusca(e.target.value)}
                   aria-label="Latitude"
                 />
                 <input
-                  className="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono text-xs"
+                  className="input sm w-28 font-mono"
                   value={gis.longitudeBusca}
                   onChange={(e) => gis.setLongitudeBusca(e.target.value)}
                   aria-label="Longitude"

@@ -356,7 +356,7 @@ export default function RelatoriosPage() {
                 <select
                   value={tipoConsulta}
                   onChange={(e) => setTipoConsulta(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                  className="select sm"
                 >
                   {opcoesPermitidas.map((op) => (
                     <option key={op.value} value={op.value}>
@@ -374,7 +374,7 @@ export default function RelatoriosPage() {
                   <select
                     value={mesReferencia}
                     onChange={(e) => setMesReferencia(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                    className="select sm"
                   >
                     {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                       <option key={m} value={m}>
@@ -391,7 +391,7 @@ export default function RelatoriosPage() {
                   <select
                     value={nivelRisco}
                     onChange={(e) => setNivelRisco(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                    className="select sm"
                   >
                     <option value="TODOS">Todos</option>
                     <option value="CRITICO">Crítico</option>

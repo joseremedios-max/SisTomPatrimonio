@@ -50,7 +50,9 @@
   background: var(--paper-2);
 }
 .btn.outline-hero {
+  color: #F5EFDB;
   background: rgba(236, 230, 212, 0.1);
+  border-color: rgba(236, 230, 212, 0.4);
   box-shadow: none;
   backdrop-filter: blur(4px);
 }
@@ -213,34 +215,68 @@
   color: var(--ink-3);
   font-weight: 500;
 }
-.input,
-.select,
-.textarea {
-  width: 100%;
-  padding: 9px 12px;
-  background: var(--paper);
-  border: 1px solid var(--line-2);
-  color: var(--ink);
-  font-size: 13.5px;
-  border-radius: var(--radius-sm);
-  outline: none;
-  transition: border-color var(--t), background var(--t), box-shadow var(--t);
-}
-.input:hover,
-.select:hover,
-.textarea:hover {
-  border-color: var(--line-strong);
-}
-.input:focus,
-.select:focus,
-.textarea:focus {
-  border-color: var(--petroleum-2);
-  background: #FFFDF5;
-  box-shadow: var(--ring);
-}
-.textarea {
-  resize: vertical;
-  min-height: 80px;
+/* Em @layer components: utilitarios do Tailwind (pl-9, min-h-24...) ainda
+ * ajustam um campo quando precisam, sem perder o estilo da casa. */
+@layer components {
+  .input,
+  .select,
+  .textarea {
+    width: 100%;
+    padding: 9px 12px;
+    background-color: var(--paper);
+    border: 1px solid var(--line-2);
+    color: var(--ink);
+    font-size: 13.5px;
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: border-color var(--t), background var(--t), box-shadow var(--t);
+  }
+  .input:hover,
+  .select:hover,
+  .textarea:hover {
+    border-color: var(--line-strong);
+  }
+  .input:focus,
+  .select:focus,
+  .textarea:focus {
+    border-color: var(--petroleum-2);
+    background-color: #FFFDF5;
+    box-shadow: var(--ring);
+  }
+  .textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+  .input::placeholder,
+  .textarea::placeholder {
+    color: var(--ink-4);
+  }
+  .input:disabled,
+  .select:disabled,
+  .textarea:disabled,
+  .input:read-only {
+    background-color: var(--paper-2);
+    color: var(--ink-3);
+    cursor: not-allowed;
+  }
+  .input.sm,
+  .select.sm,
+  .textarea.sm {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .select {
+    appearance: none;
+    padding-right: 30px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236A6E68' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    cursor: pointer;
+  }
+  .select.sm {
+    padding-right: 26px;
+    background-position: right 9px center;
+  }
 }
 .search {
   display: flex;

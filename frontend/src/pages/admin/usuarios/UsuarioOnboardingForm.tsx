@@ -72,7 +72,7 @@ export function UsuarioOnboardingForm({
           required
         />
         <select
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800"
+          className="select"
           value={formCriar.perfil}
           onChange={(e) => onChange({ ...formCriar, perfil: e.target.value as PerfilUsuario })}
         >

@@ -97,7 +97,7 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
   const valor = (campo: string) => dados[campo] ?? '';
   const texto = (campo: string, placeholder?: string) => (
     <input
-      className="w-full rounded border border-slate-300 px-3 py-2"
+      className="input"
       value={String(valor(campo))}
       placeholder={placeholder}
       onChange={(event) => onAlterarDado(campo, event.target.value)}
@@ -113,7 +113,7 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
           <Campo label="Código identificador" required>
             <input
               required
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="input"
               placeholder="Ex: DEV-MAT-004"
               value={codigo}
               onChange={(event) => onChangeCodigo(event.target.value)}
@@ -122,7 +122,7 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
           <Campo label="Natureza patrimonial" required>
             <select
               required
-              className="w-full rounded border border-slate-300 bg-white px-3 py-2"
+              className="select"
               value={natureza}
               onChange={(event) => {
                 onChangeNatureza(event.target.value as NaturezaBem);
@@ -137,14 +137,14 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
           <Campo label="Nome do bem" required>
             <input
               required
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="input"
               value={nome}
               onChange={(event) => onChangeNome(event.target.value)}
             />
           </Campo>
           <Campo label="Organização responsável (UUID ou automático SECMA)" optional>
             <input
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="input"
               placeholder="Preenchido automaticamente pela SECMA se vazio"
               value={organizacaoResponsavelId}
               onChange={(event) => onChangeOrganizacao(event.target.value)}
@@ -191,7 +191,7 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
         <div className="grid gap-4 md:grid-cols-2">
           <Campo label="Esfera de proteção" publicBadge>
             <select
-              className="w-full rounded border border-slate-300 bg-white px-3 py-2"
+              className="select"
               value={String(valor('esferaProtecao'))}
               onChange={(event) => onAlterarDado('esferaProtecao', event.target.value)}
             >
@@ -205,7 +205,7 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
           </Campo>
           <Campo label="Livro do Tombo / Registro IPHAN" publicBadge>
             <select
-              className="w-full rounded border border-slate-300 bg-white px-3 py-2"
+              className="select"
               value={String(valor('livroTombo'))}
               onChange={(event) => onAlterarDado('livroTombo', event.target.value)}
             >
@@ -283,7 +283,7 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
           <Campo label="Resumo público curto (cartões do portal)" publicBadge>
             <textarea
               rows={2}
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="textarea"
               placeholder="Síntese de 1 a 2 linhas para exibição nos cartões públicos"
               value={resumoPublico}
               onChange={(event) => onChangeResumoPublico(event.target.value)}
@@ -292,7 +292,7 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
           <Campo label="História e contexto completo" publicBadge>
             <textarea
               rows={5}
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="textarea"
               placeholder="Descreva a história, formação, arquitetura ou contexto cultural deste bem. Separe parágrafos com linha em branco."
               value={descricao}
               onChange={(event) => onChangeDescricao(event.target.value)}
@@ -301,7 +301,7 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
           <Campo label="Significância cultural (por que este bem é Patrimônio)" publicBadge>
             <textarea
               rows={3}
-              className="w-full rounded border border-slate-300 px-3 py-2"
+              className="textarea"
               placeholder="Explique o valor histórico, artístico, etnográfico ou científico que justifica a proteção"
               value={String(valor('significanciaCultural'))}
               onChange={(event) => onAlterarDado('significanciaCultural', event.target.value)}
@@ -314,7 +314,7 @@ export function WizardStepsContent(props: WizardStepsContentProps) {
         <div className="space-y-4">
           <Campo label="Classificação de segurança" required>
             <select
-              className="w-full rounded border border-slate-300 bg-white px-3 py-2"
+              className="select"
               value={classificacao}
               onChange={(event) =>
                 onChangeClassificacao(event.target.value as ClassificacaoSeguranca)

@@ -75,7 +75,7 @@ export function GisSidebar({
             value={busca}
             onChange={(e) => onChangeBusca(e.target.value)}
             placeholder="Filtrar bem cultural ou código..."
-            className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs focus:border-emerald-600 focus:outline-none"
+            className="input sm pl-9 pr-3"
           />
         </div>
 
@@ -150,7 +150,7 @@ export function GisSidebar({
                   e.target.value as 'POLIGONAL_TOMBAMENTO' | 'AREA_ENTORNO'
                 )
               }
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+              className="select sm"
             >
               <option value="POLIGONAL_TOMBAMENTO">Perímetro Tombado (Poligonal)</option>
               <option value="AREA_ENTORNO">Área de Entorno / Amortecimento</option>
@@ -230,7 +230,7 @@ export function GisSidebar({
               value={codigoVistoriaGps}
               onChange={(e) => onChangeCodigoVistoriaGps(e.target.value)}
               placeholder="VIST-CAMPO-2026 (padrão se vazio)"
-              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+              className="input sm"
             />
           </div>
           <div>
@@ -244,7 +244,7 @@ export function GisSidebar({
               value={descricaoFotoGps}
               onChange={(e) => onChangeDescricaoFotoGps(e.target.value)}
               placeholder="Descrição da evidência no local"
-              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+              className="input sm"
             />
           </div>
           <button

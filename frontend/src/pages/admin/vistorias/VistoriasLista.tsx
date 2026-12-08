@@ -117,7 +117,7 @@ export const VistoriasLista: React.FC<VistoriasListaProps> = ({
             aria-label="Filtrar por situação do laudo"
             value={filtroStatus}
             onChange={(e) => onChangeFiltroStatus(e.target.value as FiltroStatusVistoria)}
-            className="p-1 border border-slate-300 rounded text-xs bg-white font-medium text-slate-700"
+            className="select sm"
           >
             <option value="TODOS">Todas as Vistorias</option>
             <option value="PLANEJADA">Agendadas / Ordens de Serviço (Sem Laudo)</option>

@@ -68,7 +68,7 @@ export function UsuarioEdicaoModal({
             <input
               value={usuarioEdicao.email}
               disabled
-              className="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 font-mono text-xs text-slate-600"
+              className="input sm font-mono"
             />
             <p className="mt-0.5 text-[11px] text-slate-500">
               Para trocar de e-mail institucional, inative esta conta e crie uma nova.
@@ -91,7 +91,7 @@ export function UsuarioEdicaoModal({
                 onChange={(e) =>
                   onChangeForm({ ...formEdicao, perfil: e.target.value as PerfilUsuario })
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold"
+                className="select sm"
               >
                 <option value="ADMIN">ADMIN</option>
                 <option value="TECNICO">TECNICO</option>
@@ -209,7 +209,7 @@ export function UsuarioInativarModal({
           value={justificativa}
           onChange={(e) => onChangeJustificativa(e.target.value)}
           placeholder="Motivo da suspensão/inativação (ex.: fim de contrato ou desligamento)"
-          className="mb-4 w-full rounded-xl border border-slate-300 p-2.5 text-xs"
+          className="textarea sm mb-4"
         />
         <div className="flex justify-end gap-2 text-xs">
           <button

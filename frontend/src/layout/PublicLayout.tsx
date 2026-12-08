@@ -4,11 +4,13 @@ import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { Icon } from '../components/sip/Icon';
 import api from '../services/api';
+import { useRevelarAoRolar } from '../hooks/useRevelarAoRolar';
 
 export default function PublicLayout({ children }: { children?: ReactNode }) {
   const { pathname, hash } = useLocation();
   const [modoManutencao, setModoManutencao] = useState(false);
   const telaDeMapa = pathname === '/mapa' || pathname.startsWith('/mapa/');
+  useRevelarAoRolar();
 
   useEffect(() => {
     api

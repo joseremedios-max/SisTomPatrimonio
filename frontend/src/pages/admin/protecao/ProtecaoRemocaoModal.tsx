@@ -102,7 +102,7 @@ export function ProtecaoRemocaoModal({
           <select
             value={motivoRemocao}
             onChange={(e) => onChangeMotivoRemocao(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-semibold"
+            className="select"
           >
             {isAdmin && (
               <>
@@ -134,7 +134,7 @@ export function ProtecaoRemocaoModal({
             onChange={(e) => onChangeJustificativaRemocao(e.target.value)}
             required
             minLength={10}
-            className="min-h-24 w-full rounded-xl border border-slate-300 p-3 text-sm"
+            className="textarea min-h-24"
             placeholder="Informe o número do acórdão/decisão judicial, despacho superior ou parecer técnico que fundamenta o ato..."
           />
         </div>

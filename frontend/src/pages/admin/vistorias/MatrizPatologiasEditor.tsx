@@ -50,7 +50,7 @@ export const MatrizPatologiasEditor: React.FC<MatrizPatologiasEditorProps> = ({
                   type="text"
                   value={p.tipo}
                   onChange={(e) => onEditarItem(idx, 'tipo', e.target.value)}
-                  className="w-full p-1.5 border border-gray-300 rounded text-xs font-semibold text-gray-900"
+                  className="input sm"
                 />
               </div>
               <div className="sm:col-span-3">
@@ -60,7 +60,7 @@ export const MatrizPatologiasEditor: React.FC<MatrizPatologiasEditorProps> = ({
                 <select
                   value={p.severidade}
                   onChange={(e) => onEditarItem(idx, 'severidade', e.target.value)}
-                  className="w-full p-1.5 border border-gray-300 rounded text-xs bg-white font-semibold"
+                  className="select sm"
                 >
                   <option value="BAIXA">BAIXA</option>
                   <option value="MEDIA">MÉDIA</option>
@@ -76,7 +76,7 @@ export const MatrizPatologiasEditor: React.FC<MatrizPatologiasEditorProps> = ({
                   type="text"
                   value={p.descricao}
                   onChange={(e) => onEditarItem(idx, 'descricao', e.target.value)}
-                  className="w-full p-1.5 border border-gray-300 rounded text-xs text-gray-800"
+                  className="input sm"
                 />
               </div>
               <div className="sm:col-span-1 flex justify-end pt-3">
@@ -105,7 +105,7 @@ export const MatrizPatologiasEditor: React.FC<MatrizPatologiasEditorProps> = ({
             placeholder="Tipo (ex: Fissura estrutural grave, Desprendimento de azulejos)"
             value={novaPatologia.tipo}
             onChange={(e) => onChangeNovaPatologia({ ...novaPatologia, tipo: e.target.value })}
-            className="p-1.5 border border-gray-300 rounded text-xs bg-white"
+            className="input sm"
           />
           <select
             value={novaPatologia.severidade}
@@ -115,7 +115,7 @@ export const MatrizPatologiasEditor: React.FC<MatrizPatologiasEditorProps> = ({
                 severidade: e.target.value as Patologia['severidade'],
               })
             }
-            className="p-1.5 border border-gray-300 rounded text-xs bg-white"
+            className="select sm"
           >
             <option value="BAIXA">Baixa</option>
             <option value="MEDIA">Média</option>
@@ -130,7 +130,7 @@ export const MatrizPatologiasEditor: React.FC<MatrizPatologiasEditorProps> = ({
           onChange={(e) =>
             onChangeNovaPatologia({ ...novaPatologia, descricao: e.target.value })
           }
-          className="w-full p-1.5 border border-gray-300 rounded text-xs bg-white"
+          className="input sm"
         />
         <button
           type="button"

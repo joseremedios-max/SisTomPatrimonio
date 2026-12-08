@@ -100,7 +100,7 @@ export function ProtecaoEdicaoModal({
             <select
               value={editEsfera}
               onChange={(e) => onChangeEditEsfera(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm"
+              className="select"
             >
               <option value="ESTADUAL">ESTADUAL</option>
               <option value="FEDERAL">FEDERAL</option>
@@ -114,7 +114,7 @@ export function ProtecaoEdicaoModal({
             <select
               value={editTipoProtecao}
               onChange={(e) => onChangeEditTipoProtecao(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm"
+              className="select"
             >
               <option value="TOMBAMENTO">TOMBAMENTO</option>
               <option value="REGISTRO">REGISTRO</option>
@@ -127,7 +127,7 @@ export function ProtecaoEdicaoModal({
             <select
               value={editFase}
               onChange={(e) => onChangeEditFase(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm font-bold"
+              className="select"
             >
               <option value="EM_ESTUDO">EM_ESTUDO</option>
               <option value="EM_INSTRUCAO">EM_INSTRUCAO</option>
@@ -148,7 +148,7 @@ export function ProtecaoEdicaoModal({
               value={editLivroTombo}
               onChange={(e) => onChangeEditLivroTombo(e.target.value)}
               required={editFase === 'HOMOLOGADO'}
-              className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800"
+              className="select sm"
             >
               <option value="">Selecione o Livro oficial...</option>
               <optgroup label="Livros do Tombo (Decreto-Lei nº 25/1937)">
@@ -214,7 +214,7 @@ export function ProtecaoEdicaoModal({
           <textarea
             value={editObservacao}
             onChange={(e) => onChangeEditObservacao(e.target.value)}
-            className="min-h-24 w-full rounded-xl border border-slate-300 p-3 text-sm"
+            className="textarea min-h-24"
             placeholder="Anexe ou atualize o parecer técnico de instrução ou despacho de homologação..."
           />
         </div>

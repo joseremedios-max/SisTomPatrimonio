@@ -72,7 +72,7 @@ export function DocumentoAcaoModal({
                   : 'Ex.: Arquivo anexado em duplicidade no acervo homologado.'
               }
               required={tipoAcaoModal !== 'REMOVER_CONDICIONAL'}
-              className="w-full rounded-xl border border-slate-300 p-3 text-xs"
+              className="textarea sm"
             />
           </div>
 

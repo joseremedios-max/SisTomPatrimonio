@@ -66,7 +66,7 @@ export function EditarProcessoModal({
               <select
                 value={formEdicao.fase}
                 onChange={(e) => setFormEdicao({ ...formEdicao, fase: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="select"
               >
                 <option value="INICIAL">INICIAL</option>
                 <option value="INSTRUCAO">INSTRUÇÃO</option>

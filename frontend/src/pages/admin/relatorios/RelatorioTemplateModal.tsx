@@ -59,7 +59,7 @@ export function RelatorioTemplateModal({
             <select
               value={formTemplate.tipoConsulta}
               onChange={(e) => onChangeForm({ ...formTemplate, tipoConsulta: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+              className="select sm"
             >
               {OPCOES_CONSULTA.filter((o) => o.value !== 'SEGREDO_JUSTICA_MOVIMENTACOES').map(
                 (op) => (

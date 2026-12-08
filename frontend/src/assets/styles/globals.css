@@ -11,6 +11,7 @@
 @import "./sip/midia.css";
 @import "./sip/admin.css";
 @import "./sip/painel.css";
+@import "./sip/motion.css";
 
 /* Isolamento do Visualizador 360º (Photo Sphere Viewer WebGL) */
 .psv-container--fullscreen {
