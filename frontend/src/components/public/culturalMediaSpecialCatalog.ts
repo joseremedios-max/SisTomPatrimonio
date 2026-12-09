@@ -4,8 +4,8 @@ export function criarMidiaImaterial(padraoSvg: 'tambor' | 'bumba'): MidiaCurator
   return {
     imagemCapa: '/mock-media/Complexo Cultural do Bumba-meu-boi do Maranhão.jpg',
     panorama360Url: '/mock-media/Complexo Cultural do Bumba-meu-boi do Maranhão360.jpg',
-    paletaGradiente: 'from-[#0F172A] via-[#1E3A8A] to-[#991B1B]',
-    acentoCor: '#F59E0B',
+    paletaGradiente: 'from-[#15191A] via-[#1F5A60] to-[#93432A]',
+    acentoCor: '#9C7A37',
     etiquetaCuradoria: 'Patrimônio Cultural Imaterial da Humanidade · UNESCO',
     periodoHistorico: 'Ciclo Junino Maranhense · 5 Sotaques Tradicionais',
     duracaoVisitaVirtual: 'Tour 360º · Terreiro Junino e Bordados de Veludo',
@@ -84,8 +84,8 @@ export function criarMidiaArqueologica(ehItaquiBacanga: boolean): MidiaCuratoria
   return {
     imagemCapa: capaArqueologica,
     panorama360Url: '/mock-media/Sítio Arqueológico Experimental360.jpg',
-    paletaGradiente: 'from-[#1C1917] via-[#292524] to-[#065F46]',
-    acentoCor: '#34D399',
+    paletaGradiente: 'from-[#232826] via-[#232826] to-[#355C39]',
+    acentoCor: '#9DB8B6',
     etiquetaCuradoria: 'Acautelamento Arqueológico Federal · Lei nº 3.924/1961',
     periodoHistorico: 'Arqueologia Histórica e Pré-Colonial Estuarina · São Luís',
     duracaoVisitaVirtual: 'Inspeção de Estruturas & Estratigrafia 360º',

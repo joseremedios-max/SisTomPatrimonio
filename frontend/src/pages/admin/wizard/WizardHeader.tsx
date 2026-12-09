@@ -39,7 +39,7 @@ export function WizardHeader({
   onExcluir,
 }: WizardHeaderProps) {
   return (
-    <div className="mb-6 border-b pb-4">
+    <div className="mb-6 border-b border-[var(--line)] pb-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
@@ -48,22 +48,18 @@ export function WizardHeader({
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800"
             >
               <IconSetaEsquerda size={14} />
-              <span>Voltar ao Acervo Cultural</span>
+              <span>Voltar a Bens culturais</span>
             </Link>
             {modoEdicao && (
               <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">
-                Modo Edição / Supervisão · Status: {statusAtual}
+                Edição / supervisão · {statusAtual}
               </span>
             )}
           </div>
-          <div className="mt-1 flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-slate-800">
-              {modoEdicao
-                ? `Editar Bem Cultural no Wizard (${codigo || 'Carregando...'})`
-                : 'Cadastro de Bem Cultural'}
-            </h1>
-          </div>
-          <p className="text-sm text-slate-500">
+          <h1 className="mt-2 font-[family-name:var(--font-display)] text-[30px] font-normal leading-tight text-[var(--ink)]">
+            {modoEdicao ? `Editar bem cultural · ${codigo || 'carregando…'}` : 'Cadastrar bem cultural'}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
             Etapa {etapa} de {ETAPAS_WIZARD.length} — <strong>{ETAPAS_WIZARD[etapa - 1]}</strong>
             {autorOriginalNome && (
               <span className="ml-2 text-xs text-slate-600">
@@ -102,7 +98,7 @@ export function WizardHeader({
               className="inline-flex items-center gap-1.5 rounded border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100"
             >
               <IconLixeira size={14} />
-              <span>Excluir (Soft Delete)</span>
+              <span>Excluir (exclusão lógica)</span>
             </button>
           )}
         </div>
@@ -159,7 +155,7 @@ export function WizardHeader({
               onClick={() => alcancada && onSelectEtapa(numeroEtapa)}
               className={`rounded px-2 py-0.5 text-[11px] font-medium transition ${
                 ativa
-                  ? 'bg-[#0F2C3D] font-bold text-white'
+                  ? 'bg-[#154348] font-bold text-white'
                   : alcancada
                     ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                     : 'cursor-not-allowed bg-slate-50 text-slate-400'

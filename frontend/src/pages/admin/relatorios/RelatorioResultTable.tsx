@@ -32,7 +32,7 @@ export function RelatorioResultTable({
               ) : resultado.tipoConsulta === 'PRODUCAO_INDIVIDUAL_CONSULTOR' ? (
                 <IconAdminVistorias size={16} className="text-emerald-800" />
               ) : (
-                <IconAdminRelatorios size={16} className="text-[#0F2C3D]" />
+                <IconAdminRelatorios size={16} className="text-[#154348]" />
               )}
               <span>{resultado.titulo}</span>
             </h3>
@@ -60,7 +60,7 @@ export function RelatorioResultTable({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F2C3D] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#163f57]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#154348] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1F5A60]"
           >
             <IconImprimir size={13} />
             <span>{isConsultor ? 'PDF (Fatura)' : 'Imprimir / PDF'}</span>

@@ -21,7 +21,7 @@ export function ProcessosListaPanel({
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
       <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-3">
         <h2 className="inline-flex items-center gap-2 font-serif text-base font-bold text-slate-900">
-          <IconAdminJuridico size={18} className="text-[#0F2C3D]" />
+          <IconAdminJuridico size={18} className="text-[#154348]" />
           <span>Autos Processuais ({processosFiltrados.length})</span>
         </h2>
       </div>

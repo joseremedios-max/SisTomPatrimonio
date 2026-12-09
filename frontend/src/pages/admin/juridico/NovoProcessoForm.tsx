@@ -25,7 +25,7 @@ export function NovoProcessoForm({
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div className="flex items-center gap-2">
-          <IconAdminWizard size={18} className="text-[#0F2C3D]" />
+          <IconAdminWizard size={18} className="text-[#154348]" />
           <h2 className="font-serif text-base font-bold text-slate-900">
             Registrar Nova Ação Judicial, Embargo ou Liminar (Padrão CNJ)
           </h2>
@@ -60,7 +60,7 @@ export function NovoProcessoForm({
           <select
             value={novoProcesso.tipoAcao}
             onChange={(e) => setNovoProcesso({ ...novoProcesso, tipoAcao: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="select"
           >
             {Object.entries(TIPOS_ACAO_LABELS).map(([chave, label]) => (
               <option key={chave} value={chave}>
@@ -87,7 +87,7 @@ export function NovoProcessoForm({
           <select
             value={novoProcesso.fase}
             onChange={(e) => setNovoProcesso({ ...novoProcesso, fase: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="select"
           >
             <option value="INICIAL">INICIAL (Rascunho/Protocolo)</option>
             <option value="INSTRUCAO">INSTRUÇÃO</option>

@@ -128,7 +128,7 @@ export function LogoGovernoPlaceholder({
       data-testid="logo-governo-placeholder"
       className="flex h-full w-full flex-col items-center justify-center rounded-xl border border-slate-300/80 bg-gradient-to-br from-slate-100 via-slate-200/80 to-slate-100 p-6 text-center text-slate-700"
     >
-      <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-[#0F2C3D] px-4 py-3 text-amber-300 shadow-md">
+      <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-[#154348] px-4 py-3 text-amber-300 shadow-md">
         <SipmaLogoMark size={36} />
         <svg
           width={28}
@@ -150,7 +150,7 @@ export function LogoGovernoPlaceholder({
       </div>
       <p className="mt-3 font-serif text-sm font-bold text-slate-900">{titulo}</p>
       <p className="mt-1 max-w-xs text-[11px] leading-relaxed text-slate-600">{subtitulo}</p>
-      <span className="mt-2.5 inline-block rounded-full border border-slate-300 bg-white px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#0F2C3D]">
+      <span className="mt-2.5 inline-block rounded-full border border-slate-300 bg-white px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#154348]">
         Fallback Institucional Ativo · SIP-MA
       </span>
     </div>

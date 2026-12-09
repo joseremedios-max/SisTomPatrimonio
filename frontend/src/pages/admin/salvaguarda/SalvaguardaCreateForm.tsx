@@ -66,7 +66,7 @@ export function SalvaguardaCreateForm({
           value={planoAcao}
           onChange={(e) => onChangePlanoAcao(e.target.value)}
           required
-          className="min-h-24 w-full rounded-xl border border-slate-300 p-3 text-sm"
+          className="textarea min-h-24"
           placeholder="Ex.: Programa de Transmissão Intergeracional dos Toques de Tambor de Crioula e Apoio aos Mestres Artesãos..."
         />
       </div>
@@ -76,7 +76,7 @@ export function SalvaguardaCreateForm({
         <textarea
           value={objetivoMetas}
           onChange={(e) => onChangeObjetivoMetas(e.target.value)}
-          className="min-h-20 w-full rounded-xl border border-slate-300 p-3 text-sm"
+          className="textarea min-h-20"
           placeholder="Ex.: Meta 1: Realizar 12 oficinas de afinação e parelha; Meta 2: Documentar 30 mestres cantadores..."
         />
       </div>
@@ -87,7 +87,7 @@ export function SalvaguardaCreateForm({
           <select
             value={statusCriacao}
             onChange={(e) => onChangeStatusCriacao(e.target.value as StatusCicloSalvaguarda)}
-            className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm font-semibold"
+            className="select"
           >
             <option value="PLANEJADO">PLANEJADO</option>
             <option value="ATIVO">ATIVO</option>
@@ -129,7 +129,7 @@ export function SalvaguardaCreateForm({
       <button
         type="submit"
         disabled={salvando}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F2C3D] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 disabled:opacity-50"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#154348] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 disabled:opacity-50"
       >
         <IconAdminWizard size={16} />
         <span>{salvando ? 'Salvando...' : 'Registrar Plano de Salvaguarda'}</span>

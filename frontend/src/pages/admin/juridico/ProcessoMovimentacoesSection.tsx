@@ -32,7 +32,7 @@ export function ProcessoMovimentacoesSection({
     <div className="border-t border-slate-200 pt-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h3 className="inline-flex items-center gap-2 font-serif text-sm font-bold text-slate-900">
-          <IconRelogioHistorico size={16} className="text-[#0F2C3D]" />
+          <IconRelogioHistorico size={16} className="text-[#154348]" />
           <span>
             Linha do Tempo de Movimentações e Petições Probatórias (SHA-256)
           </span>

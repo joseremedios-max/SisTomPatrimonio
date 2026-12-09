@@ -4,8 +4,8 @@
   "description": "Plataforma governamental de inventário, fiscalização, geoprocessamento e salvaguarda do patrimônio cultural maranhense.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#123b2a",
+  "background_color": "#EFEAE0",
+  "theme_color": "#15191A",
   "lang": "pt-BR",
   "icons": [
     {

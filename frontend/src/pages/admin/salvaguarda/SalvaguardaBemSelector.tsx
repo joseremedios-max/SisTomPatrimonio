@@ -70,7 +70,7 @@ export function SalvaguardaBemSelector({
       <form onSubmit={onConsultar} className="flex flex-wrap gap-2">
         <select
           id="seletor-bem-salvaguarda"
-          className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-[#0F2C3D] focus:bg-white focus:outline-none"
+          className="select flex-1"
           value={bemId}
           onChange={(e) => onChangeBemId(e.target.value)}
         >

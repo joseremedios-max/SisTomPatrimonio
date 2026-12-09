@@ -10,8 +10,8 @@ export default function RiscoPage() {
 
   return (
     <PageShell
-      title="Sala de Situação — Risco e Conservação"
-      subtitle="Agregador contínuo de patologias de vistorias em campo, protocolos da Ouvidoria Cidadã e alertas executivos."
+      title="Alertas de conservação"
+      subtitle="Sala de situação: reúne patologias registradas em vistorias, protocolos da ouvidoria cidadã e alertas executivos."
     >
       <RiscoHeaderBar
         perfil={state.perfil}

@@ -55,7 +55,7 @@ export function LeafletClusters({ markers, initialZoom = 12 }: LeafletClustersPr
                   <strong className="block text-sm text-slate-900">{marker.title}</strong>
                   <a
                     href={`/ficha/${marker.id}`}
-                    className="mt-1 inline-block rounded bg-[#0F2C3D] px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-900"
+                    className="mt-1 inline-block rounded bg-[#154348] px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-900"
                   >
                     Abrir Ficha &amp; Tour 360º →
                   </a>

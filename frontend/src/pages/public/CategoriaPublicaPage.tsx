@@ -1,182 +1,82 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { bemCulturalService } from '../../services/bemCulturalService';
-import type { BemCulturalPublicoDTO, NaturezaBem } from '../../types/dtos';
-import { BemPublicoCard } from '../../components/public/BemPublicoCard';
+import { useState } from 'react';
+import { useAcervoPublico } from '../../hooks/useAcervoPublico';
+import type { NaturezaBem } from '../../types/dtos';
 import { OuvidoriaCta } from '../../components/public/OuvidoriaCta';
-import {
-  IconAzulejoColonial,
-  IconEscudoOuvidoria,
-  IconLupa,
-  IconSetaDireita,
-  IconTamborCrioula,
-  IconUrnaSambaqui,
-} from '../../components/icons/SipmaIcons';
+import { BemCard } from '../../components/sip/acervo/BemCard';
+import { BemTabela } from '../../components/sip/acervo/BemTabela';
+import { AlternarVisualizacao, CampoBusca, CampoSelect, Paginacao } from '../../components/sip/acervo/CamposAcervo';
+import { OPCOES_ORDEM, useListagemAcervo, type OrdemAcervo } from '../../components/sip/acervo/useListagemAcervo';
 import { CATEGORIA_THEMES } from './categoriaThemeConfig';
+import { ImaterialGrade } from './categoria/ImaterialGrade';
+import { ArqueologicoLista } from './categoria/ArqueologicoLista';
 
-export default function CategoriaPublicaPage({
-  natureza,
-  titulo,
-}: {
-  natureza: NaturezaBem;
-  titulo: string;
-}) {
-  const [bens, setBens] = useState<BemCulturalPublicoDTO[]>([]);
+/**
+ * Listagem pública por natureza (protótipo · AcervoScreen, ImaterialScreen e
+ * ArqueoScreen), alimentada pelo endpoint público filtrado por natureza.
+ */
+export default function CategoriaPublicaPage({ natureza }: { natureza: NaturezaBem }) {
   const [busca, setBusca] = useState('');
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState<string | null>(null);
-
-  const isImaterial = String(natureza) === 'IMATERIAL';
-  const isArqueologico = String(natureza) === 'ARQUEOLOGICO';
+  const [modo, setModo] = useState<'grid' | 'list'>('grid');
+  const { bens, carregando, erro } = useAcervoPublico(busca, natureza);
+  const lista = useListagemAcervo(bens, natureza === 'MATERIAL_EDIFICADO' ? 12 : 50);
   const tema = CATEGORIA_THEMES[natureza] ?? CATEGORIA_THEMES.MATERIAL_EDIFICADO;
-
-  useEffect(() => {
-    let ativo = true;
-    bemCulturalService
-      .listarPublicos(busca, natureza)
-      .then((page) => {
-        if (!ativo) return;
-        setBens(page.content);
-        setErro(null);
-      })
-      .catch((error: Error) => {
-        if (!ativo) return;
-        setBens([]);
-        setErro(error.message || 'Não foi possível carregar os bens desta categoria.');
-      })
-      .finally(() => {
-        if (ativo) setCarregando(false);
-      });
-    return () => {
-      ativo = false;
-    };
-  }, [natureza, busca]);
+  const [antes, enfase, depois] = tema.titulo;
+  const ehMaterial = natureza === 'MATERIAL_EDIFICADO';
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
-      {/* Hero Temático por Natureza (Material Edificado, Imaterial ou Arqueológico) */}
-      <section className={`relative overflow-hidden px-6 py-16 text-white ${tema.gradienteHero}`}>
-        <div className="relative z-10 mx-auto max-w-7xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-400/15 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-amber-300">
-            {isImaterial ? (
-              <IconTamborCrioula size={18} />
-            ) : isArqueologico ? (
-              <IconUrnaSambaqui size={18} />
-            ) : (
-              <IconAzulejoColonial size={18} />
-            )}
-            <span>{tema.badge}</span>
-          </div>
-
-          <h1 className="mt-4 font-serif text-4xl font-bold tracking-tight text-white sm:text-5xl">
-            {titulo}
+    <div className="pub-page">
+      <div className={ehMaterial ? 'pub-page-head' : ''} style={ehMaterial ? undefined : { marginBottom: 32 }}>
+        <div>
+          <div className="caps">{tema.caps(bens.length)}</div>
+          <h1 className={`pub-page-title ${ehMaterial ? '' : 'xl'}`}>
+            {antes}
+            {enfase && <em>{enfase}</em>}
+            {depois}
           </h1>
-
-          <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-200 sm:text-lg">
-            {tema.subtituloHero}
-          </p>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {tema.pilares.map((pilar) => (
-              <div
-                key={pilar.livro}
-                className="rounded-xl border border-white/15 bg-black/25 p-4 backdrop-blur-sm"
-              >
-                <h2 className="font-serif text-sm font-bold text-amber-300">{pilar.livro}</h2>
-                <p className="mt-1 text-xs leading-relaxed text-slate-200">{pilar.descricao}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-8 flex max-w-2xl items-center gap-3 rounded-2xl border border-white/20 bg-white/95 px-4 py-2.5 text-slate-900 shadow-xl">
-            <IconLupa size={20} className="text-[#0F2C3D]" />
-            <label htmlFor="busca-categoria-publica" className="sr-only">
-              Filtrar registros de {titulo}
-            </label>
-            <input
-              id="busca-categoria-publica"
-              type="search"
-              value={busca}
-              onChange={(e) => {
-                setCarregando(true);
-                setBusca(e.target.value);
-              }}
-              placeholder={tema.placeholderBusca}
-              className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none"
-            />
-            {busca && (
-              <button
-                type="button"
-                onClick={() => {
-                  setCarregando(true);
-                  setBusca('');
-                }}
-                className="rounded-lg bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700"
-              >
-                Limpar
-              </button>
-            )}
-          </div>
+          {!ehMaterial && <p className="pub-page-lead">{tema.lead}</p>}
         </div>
-      </section>
+        {ehMaterial && <AlternarVisualizacao modo={modo} onChange={setModo} />}
+      </div>
 
-      {isArqueologico && (
-        <div className="border-b border-emerald-200 bg-emerald-50/90 px-6 py-4">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 text-xs text-emerald-950">
-            <div className="flex items-center gap-2.5">
-              <IconEscudoOuvidoria size={20} className="shrink-0 text-emerald-800" />
-              <span>
-                <strong>Nota de Segurança Geoespacial (Lei Federal nº 3.924/1961):</strong> Para
-                prevenir depredação ou coleta clandestina, as coordenadas públicas de sítios
-                arqueológicos exibem referência municipal generalizada, mantendo sua história e
-                significância científica abertas à sociedade.
-              </span>
-            </div>
-            <Link
-              to="/reportar-inconsistencia"
-              className="inline-flex items-center gap-1.5 font-bold text-emerald-900 underline hover:text-emerald-700"
-            >
-              <span>Comunicar achado fortuito ou risco</span>
-              <IconSetaDireita size={14} />
-            </Link>
-          </div>
+      <div className={`acervo-filtros ${ehMaterial ? '' : 'cols-3'}`}>
+        <CampoBusca label="Buscar nesta natureza" placeholder={tema.placeholderBusca} value={busca} onChange={setBusca} />
+        <CampoSelect label="Município" value={lista.municipio} onChange={lista.setMunicipio} options={lista.municipios} />
+        <CampoSelect
+          label="Ordenar por"
+          value={lista.ordem}
+          onChange={(v) => lista.setOrdem(v as OrdemAcervo)}
+          options={OPCOES_ORDEM.filter(([k]) => k !== 'natureza')}
+        />
+      </div>
+
+      {erro && (
+        <div role="alert" className="card acervo-alert risco">
+          Não foi possível carregar os bens desta natureza agora. Tente novamente em instantes.
         </div>
       )}
 
-      <section className="mx-auto max-w-7xl px-6 py-12">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-medium text-slate-600">
-            Exibindo <strong className="text-slate-900">{bens.length}</strong>{' '}
-            {bens.length === 1 ? 'bem acautelado nesta natureza' : 'bens acautelados nesta natureza'}
-          </p>
-          <Link
-            to="/acervo"
-            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F2C3D] hover:text-emerald-800"
-          >
-            <span>Ver catálogo completo de todas as naturezas</span>
-            <IconSetaDireita size={14} />
-          </Link>
+      {!carregando && !erro && lista.filtrados.length === 0 ? (
+        <div className="acervo-empty">
+          <p>Nenhum registro público encontrado para esta busca.</p>
+          <button type="button" className="btn primary" onClick={() => setBusca('')}>
+            Limpar busca
+          </button>
         </div>
-
-        {erro && (
-          <p role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-            {erro}
-          </p>
-        )}
-
-        <div className="grid gap-7 md:grid-cols-2">
-          {bens.map((bem) => (
-            <BemPublicoCard key={bem.id} bem={bem} />
+      ) : natureza === 'IMATERIAL' ? (
+        <ImaterialGrade bens={lista.itens} />
+      ) : natureza === 'ARQUEOLOGICO' ? (
+        <ArqueologicoLista bens={lista.itens} />
+      ) : modo === 'grid' ? (
+        <div className="acervo-grid" aria-live="polite" aria-busy={carregando}>
+          {lista.itens.map((bem) => (
+            <BemCard key={bem.id} bem={bem} />
           ))}
-
-          {!carregando && !erro && bens.length === 0 && (
-            <p className="col-span-full rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-600">
-              Nenhum registro público encontrado para esta busca.
-            </p>
-          )}
         </div>
-      </section>
+      ) : (
+        <BemTabela bens={lista.itens} />
+      )}
 
+      {ehMaterial && <Paginacao {...lista.paginacao} />}
       <OuvidoriaCta />
     </div>
   );

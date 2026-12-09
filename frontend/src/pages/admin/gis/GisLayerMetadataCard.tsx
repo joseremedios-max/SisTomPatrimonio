@@ -25,7 +25,7 @@ export function GisLayerMetadataCard({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#0F2C3D] px-3 py-1.5 font-bold text-white hover:bg-[#163f57]"
+            className="inline-flex items-center gap-1 rounded-lg bg-[#154348] px-3 py-1.5 font-bold text-white hover:bg-[#1F5A60]"
           >
             <IconImprimir size={13} />
             <span>Imprimir Prova Visual (CNJ)</span>

@@ -74,7 +74,7 @@ export function SalvaguardaSoftDeleteModal({
           <select
             value={motivoExclusaoAdmin}
             onChange={(e) => onChangeMotivoExclusaoAdmin(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-semibold"
+            className="select"
           >
             <option value="DUPLICIDADE_OU_TESTE">
               Cadastro Indevido (Registro de Teste ou Duplicidade)
@@ -97,7 +97,7 @@ export function SalvaguardaSoftDeleteModal({
             onChange={(e) => onChangeJustificativaExclusaoAdmin(e.target.value)}
             required
             minLength={10}
-            className="min-h-24 w-full rounded-xl border border-slate-300 p-3 text-sm"
+            className="textarea min-h-24"
             placeholder="Fundamente a exclusão administrativa para registro na Trilha de Auditoria..."
           />
         </div>

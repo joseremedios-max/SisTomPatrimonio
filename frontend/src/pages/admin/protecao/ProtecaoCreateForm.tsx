@@ -83,7 +83,7 @@ export function ProtecaoCreateForm({
                 : 'Instrução Processual Técnica (TECNICO)'}
             </span>
             <h2 className="mt-0.5 inline-flex items-center gap-2 font-serif text-lg font-bold text-slate-900">
-              <IconAdminTombamento size={19} className="text-[#0F2C3D]" />
+              <IconAdminTombamento size={19} className="text-[#154348]" />
               <span>Registrar Ato ou Processo de Proteção</span>
             </h2>
           </div>
@@ -106,7 +106,7 @@ export function ProtecaoCreateForm({
               <select
                 value={esfera}
                 onChange={(e) => onChangeEsfera(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm"
+                className="select"
               >
                 <option value="ESTADUAL">ESTADUAL</option>
                 <option value="FEDERAL">FEDERAL</option>
@@ -120,7 +120,7 @@ export function ProtecaoCreateForm({
               <select
                 value={tipoProtecao}
                 onChange={(e) => onChangeTipoProtecao(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm"
+                className="select"
               >
                 <option value="TOMBAMENTO">TOMBAMENTO</option>
                 <option value="REGISTRO">REGISTRO</option>
@@ -133,7 +133,7 @@ export function ProtecaoCreateForm({
               <select
                 value={fase}
                 onChange={(e) => onChangeFase(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm font-semibold"
+                className="select"
               >
                 <option value="EM_ESTUDO">EM_ESTUDO</option>
                 <option value="EM_INSTRUCAO">EM_INSTRUCAO</option>
@@ -186,7 +186,7 @@ export function ProtecaoCreateForm({
                 value={livroTombo}
                 onChange={(e) => onChangeLivroTombo(e.target.value)}
                 required={fase === 'HOMOLOGADO'}
-                className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs font-medium text-slate-800"
+                className="select sm"
               >
                 <option value="">Selecione o Livro...</option>
                 <optgroup label="Livros do Tombo (Decreto-Lei nº 25/1937)">
@@ -236,7 +236,7 @@ export function ProtecaoCreateForm({
             <textarea
               value={observacao}
               onChange={(e) => onChangeObservacao(e.target.value)}
-              className="min-h-24 w-full rounded-xl border border-slate-300 p-3 text-sm"
+              className="textarea min-h-24"
               placeholder="Parecer técnico de instrução, fundamentação histórica/arquitetônica ou delimitação da poligonal..."
             />
           </div>
@@ -244,7 +244,7 @@ export function ProtecaoCreateForm({
           <button
             type="submit"
             disabled={salvando}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F2C3D] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#154348] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 disabled:opacity-50"
           >
             <IconAdminWizard size={16} />
             <span>

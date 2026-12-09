@@ -31,26 +31,19 @@ O **SIP-MA (Sistema de Informação do Patrimônio - Maranhão)** é a plataform
 ## 🚀 Como Rodar Localmente (Full-Stack)
 
 ### 1. Subir o Banco de Dados PostgreSQL + PostGIS (Docker)
-Execute o comando abaixo para iniciar (ou criar, caso ainda não exista) o container PostGIS na porta `5432`:
+Execute o comando abaixo na pasta `backend/` (ou da raiz com `-f backend/docker-compose.yaml`) para iniciar o container PostGIS (`postgres_spatial_sipma`) na porta `5432`:
 
 ```powershell
-# Caso o container já exista, apenas inicie:
-docker start postgres_spatial_sipma
-
-# Caso seja a primeira execução na máquina, crie o container PostGIS:
-docker run -d `
-  --name postgres_spatial_sipma `
-  -e POSTGRES_DB=sipma_db `
-  -e POSTGRES_USER=sipma_admin `
-  -e POSTGRES_PASSWORD=sipma_secret_dev `
-  -p 5432:5432 `
-  postgis/postgis:15-3.3
+cd backend
+docker compose up -d postgres-spatial
 ```
+
+*(Caso prefira subir manualmente via `docker run` sem `docker compose`, utilize `POSTGRES_DB=sipma_db`, `POSTGRES_USER=postgres`, `POSTGRES_PASSWORD=postgrespassword` e a imagem `postgis/postgis:14-3.3-alpine`, compatível com `backend/src/main/resources/application.yml`.)*
 
 ---
 
 ### 2. Iniciar o Backend (Spring Boot API — Porta `8080`)
-Em um terminal na raiz do projeto, acesse a pasta `backend` e inicie a aplicação com o perfil `dev` ativo (que cria automaticamente os **5 perfis RBAC** e os **5 bens culturais públicos iniciais** via `DevAdminInitializer` e `DevPatrimonyDataInitializer`):
+Em um terminal na raiz do projeto, acesse a pasta `backend` e inicie a aplicação com o perfil `dev` ativo (que cria automaticamente os **5 perfis RBAC** e os **7 bens culturais públicos iniciais** via `DevAdminInitializer` e `DevPatrimonyDataInitializer`):
 
 ```powershell
 # Windows (PowerShell)
@@ -107,15 +100,14 @@ npm run e2e                    # Executa a suíte End-to-End (Cypress)
 
 ## ⚙️ Variáveis de Ambiente do Frontend (`frontend/.env`)
 
-Opcionalmente, crie um arquivo `.env` na pasta `frontend/` para customizar os endpoints:
+Opcionalmente, crie um arquivo `.env` na pasta `frontend/` para customizar a integração com a API:
 
 ```env
 # URL Base da API REST Spring Boot
 VITE_API_URL=http://localhost:8080/api
 
-# Configuração de Camada de Mapas GIS (OpenStreetMap / Esri)
-VITE_MAP_TILE_SERVER=https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png
-VITE_MAP_ATTRIBUTION=&copy; SECMA / Governo do Estado do Maranhão
+# Opcional: em dev é true por padrão; defina false para desativar fallback de demonstração
+VITE_ENABLE_MOCK_FALLBACK=false
 ```
 
 ---

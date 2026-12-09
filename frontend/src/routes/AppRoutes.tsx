@@ -10,6 +10,9 @@ const AcervoPublicoPage = lazy(() => import('../pages/public/AcervoPublicoPage')
 const CategoriaPublicaPage = lazy(() => import('../pages/public/CategoriaPublicaPage'));
 const FichaPublicaPage = lazy(() => import('../pages/public/FichaPublicaPage'));
 const ReportarInconsistenciaPage = lazy(() => import('../pages/public/ReportarInconsistenciaPage'));
+const MapaPublicoPage = lazy(() => import('../pages/public/MapaPublicoPage'));
+const SaoLuisPage = lazy(() => import('../pages/public/SaoLuisPage'));
+const SobrePage = lazy(() => import('../pages/public/SobrePage'));
 
 const LoginPage = lazy(() => import('../pages/admin/auth/LoginPage'));
 const TwoFactorPage = lazy(() => import('../pages/admin/auth/TwoFactorPage'));
@@ -44,19 +47,13 @@ export default function AppRoutes() {
     <>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomeMapPage />} />
+        <Route path="/mapa" element={<MapaPublicoPage />} />
+        <Route path="/mapa/sao-luis" element={<SaoLuisPage />} />
+        <Route path="/sobre" element={<SobrePage />} />
         <Route path="/acervo" element={<AcervoPublicoPage />} />
-        <Route
-          path="/acervo/material"
-          element={<CategoriaPublicaPage natureza={NaturezaBem.MATERIAL_EDIFICADO} titulo="Patrimônio material edificado" />}
-        />
-        <Route
-          path="/acervo/imaterial"
-          element={<CategoriaPublicaPage natureza={NaturezaBem.IMATERIAL} titulo="Patrimônio imaterial" />}
-        />
-        <Route
-          path="/acervo/arqueologico"
-          element={<CategoriaPublicaPage natureza={NaturezaBem.ARQUEOLOGICO} titulo="Sítios arqueológicos" />}
-        />
+        <Route path="/acervo/material" element={<CategoriaPublicaPage natureza={NaturezaBem.MATERIAL_EDIFICADO} />} />
+        <Route path="/acervo/imaterial" element={<CategoriaPublicaPage natureza={NaturezaBem.IMATERIAL} />} />
+        <Route path="/acervo/arqueologico" element={<CategoriaPublicaPage natureza={NaturezaBem.ARQUEOLOGICO} />} />
         <Route path="/acervo/:id" element={<FichaPublicaPage />} />
         <Route path="/ficha/:id" element={<FichaPublicaPage />} />
         <Route path="/relatar-inconsistencia" element={<ReportarInconsistenciaPage />} />

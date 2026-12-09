@@ -75,7 +75,7 @@ export function GisSidebar({
             value={busca}
             onChange={(e) => onChangeBusca(e.target.value)}
             placeholder="Filtrar bem cultural ou código..."
-            className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs focus:border-emerald-600 focus:outline-none"
+            className="input sm pl-9 pr-3"
           />
         </div>
 
@@ -98,7 +98,7 @@ export function GisSidebar({
                       {c.sigilosoArqueologico ? (
                         <IconUrnaSambaqui size={14} className="text-amber-700" />
                       ) : (
-                        <IconAzulejoColonial size={14} className="text-[#0F2C3D]" />
+                        <IconAzulejoColonial size={14} className="text-[#154348]" />
                       )}
                       <span>{c.bemCodigo}</span>
                     </span>
@@ -133,7 +133,7 @@ export function GisSidebar({
       {podeEditarCartografia && camadaAtiva && (
         <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-4 text-xs shadow-sm">
           <h3 className="inline-flex items-center gap-1.5 font-serif text-sm font-bold text-slate-900">
-            <IconAdminGeoGis size={16} className="text-[#0F2C3D]" />
+            <IconAdminGeoGis size={16} className="text-[#154348]" />
             <span>Poligonal de {camadaAtiva.bemCodigo}</span>
           </h3>
 
@@ -150,7 +150,7 @@ export function GisSidebar({
                   e.target.value as 'POLIGONAL_TOMBAMENTO' | 'AREA_ENTORNO'
                 )
               }
-              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+              className="select sm"
             >
               <option value="POLIGONAL_TOMBAMENTO">Perímetro Tombado (Poligonal)</option>
               <option value="AREA_ENTORNO">Área de Entorno / Amortecimento</option>
@@ -230,7 +230,7 @@ export function GisSidebar({
               value={codigoVistoriaGps}
               onChange={(e) => onChangeCodigoVistoriaGps(e.target.value)}
               placeholder="VIST-CAMPO-2026 (padrão se vazio)"
-              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+              className="input sm"
             />
           </div>
           <div>
@@ -244,7 +244,7 @@ export function GisSidebar({
               value={descricaoFotoGps}
               onChange={(e) => onChangeDescricaoFotoGps(e.target.value)}
               placeholder="Descrição da evidência no local"
-              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+              className="input sm"
             />
           </div>
           <button

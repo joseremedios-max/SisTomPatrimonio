@@ -69,9 +69,10 @@ export const bemCulturalService = {
     const response = await api.patch<BemCulturalDTO>(`/v1/bens-culturais/${id}/arquivar`);
     return response.data;
   },
-  async listarPublicos(busca?: string, natureza?: NaturezaBem) {
+  async listarPublicos(busca?: string, natureza?: NaturezaBem, size?: number) {
+    const params = { ...(busca ? { busca } : {}), ...(natureza ? { natureza } : {}), ...(size ? { size } : {}) };
     const response = await api.get<PageDTO<BemCulturalPublicoDTO>>('/v1/bens-culturais/publicos', {
-      params: busca || natureza ? { busca, natureza } : undefined,
+      params: Object.keys(params).length ? params : undefined,
     });
     return response.data;
   },

@@ -150,7 +150,7 @@ export const FileUploadZone: React.FC<FileUploadZoneProps> = ({
         disabled={uploading}
       />
       <label htmlFor={inputId} className="flex cursor-pointer flex-col items-center">
-        <span className="mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-[#0F2C3D]">
+        <span className="mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-[#154348]">
           <IconUploadArquivo size={26} />
         </span>
         <span className="text-sm font-semibold text-slate-800">

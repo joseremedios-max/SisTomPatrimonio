@@ -52,7 +52,7 @@ export function ProtecaoProcessList({
             aria-label="Filtrar processos por fase"
             value={filtroFase}
             onChange={(e) => onChangeFiltroFase(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800"
+            className="select sm"
           >
             <option value="TODAS">Todas as Fases ({totalProcessos})</option>
             <option value="EM_ESTUDO">EM_ESTUDO</option>
@@ -102,7 +102,7 @@ export function ProtecaoProcessList({
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <span className="font-mono text-sm font-bold text-[#0F2C3D]">
+                    <span className="font-mono text-sm font-bold text-[#154348]">
                       {item.numeroProcesso}
                     </span>
                     <p className="text-xs font-semibold text-slate-700">

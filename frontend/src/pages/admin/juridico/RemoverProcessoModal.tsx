@@ -74,7 +74,7 @@ export function RemoverProcessoModal({
               onChange={(e) => onJustificativaChange(e.target.value)}
               placeholder="Ex.: Processo cadastrado em duplicidade na base da Procuradoria-Geral do Estado."
               required={modoRemocao !== 'RASCUNHO_JURIDICO'}
-              className="w-full rounded-xl border border-slate-300 p-3 text-xs focus:border-red-600 focus:outline-none"
+              className="textarea sm focus:border-red-600"
             />
           </div>
 

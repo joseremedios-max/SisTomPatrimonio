@@ -117,8 +117,8 @@ export const AuditoriaPage: React.FC = () => {
 
   return (
     <PageShell
-      title="Registro de Auditoria (Append-Only)"
-      subtitle="Histórico cronológico imutável de alterações no acervo, processos de proteção e contas de usuários."
+      title="Auditoria"
+      subtitle="Histórico imutável (somente inclusão) das alterações no acervo, nos processos de proteção e nas contas de usuários."
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-slate-700 shadow-sm">
         <div className="flex items-center gap-3">
@@ -247,7 +247,7 @@ export const AuditoriaPage: React.FC = () => {
               value={termo}
               onChange={(e) => setTermo(e.target.value)}
               placeholder="Buscar por ator (e-mail), IP, ID da entidade ou endpoint..."
-              className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs focus:border-emerald-600 focus:outline-none"
+              className="input sm pl-9 pr-3"
             />
           </div>
 
@@ -256,7 +256,7 @@ export const AuditoriaPage: React.FC = () => {
             <select
               value={filtroMetodo}
               onChange={(e) => setFiltroMetodo(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold"
+              className="select sm"
             >
               <option value="TODOS">Todos Métodos HTTP</option>
               <option value="GET">GET (Leitura / Vazamento)</option>
@@ -269,7 +269,7 @@ export const AuditoriaPage: React.FC = () => {
           <select
             value={filtroEntidade}
             onChange={(e) => setFiltroEntidade(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs"
+            className="select sm"
           >
             <option value="TODAS">Todas as Entidades</option>
             {entidadesDisponiveis.map((ent) => (
@@ -284,7 +284,7 @@ export const AuditoriaPage: React.FC = () => {
             value={filtroCorrelationId}
             onChange={(e) => setFiltroCorrelationId(e.target.value)}
             placeholder="Correlation ID (fio condutor)"
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs"
+            className="input sm font-mono"
           />
         </div>
       </div>
@@ -354,7 +354,7 @@ export const AuditoriaPage: React.FC = () => {
                       type="button"
                       onClick={() => setFiltroCorrelationId(log.correlationId || '')}
                       title="Agrupar todos os eventos deste Correlation ID"
-                      className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0F2C3D] hover:bg-amber-100"
+                      className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#154348] hover:bg-amber-100"
                     >
                       {log.correlationId ? `${String(log.correlationId).slice(0, 14)}` : '—'}
                     </button>

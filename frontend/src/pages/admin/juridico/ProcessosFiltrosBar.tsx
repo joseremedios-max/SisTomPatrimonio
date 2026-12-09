@@ -37,7 +37,7 @@ export function ProcessosFiltrosBar({
           value={buscaTexto}
           onChange={(e) => onBuscaTextoChange(e.target.value)}
           placeholder="Pesquisar por número CNJ, assunto, embargo, tribunal ou vara..."
-          className="w-full rounded-xl border border-slate-300 py-2 pl-10 pr-3 text-sm focus:border-emerald-600 focus:outline-none"
+          className="input pl-10 pr-3"
         />
       </div>
 
@@ -46,7 +46,7 @@ export function ProcessosFiltrosBar({
         <select
           value={filtroFase}
           onChange={(e) => onFiltroFaseChange(e.target.value)}
-          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+          className="select"
         >
           <option value="TODAS">Todas as Fases Processuais</option>
           <option value="INICIAL">Fase Inicial</option>
@@ -63,7 +63,7 @@ export function ProcessosFiltrosBar({
           <select
             value={filtroSigilo}
             onChange={(e) => onFiltroSigiloChange(e.target.value as FiltroSigilo)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="select"
           >
             <option value="TODOS">Todos os Níveis de Sigilo</option>
             <option value="PUBLICOS">Apenas Processos Públicos/Internos</option>

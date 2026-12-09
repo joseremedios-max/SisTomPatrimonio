@@ -1,0 +1,400 @@
+/* ============ PLACEHOLDER / FOTO — sensação de "arquivo" ============ */
+.ph-img {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.18), transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(0, 0, 0, 0.08), transparent 60%),
+    repeating-linear-gradient(135deg, rgba(21, 67, 72, 0.03) 0 6px, rgba(21, 67, 72, 0.07) 6px 7px),
+    linear-gradient(180deg, #DCD1B2, #B8AC8A);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.ph-img::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(21, 25, 26, 0.1);
+  pointer-events: none;
+}
+.ph-img::after {
+  content: attr(data-label);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding: 0 16px 18px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(21, 25, 26, 0.6);
+  text-align: center;
+}
+.ph-img > img.ph-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+}
+.ph-img.has-photo {
+  background: #1a1a1a;
+}
+.ph-img.has-photo::before,
+.ph-img.has-photo::after {
+  display: none;
+}
+.ph-img .ph-caption {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  right: 12px;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(245, 239, 219, 0.9);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* ============ MAPA SVG DO MARANHÃO ============ */
+.map-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* Mar da carta: a mesma cor lisa com que as linhas d'água são "apagadas" por dentro. */
+  background: #C3D6D2;
+  overflow: hidden;
+}
+.map-wrap.bare {
+  background: transparent;
+  overflow: visible;
+}
+.map-wrap > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+/* A carta e a visão geral são camadas próprias, movidas pelo compositor durante
+   gestos (camadaCongelada.ts); a carta interativa sobra 25 % por lado. */
+.map-wrap > .carta-base,
+.map-wrap > .carta-visao {
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.map-wrap.interativo > .carta-base {
+  inset: auto;
+  left: -25%;
+  top: -25%;
+  width: 150%;
+  height: 150%;
+}
+.map-chrome { display: contents; }
+/* Grão do papel, pontilhado e vinheta de bordas mais fundas, fixos na tela
+   (antes, padrões e degradês SVG repintados a cada quadro). */
+.carta-grao {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, rgba(52, 72, 66, 0.13) 0 0.6px, transparent 1.1px) 0 0 / 11px 11px,
+    radial-gradient(circle, rgba(109, 94, 60, 0.09) 0 0.8px, transparent 1.3px) 5px 6px / 16px 16px,
+    radial-gradient(farthest-corner at 50% 42%, rgba(36, 58, 52, 0) 45%, rgba(36, 58, 52, 0.05) 72%, rgba(36, 58, 52, 0.16) 100%);
+}
+.map-wrap.interativo { touch-action: none; overscroll-behavior: contain; }
+.map-wrap.interativo[data-aproximado] { cursor: grab; }
+.map-wrap.interativo[data-arrastando] { cursor: grabbing; }
+.map-wrap[data-movendo] .carta-sobre { pointer-events: none; }
+
+/* Camadas que dependem da escala, lidas de --zoom/--upx: nas cartas, valem os da
+   própria camada (fixos entre redesenhos); nos rótulos, os da câmera a cada quadro. */
+.carta-tinta { fill-opacity: calc(0.3 + 0.28 * clamp(0, (4 / var(--zoom, 1) - 1) / 3, 1)); }
+.carta-municipios { display: none; stroke-opacity: clamp(0, calc(var(--zoom, 1) - 1.4), 1); }
+.carta-base[data-municipal] .carta-municipios { display: inline; }
+.rot-regioes { opacity: clamp(0, calc((2.6 - var(--zoom, 1)) / 1.1), 1); }
+.rot-rios text {
+  font-size: calc(var(--upx, 0.15) * 14px);
+  letter-spacing: calc(var(--upx, 0.15) * 1px);
+  stroke-width: calc(var(--upx, 0.15) * 3px);
+}
+.rot-graticula { transition: opacity 0.2s ease; }
+.map-wrap[data-movendo] .rot-graticula { opacity: 0; transition: none; }
+.map-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(21, 25, 26, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 25, 26, 0.028) 1px, transparent 1px),
+    linear-gradient(to right, rgba(21, 25, 26, 0.015) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 25, 26, 0.015) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+  pointer-events: none;
+}
+.map-attrib {
+  position: absolute;
+  bottom: 10px;
+  right: 14px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: rgba(21, 25, 26, 0.55);
+  text-transform: uppercase;
+  background: rgba(251, 248, 240, 0.65);
+  padding: 4px 8px;
+  border-radius: 3px;
+  backdrop-filter: blur(4px);
+}
+.map-pin-svg .pin-inner {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: seloEntra 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
+}
+.map-pin-svg.clickable { cursor: pointer; }
+.map-pin-svg.clickable:hover .pin-inner { transform: scale(1.16); }
+.map-pin-svg.active .pin-inner { transform: scale(1.22); }
+.map-pin-svg:focus { outline: none; }
+.map-pin-svg:focus-visible .pin-inner { transform: scale(1.22); }
+.map-pin-svg .selo-pulso {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  opacity: 0;
+  animation: seloPulso 1.9s ease-out infinite;
+}
+.map-anel > g:first-child { animation: seloSurge 0.3s ease both; }
+.map-rotulos-bens > g { animation: seloSurge 0.28s ease both; }
+@keyframes seloEntra {
+  from { transform: scale(0.35); opacity: 0; }
+}
+@keyframes seloSurge {
+  from { opacity: 0; }
+}
+@keyframes seloPulso {
+  0% { transform: scale(1); opacity: 0.45; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-pin-svg .pin-inner,
+  .map-pin-svg .selo-pulso,
+  .map-rotulos-bens > g { animation: none; }
+}
+.gis-panel {
+  background: rgba(251, 248, 240, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+}
+.gis-btn-group {
+  display: inline-flex;
+  flex-direction: column;
+  background: rgba(251, 248, 240, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.gis-btn-group button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink-2);
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.gis-btn-group button:last-child {
+  border-bottom: 0;
+}
+.gis-btn-group button:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.gis-btn-group button:disabled {
+  color: var(--ink-4);
+  cursor: default;
+  background: transparent;
+}
+.map-zoom-ctrl {
+  position: absolute;
+  right: 14px;
+  bottom: 60px;
+  z-index: 3;
+}
+.map-compass {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 0 rgba(251, 246, 233, 0.9));
+}
+.map-compass svg { display: block; }
+.map-scale {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  padding: 5px 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  background: rgba(251, 247, 236, 0.7);
+  border-radius: 3px;
+  backdrop-filter: blur(6px);
+}
+.map-scale-bar { display: flex; width: 102px; border: 1px solid currentColor; border-radius: 2px; overflow: hidden; }
+.map-scale-bar i { flex: 1; height: 5px; background: currentColor; }
+.map-scale-bar i:nth-child(2) { background: transparent; }
+.map-scale-n { display: flex; justify-content: space-between; width: 102px; margin-top: 3px; }
+
+/* ============ PRÉVIA DO MARCADOR (hover) ============ */
+.home-pin-preview {
+  position: absolute;
+  z-index: 4;
+  top: 24px;
+  right: 32px;
+  width: min(340px, 42vw);
+  background: rgba(251, 248, 240, 0.95);
+  color: var(--ink);
+  border: 1px solid rgba(232, 224, 202, 0.78);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 46px -18px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+.home-pin-preview-photo {
+  position: relative;
+  height: 118px;
+  background:
+    radial-gradient(ellipse at 35% 25%, rgba(255, 255, 255, 0.22), transparent 55%),
+    linear-gradient(135deg, #DCD1B2, #9D9270);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+}
+.home-pin-preview-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.94) contrast(0.96);
+}
+.home-pin-preview-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.42));
+  pointer-events: none;
+}
+.home-pin-preview-photo span {
+  position: absolute;
+  z-index: 2;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  color: #FBF8F0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.62);
+}
+.home-pin-preview-body {
+  padding: 14px 16px 16px;
+}
+.home-pin-preview-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.home-pin-preview h3 {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.08;
+  letter-spacing: 0;
+}
+.home-pin-preview-place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.home-pin-preview p {
+  margin: 10px 0 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.home-pin-preview-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px dotted var(--line-2);
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ============ LEGENDA E INDICADORES SOBRE O MAPA ============ */
+.home-hero-legend {
+  position: absolute;
+  z-index: 3;
+  right: 56px;
+  bottom: 168px;
+  width: 220px;
+  color: #F7F0DC;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.62), 0 1px 2px rgba(0, 0, 0, 0.72);
+}
+.home-hero-legend .caps,
+.home-hero-legend span {
+  color: #F7F0DC;
+}
+.home-hero-legend-head {
+  margin-bottom: 10px;
+}
+.home-hero-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 3px 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.home-hero-legend svg {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
+}
+.home-hero-stats {
+  position: absolute;
+  right: 48px;
+  bottom: 66px;
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75);
+}

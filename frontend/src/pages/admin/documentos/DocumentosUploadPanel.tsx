@@ -64,7 +64,7 @@ export function DocumentosUploadPanel({
     <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-4">
       <h2 className="inline-flex items-center gap-2 font-serif text-base font-bold text-slate-900">
         {isConsultor ? (
-          <IconAdminVistorias size={18} className="text-[#0F2C3D]" />
+          <IconAdminVistorias size={18} className="text-[#154348]" />
         ) : (
           <IconEscudoOuvidoria size={18} className="text-emerald-800" />
         )}
@@ -85,7 +85,7 @@ export function DocumentosUploadPanel({
           <select
             value={vistoriaId}
             onChange={(e) => setVistoriaId(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+            className="select sm"
           >
             {vistorias.length > 0 ? (
               vistorias.map((v) => (
@@ -108,7 +108,7 @@ export function DocumentosUploadPanel({
           <select
             value={bemId}
             onChange={(e) => setBemId(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+            className="select sm"
           >
             <option value="">Sem vínculo direto (Acervo Geral)</option>
             {bens.map((b) => (
@@ -130,7 +130,7 @@ export function DocumentosUploadPanel({
           <select
             value={categoriaUpload}
             onChange={(e) => setCategoriaUpload(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs"
+            className="select sm"
           >
             {categoriasDisponiveis.map((cat) => (
               <option key={cat.value} value={cat.value}>
@@ -150,7 +150,7 @@ export function DocumentosUploadPanel({
             value={classificacaoUpload}
             onChange={(e) => setClassificacaoUpload(e.target.value)}
             disabled={isConsultor}
-            className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs disabled:bg-slate-100"
+            className="select sm"
           >
             <option value="PUBLICA">Pública</option>
             <option value="INTERNA">Interna</option>

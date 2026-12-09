@@ -62,7 +62,7 @@ export function DocumentosCofreList({
           {abaAtiva === 'QUARENTENA' ? (
             <IconAdminRisco size={18} className="text-red-700" />
           ) : (
-            <IconAdminDocumentos size={18} className="text-[#0F2C3D]" />
+            <IconAdminDocumentos size={18} className="text-[#154348]" />
           )}
           <span>
             {abaAtiva === 'QUARENTENA'
@@ -93,7 +93,7 @@ export function DocumentosCofreList({
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar por título, arquivo, autoria ou hash SHA-256..."
-            className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs focus:border-emerald-600 focus:outline-none"
+            className="input sm pl-9 pr-3"
           />
         </div>
 
@@ -102,7 +102,7 @@ export function DocumentosCofreList({
           <select
             value={filtroClassificacao}
             onChange={(e) => setFiltroClassificacao(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs"
+            className="select sm"
           >
             <option value="TODAS">Todas as Classificações</option>
             <option value="PUBLICA">Pública</option>

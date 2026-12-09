@@ -86,7 +86,7 @@ export function RiscoOcorrenciasList({
                 {item.natureza === 'ARQUEOLOGICO' ? (
                   <IconUrnaSambaqui size={17} className="shrink-0 text-amber-700" />
                 ) : (
-                  <IconAzulejoColonial size={17} className="shrink-0 text-[#0F2C3D]" />
+                  <IconAzulejoColonial size={17} className="shrink-0 text-[#154348]" />
                 )}
                 <span>{item.bemNome}</span>
               </h2>
@@ -155,7 +155,7 @@ export function RiscoOcorrenciasList({
               {(isTecnico || isAdmin) && item.bemId && (
                 <Link
                   to={`/admin/vistorias?bemId=${encodeURIComponent(item.bemId)}&origem=${encodeURIComponent(item.origem)}&nivel=${encodeURIComponent(item.nivelRisco || 'ALTO')}&resumo=${encodeURIComponent(item.titulo)}`}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#0F2C3D]/30 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-[#0F2C3D] hover:bg-slate-100"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#154348]/30 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-[#154348] hover:bg-slate-100"
                 >
                   <IconAdminVistorias size={13} />
                   <span>Gerar Vistoria</span>
@@ -187,7 +187,7 @@ export function RiscoOcorrenciasList({
               {isJuridico && (
                 <Link
                   to="/admin/processos"
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#0F2C3D] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#163f57]"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#154348] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1F5A60]"
                 >
                   <IconAdminJuridico size={13} />
                   <span>Iniciar Ação / Notificação</span>

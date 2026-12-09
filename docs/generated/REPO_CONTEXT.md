@@ -12,7 +12,7 @@
 - `node scripts/generate-context.mjs` — Regenera os arquivos de `docs/generated/` apos alterar rotas, endpoints ou modulos
 
 ## 3. Saude de Tamanho de Arquivos (Teto: 450 linhas)
-- Total de arquivos monitorados: **354**
+- Total de arquivos monitorados: **425**
 - Maior arquivo atual: `frontend/src/pages/admin/BemCulturalWizardPage.tsx` (**450** linhas)
 - Violacoes (> 450 linhas): **0**
   - Todos os arquivos estao dentro do teto de 450 linhas.
@@ -21,6 +21,9 @@
 | Rota | Componente | Acesso / Perfis |
 | :--- | :--- | :--- |
 | `/` | `HomeMapPage` | Publico |
+| `/mapa` | `MapaPublicoPage` | Publico |
+| `/mapa/sao-luis` | `SaoLuisPage` | Publico |
+| `/sobre` | `SobrePage` | Publico |
 | `/acervo` | `AcervoPublicoPage` | Publico |
 | `/acervo/material` | `CategoriaPublicaPage` | Publico |
 | `/acervo/imaterial` | `CategoriaPublicaPage` | Publico |

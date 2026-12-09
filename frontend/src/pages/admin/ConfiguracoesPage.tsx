@@ -65,8 +65,8 @@ export default function ConfiguracoesPage() {
 
   return (
     <PageShell
-      title="Configurações Globais do Sistema (ADMIN)"
-      subtitle="Parametrização de segurança OWASP, limites de armazenamento, ClamAV, rótulos institucionais e manutenção."
+      title="Configurações"
+      subtitle="Parâmetros de segurança, limites de armazenamento, antivírus (ClamAV), rótulos institucionais e manutenção."
     >
       {/* Barra de Governança Exclusiva ADMIN (Padrão Institucional Limpo) */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-slate-700 shadow-sm">
@@ -116,7 +116,7 @@ export default function ConfiguracoesPage() {
         {/* 1. Segurança e Sessão (OWASP) */}
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="inline-flex items-center gap-2 border-b border-slate-100 pb-2.5 font-serif text-base font-bold text-slate-900">
-            <IconCadeado size={17} className="text-[#0F2C3D]" />
+            <IconCadeado size={17} className="text-[#154348]" />
             <span>1. Segurança e Sessão (OWASP)</span>
           </h2>
 
@@ -132,7 +132,7 @@ export default function ConfiguracoesPage() {
                   onChange={(e) =>
                     setConfig({ ...config, jwt_access_token_minutos: e.target.value })
                   }
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono"
+                  className="input font-mono"
                 />
                 <button
                   type="button"
@@ -157,7 +157,7 @@ export default function ConfiguracoesPage() {
                   onChange={(e) =>
                     setConfig({ ...config, jwt_refresh_token_horas: e.target.value })
                   }
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono"
+                  className="input font-mono"
                 />
                 <button
                   type="button"
@@ -179,7 +179,7 @@ export default function ConfiguracoesPage() {
                   onChange={(e) =>
                     setConfig({ ...config, obrigatoriedade_2fa: e.target.value })
                   }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
+                  className="select sm"
                 >
                   <option value="TODOS_PERFIS">Obrigatório para TODOS os perfis</option>
                   <option value="ALTO_PRIVILEGIO">Obrigatório apenas para alto privilégio (ADMIN/JURIDICO)</option>
@@ -202,7 +202,7 @@ export default function ConfiguracoesPage() {
         {/* 2. Gestão de Arquivos, Infraestrutura e Limites */}
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="inline-flex items-center gap-2 border-b border-slate-100 pb-2.5 font-serif text-base font-bold text-slate-900">
-            <IconUploadArquivo size={17} className="text-[#0F2C3D]" />
+            <IconUploadArquivo size={17} className="text-[#154348]" />
             <span>2. Arquivos, Infraestrutura e Limites</span>
           </h2>
 
@@ -216,7 +216,7 @@ export default function ConfiguracoesPage() {
                   max={5120}
                   value={config.upload_maximo_mb}
                   onChange={(e) => setConfig({ ...config, upload_maximo_mb: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono"
+                  className="input font-mono"
                 />
                 <button
                   type="button"
@@ -240,7 +240,7 @@ export default function ConfiguracoesPage() {
                   step={500}
                   value={config.clamav_timeout_ms}
                   onChange={(e) => setConfig({ ...config, clamav_timeout_ms: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono"
+                  className="input font-mono"
                 />
                 <button
                   type="button"
@@ -266,7 +266,7 @@ export default function ConfiguracoesPage() {
         {/* 3. Parâmetros Institucionais, Ouvidoria e Modo de Manutenção */}
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
           <h2 className="inline-flex items-center gap-2 border-b border-slate-100 pb-2.5 font-serif text-base font-bold text-slate-900">
-            <IconAdminConfig size={17} className="text-[#0F2C3D]" />
+            <IconAdminConfig size={17} className="text-[#154348]" />
             <span>3. Parâmetros Institucionais, Ouvidoria e Modo de Manutenção</span>
           </h2>
 
@@ -278,7 +278,7 @@ export default function ConfiguracoesPage() {
                   value={config.ambiente}
                   onChange={(e) => setConfig({ ...config, ambiente: e.target.value })}
                   placeholder="Ex.: Produção - SIP-MA Oficial"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className="input"
                 />
                 <button
                   type="button"
@@ -302,7 +302,7 @@ export default function ConfiguracoesPage() {
                     setConfig({ ...config, email_notificacao_ouvidoria: e.target.value })
                   }
                   placeholder="ouvidoria.patrimonio@secma.ma.gov.br"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className="input"
                 />
                 <button
                   type="button"

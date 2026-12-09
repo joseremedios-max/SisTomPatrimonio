@@ -100,65 +100,34 @@ export default function ReportarInconsistenciaPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
-      {/* Hero Institucional da Ouvidoria Cidadã */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#071520] via-[#0F2C3D] to-[#1E3A2F] px-6 py-16 text-white">
-        <div className="mx-auto max-w-7xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-400/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-amber-300">
-            <IconEscudoOuvidoria size={17} />
-            <span>Participação Cidadã &amp; Proteção Ativa · SECMA &amp; IPHAN</span>
-          </div>
+    <div className="pub-page">
+      <div style={{ marginBottom: 32 }}>
+        <div className="caps">Participação cidadã · SECMA &amp; IPHAN</div>
+        <h1 className="pub-page-title xl">
+          Reportar <em>inconsistência</em>.
+        </h1>
+        <p className="pub-page-lead">
+          Ajude a proteger a memória do Maranhão. Comunique danos estruturais, obras irregulares em áreas
+          tombadas, descaracterização de fachadas ou divergências no inventário público.
+        </p>
+      </div>
 
-          <h1 className="mt-4 font-serif text-4xl font-bold tracking-tight text-white sm:text-5xl">
-            Reportar inconsistência
-          </h1>
-          <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-300 sm:text-lg">
-            Ajude-nos a proteger a memória do Maranhão. Comunique danos estruturais em casarões,
-            obras irregulares em áreas tombadas, descaracterização de fachadas azulejadas ou
-            divergências no inventário público.
-          </p>
-
-          {/* Etapas do Fluxo de Proteção */}
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
-              <span className="inline-block rounded-md bg-amber-400/20 px-2.5 py-0.5 font-mono text-xs font-bold text-amber-300">
-                ETAPA 01
-              </span>
-              <h2 className="mt-2 font-serif text-base font-bold text-white">
-                Identifique o Patrimônio
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                Selecione o bem cultural na lista oficial ou informe o código de tombamento / UUID.
-              </p>
-            </div>
-            <div className="rounded-xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
-              <span className="inline-block rounded-md bg-emerald-400/20 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-300">
-                ETAPA 02
-              </span>
-              <h2 className="mt-2 font-serif text-base font-bold text-white">
-                Descreva a Ocorrência
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                Relate infiltrações, perda de azulejaria, risco estrutural ou correções históricas.
-              </p>
-            </div>
-            <div className="rounded-xl border border-white/15 bg-white/5 p-4 backdrop-blur-sm">
-              <span className="inline-block rounded-md bg-sky-400/20 px-2.5 py-0.5 font-mono text-xs font-bold text-sky-300">
-                ETAPA 03
-              </span>
-              <h2 className="mt-2 font-serif text-base font-bold text-white">
-                Triagem Pericial SECMA
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                Seu relato gera protocolo público auditável e aciona a equipe de vistoria técnica.
-              </p>
-            </div>
+      <div className="ficha-indicators" style={{ marginBottom: 36 }}>
+        {[
+          ['Etapa 01', 'Identifique o bem', 'Selecione o bem cultural na lista oficial ou informe o código / UUID.', 'var(--gold)'],
+          ['Etapa 02', 'Descreva a ocorrência', 'Relate infiltrações, perda de azulejaria, risco estrutural ou correções históricas.', 'var(--petroleum)'],
+          ['Etapa 03', 'Triagem técnica', 'O relato gera protocolo auditável e aciona a equipe de vistoria.', 'var(--moss)'],
+        ].map(([etapa, titulo, texto, cor]) => (
+          <div key={etapa} className="ficha-indicator" style={{ borderLeftColor: cor }}>
+            <div className="label">{etapa}</div>
+            <div className="v">{titulo}</div>
+            <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>{texto}</p>
           </div>
-        </div>
-      </section>
+        ))}
+      </div>
 
       {/* Conteúdo Principal: Formulário + Painel de Protocolos */}
-      <section className="mx-auto max-w-7xl px-6 py-12">
+      <section>
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Coluna Esquerda: Formulário Cidadão */}
           <form
@@ -195,7 +164,7 @@ export default function ReportarInconsistenciaPage() {
                   id="seletor-bem"
                   value={bemId}
                   onChange={(e) => setBemId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-sm text-slate-900 focus:border-[#0F2C3D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+                  className="select"
                 >
                   <option value="">-- Escolha um bem cultural da lista ou digite abaixo --</option>
                   {bens.map((b) => (
@@ -256,14 +225,14 @@ export default function ReportarInconsistenciaPage() {
                 value={descricao}
                 onChange={(e) => setDescricao(e.target.value)}
                 required
-                className="min-h-36 w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-sm text-slate-900 focus:border-[#0F2C3D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+                className="textarea min-h-36"
                 placeholder="Descreva com detalhes a patologia observada (ex.: desprendimento de azulejos, infiltração no telhado, obra sem chancela) ou sugestão de revisão histórica..."
               />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
               <button
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0F2C3D] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#154348] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-offset-2"
                 type="submit"
               >
                 <IconEscudoOuvidoria size={18} className="text-amber-300" />
@@ -272,7 +241,7 @@ export default function ReportarInconsistenciaPage() {
 
               <Link
                 to="/acervo"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-[#0F2C3D]"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-[#154348]"
               >
                 <span>Consultar códigos no Acervo Público</span>
                 <IconSetaDireita size={14} />

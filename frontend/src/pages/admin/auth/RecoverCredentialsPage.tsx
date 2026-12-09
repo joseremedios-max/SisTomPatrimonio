@@ -1,31 +1,27 @@
 import { Link } from 'react-router-dom';
-import PageShell from '../../PageShell';
-import { IconCadeado, IconSetaEsquerda } from '../../../components/icons/SipmaIcons';
+import { Icon } from '../../../components/sip/Icon';
+import { AuthMoldura } from './AuthMoldura';
 
 export default function RecoverCredentialsPage() {
   return (
-    <PageShell
-      title="Recuperar credenciais"
-      subtitle="Procedimento institucional seguro para redefinição de acesso funcional RBAC."
-    >
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-        <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-bold text-amber-900">
-          <IconCadeado size={14} />
-          <span>Redefinição Auditada SECMA / IPHAN</span>
-        </div>
-        <p className="text-sm text-slate-700">
-          Por política de segurança institucional, o sistema não possui autoatendimento anônimo de redefinição de senha.
-          Solicite a redefinição ou o desbloqueio de conta ao perfil <strong className="font-semibold text-slate-900">ADMIN</strong> em{' '}
-          <span className="font-medium text-slate-900">Governança → Usuários &amp; RBAC</span>. Toda alteração gera registro imutável na trilha de auditoria.
+    <AuthMoldura>
+      <div className="caps">Acesso restrito · credenciais</div>
+      <h1>Recuperar credenciais</h1>
+      <p className="lead">Procedimento institucional seguro para redefinição de acesso funcional.</p>
+      <div className="card" style={{ padding: '16px 18px', display: 'grid', gap: 12, fontSize: 13.5, lineHeight: 1.6, color: 'var(--ink-2)' }}>
+        <span className="badge atencao" style={{ justifySelf: 'start' }}>
+          <Icon name="lock" size={10} />
+          Redefinição auditada SECMA / IPHAN
+        </span>
+        <p style={{ margin: 0 }}>
+          Por política de segurança, o sistema não oferece redefinição anônima de senha. Solicite a redefinição ou o
+          desbloqueio da conta ao perfil <strong>ADMIN</strong> em <strong>Governança → Usuários</strong>. Toda
+          alteração gera registro imutável na trilha de auditoria.
         </p>
-        <Link
-          to="/admin/login"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F2C3D] hover:underline"
-        >
-          <IconSetaEsquerda size={14} />
-          <span>Voltar ao Acesso Técnico</span>
-        </Link>
       </div>
-    </PageShell>
+      <Link to="/admin/login" className="btn" style={{ marginTop: 20 }}>
+        ← Voltar ao acesso
+      </Link>
+    </AuthMoldura>
   );
 }

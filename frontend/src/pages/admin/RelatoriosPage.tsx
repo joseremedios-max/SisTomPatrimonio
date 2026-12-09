@@ -232,8 +232,8 @@ export default function RelatoriosPage() {
 
   return (
     <PageShell
-      title="Relatórios & Prestação de Contas"
-      subtitle="Indicadores operacionais do acervo, vistorias, salvaguarda e exportação de Dados Abertos."
+      title="Relatórios"
+      subtitle="Indicadores do acervo, das vistorias e da salvaguarda, com prestação de contas e exportação de dados abertos."
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-slate-700 shadow-sm">
         <div className="flex items-center gap-3">
@@ -289,7 +289,7 @@ export default function RelatoriosPage() {
               className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm"
             >
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-                <IconAdminRelatorios size={15} className="text-[#0F2C3D]" />
+                <IconAdminRelatorios size={15} className="text-[#154348]" />
                 <span>{label}</span>
               </span>
               <strong className="font-serif text-xl font-bold text-slate-900">{val}</strong>
@@ -356,7 +356,7 @@ export default function RelatoriosPage() {
                 <select
                   value={tipoConsulta}
                   onChange={(e) => setTipoConsulta(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                  className="select sm"
                 >
                   {opcoesPermitidas.map((op) => (
                     <option key={op.value} value={op.value}>
@@ -374,7 +374,7 @@ export default function RelatoriosPage() {
                   <select
                     value={mesReferencia}
                     onChange={(e) => setMesReferencia(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                    className="select sm"
                   >
                     {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                       <option key={m} value={m}>
@@ -391,7 +391,7 @@ export default function RelatoriosPage() {
                   <select
                     value={nivelRisco}
                     onChange={(e) => setNivelRisco(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                    className="select sm"
                   >
                     <option value="TODOS">Todos</option>
                     <option value="CRITICO">Crítico</option>

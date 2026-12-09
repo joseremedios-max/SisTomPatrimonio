@@ -57,8 +57,8 @@ export function GeoJsonLayer({
               : undefined
           }
           pathOptions={{
-            color: '#065f46',
-            fillColor: '#10b981',
+            color: '#355C39',
+            fillColor: '#5F8F91',
             fillOpacity: 0.25,
             weight: 2.5,
           }}
@@ -69,7 +69,7 @@ export function GeoJsonLayer({
         <Polyline
           key={`line-${index}`}
           positions={line}
-          pathOptions={{ color: '#0284c7', weight: 3 }}
+          pathOptions={{ color: '#1F5A60', weight: 3 }}
         />
       ))}
 
@@ -78,8 +78,8 @@ export function GeoJsonLayer({
         <Polygon
           positions={editableVertices}
           pathOptions={{
-            color: '#d97706',
-            fillColor: '#f59e0b',
+            color: '#A87018',
+            fillColor: '#9C7A37',
             fillOpacity: 0.22,
             weight: 2.5,
             dashArray: '5 5',
@@ -118,14 +118,14 @@ export function GeoJsonLayer({
           key={`active-v-${i}`}
           center={v}
           radius={5}
-          pathOptions={{ color: '#b45309', fillColor: '#fbbf24', fillOpacity: 1 }}
+          pathOptions={{ color: '#93432A', fillColor: '#E8C77A', fillOpacity: 1 }}
         />
       ))}
 
       {activeVertices.length >= 2 && (
         <Polyline
           positions={activeVertices}
-          pathOptions={{ color: '#d97706', dashArray: '6 4', weight: 2.5 }}
+          pathOptions={{ color: '#A87018', dashArray: '6 4', weight: 2.5 }}
         />
       )}
 
@@ -133,8 +133,8 @@ export function GeoJsonLayer({
         <Polygon
           positions={activeVertices}
           pathOptions={{
-            color: '#d97706',
-            fillColor: '#fbbf24',
+            color: '#A87018',
+            fillColor: '#E8C77A',
             fillOpacity: 0.2,
             weight: 2,
           }}

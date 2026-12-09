@@ -188,8 +188,8 @@ export default function UsuariosPage() {
 
   return (
     <PageShell
-      title="Gestão de Usuários e Controle de Identidade (ADMIN)"
-      subtitle="Onboarding, delegação RBAC, segurança OWASP (Bcrypt/2FA) e revogação lógica com preservação histórica."
+      title="Usuários e permissões"
+      subtitle="Cadastro de contas, perfis de acesso, autenticação em dois fatores e desativação com histórico preservado."
     >
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-slate-700 shadow-sm">
         <div className="flex items-center gap-3">
@@ -246,7 +246,7 @@ export default function UsuariosPage() {
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar por nome, e-mail, CPF ou matrícula..."
-            className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs focus:border-emerald-600 focus:outline-none"
+            className="input sm pl-9 pr-3"
           />
         </div>
         <div className="flex items-center gap-1.5">
@@ -254,7 +254,7 @@ export default function UsuariosPage() {
           <select
             value={filtroPerfil}
             onChange={(e) => setFiltroPerfil(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs"
+            className="select sm"
           >
             <option value="TODOS">Todos os Perfis</option>
             <option value="ADMIN">ADMIN</option>
@@ -267,7 +267,7 @@ export default function UsuariosPage() {
         <select
           value={filtroStatus}
           onChange={(e) => setFiltroStatus(e.target.value as 'TODOS' | 'ATIVOS' | 'INATIVOS')}
-          className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs"
+          className="select sm"
         >
           <option value="TODOS">Todos os Status</option>
           <option value="ATIVOS">Apenas Ativos</option>
@@ -307,7 +307,7 @@ export default function UsuariosPage() {
                 </td>
                 <td className="p-3.5 font-mono text-slate-700">{usuario.email}</td>
                 <td className="p-3.5">
-                  <span className="rounded-full bg-[#0F2C3D]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#0F2C3D]">
+                  <span className="rounded-full bg-[#154348]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#154348]">
                     {usuario.perfil}
                   </span>
                 </td>

@@ -6,7 +6,7 @@ export default function App() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] text-sm font-semibold text-slate-600">
+        <div className="flex min-h-screen items-center justify-center bg-[#EFEAE0] text-sm font-semibold text-slate-600">
           Carregando módulo SIP-MA...
         </div>
       }
