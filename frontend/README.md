@@ -84,9 +84,16 @@ npm run lint
 # Testes unitários (Vitest)
 npm test
 
-# Verificação estrita TypeScript + build de produção
+# Verificação estrita TypeScript + build de produção (gera dist/)
 npm run build
+
+# Pré-visualizar o build de produção localmente
+npm run preview
 ```
+
+### Variáveis de Ambiente (`frontend/.env`)
+- `VITE_API_URL`: URL base da API REST (padrão: `http://localhost:8080/api`). Em implantação com proxy reverso Nginx no mesmo domínio, recomenda-se `VITE_API_URL=/api`.
+- `VITE_ENABLE_MOCK_FALLBACK`: em modo `dev`, é `true` por padrão para fallback de demonstração se a API estiver fora; em produção (`npm run build`), é `false` por padrão.
 
 Na raiz do monorepo, prefira `./scripts/verify.sh fast` ou `./scripts/verify.sh full` para validar também o limite de 450 linhas por arquivo e a sincronia da documentação.
 

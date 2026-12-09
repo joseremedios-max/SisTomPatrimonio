@@ -109,7 +109,9 @@ Consulte [docs/generated/BACKEND_INDEX.md](../docs/generated/BACKEND_INDEX.md) p
 
 ---
 
-## 6. Guia de Execução
+## 6. Guia de Execução e Empacotamento
+
+Consulte o [README raiz](../README.md) para o guia completo de implantação em produção e credenciais de homologação.
 
 ```bash
 # Subir PostgreSQL + PostGIS (opcional para runtime real; testes usam H2)
@@ -118,11 +120,18 @@ docker compose up -d postgres-spatial
 # Rodar toda a suíte de testes
 ./mvnw test
 
-# Iniciar API REST na porta 8080 (perfil padrão com Flyway)
+# Iniciar API REST na porta 8080 com massa inicial e usuários RBAC (perfil dev)
+SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
+
+# Windows PowerShell (perfil dev)
+# $env:SPRING_PROFILES_ACTIVE="dev"; .\mvnw.cmd spring-boot:run
+
+# Iniciar no perfil padrão/produção (aplica Flyway V1..V3 com ddl-auto: validate; sem seeds)
 ./mvnw spring-boot:run
 
-# Ou em perfil dev local apontando para outra porta PostGIS
-SPRING_PROFILES_ACTIVE=dev DB_URL=jdbc:postgresql://localhost:5433/sipma_db ./mvnw spring-boot:run
+# Empacotar JAR para implantação
+./mvnw clean package -DskipTests
+java -jar target/SisTomPatrimonio-0.0.1-SNAPSHOT.jar
 ```
 
-Para testar endpoints manualmente, importe [`insomnia-SisTomPatrimonio-collection.json`](insomnia-SisTomPatrimonio-collection.json) no Insomnia. Para a documentação detalhada de concepção, DER e ADRs, acesse [`docs/README.md`](docs/README.md).
+Para variáveis de ambiente locais, copie [`.env.example`](.env.example) para `.env`. Para testar endpoints manualmente, importe [`insomnia-SisTomPatrimonio-collection.json`](insomnia-SisTomPatrimonio-collection.json) no Insomnia. Para a documentação detalhada de concepção, DER e ADRs, acesse [`docs/README.md`](docs/README.md).

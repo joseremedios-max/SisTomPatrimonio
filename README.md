@@ -19,8 +19,9 @@ Projetado para apoiar a gestão técnica da **SECMA** em alinhamento com os padr
 6. [Modelo de Dados Espacial (PostGIS) e Híbrido (JSONB)](#6-modelo-de-dados-espacial-postgis-e-híbrido-jsonb)
 7. [Catálogo de APIs RESTful (Auto-Gerado)](#7-catálogo-de-apis-restful-auto-gerado)
 8. [Guardrails de Qualidade, Verificação e Testes](#8-guardrails-de-qualidade-verificação-e-testes)
-9. [Guia Passo a Passo de Execução Full-Stack](#9-guia-passo-a-passo-de-execução-full-stack)
-10. [Índice Vivo da Documentação Técnica e ADRs (Auto-Gerado)](#10-índice-vivo-da-documentação-técnica-e-adrs-auto-gerado)
+9. [Guia Passo a Passo de Execução Local (Full-Stack)](#9-guia-passo-a-passo-de-execução-local-full-stack)
+10. [Implantação em Produção (Deploy)](#10-implantação-em-produção-deploy)
+11. [Índice Vivo da Documentação Técnica e ADRs (Auto-Gerado)](#11-índice-vivo-da-documentação-técnica-e-adrs-auto-gerado)
 
 ---
 
@@ -148,7 +149,7 @@ O sistema concentra seu fluxo principal no **Inventário, Conservação, Tombame
 | **Portal do Cidadão** (`/`, `/acervo`, `/acervo/material`, `/acervo/imaterial`, `/acervo/arqueologico`, `/ficha/:id`, `/relatar-inconsistencia`) | Público | Público | Público | Público | Público | Histórias no padrão IPHAN, Livro do Tombo, Tour 360º, áudio/vídeo, sigilo arqueológico (Lei 3.924/1961) e Ouvidoria. |
 | **Núcleo · Acervo Cultural** (`/admin/bens`, `/admin/bens/novo`) | CRUD + Soft Delete | Criar, Editar, Publicar | Rascunho próprio | Leitura | Leitura | Fluxo `RASCUNHO` -> `EM_ANALISE` -> `PUBLICADO` -> `ARQUIVADO`. |
 | **Núcleo · Vistorias & Conservação** (`/admin/vistorias`) | CRUD + Homologação | Criar, Editar, Homologar | Criar/Editar próprias (Offline) | Leitura técnica | Leitura | Patologias JSONB, captura GPS, fila offline IndexedDB e lacre pós-homologação. |
-| **Núcleo · Tombamento & Salvaguarda** (`/admin/protecoes`, `/admin/salvaguarda`) | CRUD + Revogar | Instruir e gerir planos | Leitura | Parecer | Leitura | Rito legal de tombamento e Planos de Salvaguarda imaterial (**RN02**). |
+| **Núcleo · Tombamento & Salvaguarda** (`/admin/protecao`, `/admin/salvaguarda`) | CRUD + Revogar | Instruir e gerir planos | Leitura | Parecer | Leitura | Rito legal de tombamento e Planos de Salvaguarda imaterial (**RN02**). |
 | **Núcleo · GIS & Documentos** (`/admin/georreferenciamento`, `/admin/documentos`) | Validar + GeoJSON + Upload | Desenhar poligonais + Upload | Ponto GPS + Upload | Autos/sigilo | Leitura | Coordenadas exatas (`EPSG:4326`), Storage SHA-256 e gestão documental. |
 | **Apoio · Conservação, Relatórios & Ações Judiciais** (`/admin/risco`, `/admin/relatorios`, `/admin/processos`) | Gestão e CSV completo/aberto | Triagem Ouvidoria e indicadores | Produção própria | Apoio CNJ | Consulta institucional | Apoio interno para priorização de conservação, exportações CSV e registros judiciais. |
 | **Administração · Usuários, Config e Auditoria** (`/admin/usuarios`, `/admin/configuracoes`, `/admin/auditoria`) | **Exclusivo `ADMIN`** | Auditoria (leitura) | Bloqueado (`403`) | Bloqueado (`403`) | Bloqueado (`403`) | Governança RBAC, parâmetros do sistema e registro *Append-Only*. |
@@ -225,39 +226,68 @@ Para manter o código legível para humanos e LLMs e evitar regressões, o repos
 
 ---
 
-## 9. Guia Passo a Passo de Execução Full-Stack
+## 9. Guia Passo a Passo de Execução Local (Full-Stack)
 
 ### Pré-requisitos
-- **Java JDK 17 LTS** (wrapper `./mvnw` incluído em `backend/`)
+- **Java JDK 17 LTS** (`java -version` deve apontar para a versão 17; wrapper `./mvnw` / `.\mvnw.cmd` incluído em `backend/`)
 - **Node.js 20+ LTS** e **npm 10+**
-- **Docker** (opcional para subir PostgreSQL 14 + PostGIS 3.3 em runtime; os testes `./mvnw test` rodam autonomamente em H2 Spatial)
+- **Docker** com **Docker Compose** (para subir PostgreSQL 14 + PostGIS 3.3 em runtime; os testes `./mvnw test` rodam autonomamente em H2 Spatial)
 
-### 1. Banco de Dados PostgreSQL + PostGIS (Docker)
+### 1. Subir o Banco de Dados PostgreSQL + PostGIS (Docker)
+
+O serviço `postgres-spatial` definido em [`backend/docker-compose.yaml`](backend/docker-compose.yaml) sobe a imagem `postgis/postgis:14-3.3-alpine` na porta `5432`, com banco `sipma_db`, usuário `postgres` e senha `postgrespassword`.
+
 ```bash
 cd backend
 docker compose up -d postgres-spatial
+docker compose ps
 ```
-*Por padrão sobe na porta `5432` com Flyway habilitado no perfil padrão (`ddl-auto: validate`). Para desenvolvimento em banco local com outra porta/perfil, sobrescreva `SPRING_PROFILES_ACTIVE=dev` e `DB_URL=jdbc:postgresql://localhost:<porta>/sipma_db`.*
 
-### 2. Executar Backend (Spring Boot)
+Aguarde o status `healthy` antes de iniciar o backend. Caso queira customizar credenciais ou porta, copie [`backend/.env.example`](backend/.env.example) para `backend/.env` e exporte as variáveis (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`).
+
+### 2. Executar o Backend (Spring Boot — Porta `8080`)
+
+> [!IMPORTANT]
+> Para rodar localmente com **usuários prontos para login e acervo inicial no mapa**, ative o perfil `dev` (`SPRING_PROFILES_ACTIVE=dev`). Ele executa [`DevAdminInitializer`](backend/src/main/java/br/com/SisTomPatrimonio/SisTomPatrimonio/config/DevAdminInitializer.java) e [`DevPatrimonyDataInitializer`](backend/src/main/java/br/com/SisTomPatrimonio/SisTomPatrimonio/config/DevPatrimonyDataInitializer.java), criando os 5 perfis RBAC e bens culturais de demonstração com coordenadas PostGIS. Sem o perfil `dev`, o Flyway cria apenas as tabelas vazias.
+
+**Linux / macOS (Bash):**
 ```bash
 cd backend
 
-# Rodar a suíte completa (H2 Spatial + MockMvc + Segurança)
+# Opcional: rodar a suíte de testes automatizados (H2 Spatial + MockMvc + Segurança)
 ./mvnw test
 
-# Iniciar API REST na porta 8080
-./mvnw spring-boot:run
+# Iniciar API REST na porta 8080 com massa inicial e usuários de homologação
+SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
 ```
 
-### 3. Executar Frontend (React + Vite + PWA)
+**Windows (PowerShell):**
+```powershell
+cd backend
+
+# Opcional: rodar a suíte de testes automatizados
+.\mvnw.cmd test
+
+# Iniciar API REST na porta 8080 com massa inicial e usuários de homologação
+$env:SPRING_PROFILES_ACTIVE="dev"
+.\mvnw.cmd spring-boot:run
+```
+
+Validação rápida da API:
+- Healthcheck: `http://localhost:8080/actuator/health` (esperado: `{"status":"UP"}`)
+- Endpoint público do mapa: `http://localhost:8080/api/v1/public/mapa-bens`
+
+### 3. Executar o Frontend (React + Vite — Porta `5173`)
+
+Em um segundo terminal, a partir da raiz do repositório:
+
 ```bash
 cd frontend
 
 # Instalar dependências
 npm install
 
-# Lint, testes unitários e build de produção
+# Opcional: checagens de qualidade e build
 npm run lint
 npm test
 npm run build
@@ -266,21 +296,146 @@ npm run build
 npm run dev
 ```
 
-### 4. Verificação Completa do Monorepo e Hooks Locais
+O frontend aponta por padrão para `http://localhost:8080/api` (`VITE_API_URL` em [`frontend/src/services/api.ts`](frontend/src/services/api.ts)) e [`frontend/vite.config.ts`](frontend/vite.config.ts) também faz proxy de `/api` para `http://localhost:8080`. Para sobrescrever em desenvolvimento, crie `frontend/.env`:
+
+```env
+VITE_API_URL=http://localhost:8080/api
+# Em dev é true por padrão; defina false para testar erros reais com a API desligada
+VITE_ENABLE_MOCK_FALLBACK=false
+```
+
+### 4. URLs e Credenciais de Homologação (Perfil `dev`)
+
+Após subir banco, backend (`dev`) e frontend:
+- **Portal Público do Cidadão:** `http://localhost:5173/`
+- **Acervo e Ficha 360º:** `http://localhost:5173/acervo`
+- **Ouvidoria Cidadã:** `http://localhost:5173/reportar-inconsistencia`
+- **Login Administrativo:** `http://localhost:5173/admin/login`
+
+| Perfil | E-mail | Senha | Escopo Principal |
+| :--- | :--- | :--- | :--- |
+| **`ADMIN`** | `admin@local.test` | `Admin@12345` | Gestão completa, usuários, configurações, auditoria e publicações |
+| **`TECNICO`** | `tecnico@local.test` | `Tecnico@12345` | Cadastro (Wizard), proteções, salvaguarda, vistorias, GIS e auditoria |
+| **`JURIDICO`** | `juridico@local.test` | `Juridico@12345` | Processos judiciais (CNJ), movimentações, sigilo e documentos |
+| **`CONSULTOR`** | `consultor@local.test` | `Consultor@12345` | Vistorias em campo (incluindo fila offline PWA) e leitura de bens |
+| **`LEITOR`** | `leitor@local.test` | `Leitor@12345` | Consulta interna ao painel, acervo, risco, GIS e relatórios |
+
+### 5. Verificação Completa do Monorepo e Hooks Locais (Bash / Git Bash)
 ```bash
 # Instalar hook pre-commit (opcional, recomendado)
 ./scripts/install-hooks.sh
 
-# Verificação rápida após edições
+# Verificação rápida após edições (450L, contexto dinâmico, oxlint, tsc, test-compile)
 ./scripts/verify.sh fast
 
-# Verificação completa (antes de PR/commit final)
+# Verificação completa (inclui vitest, vite build e ./mvnw test)
 ./scripts/verify.sh full
 ```
 
 ---
 
-## 10. Índice Vivo da Documentação Técnica e ADRs (Auto-Gerado)
+## 10. Implantação em Produção (Deploy)
+
+Em produção, **não** ative o perfil `dev`: o perfil padrão em [`application.yml`](backend/src/main/resources/application.yml) habilita **Flyway** (`V1`, `V2`, `V3`) com `ddl-auto: validate` e impede a criação de usuários de demonstração.
+
+### 1. Provisionamento do PostgreSQL + PostGIS
+- Utilize **PostgreSQL 14+** com a extensão **PostGIS 3.3+** disponível (ex.: imagem `postgis/postgis:14-3.3-alpine` ou instância gerenciada com PostGIS).
+- Crie o banco (`sipma_db`) e garanta que o usuário da aplicação tenha permissão para executar `V1` (que cria `uuid-ossp` e `postgis`), ou habilite as extensões previamente como superusuário:
+  ```sql
+  CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+  CREATE EXTENSION IF NOT EXISTS postgis;
+  ```
+
+### 2. Variáveis de Ambiente do Backend
+Defina estas variáveis no ambiente do servidor/container (referência em [`backend/.env.example`](backend/.env.example) e [`application.yml`](backend/src/main/resources/application.yml)):
+
+| Variável / Propriedade | Obrigatória | Exemplo em Produção | Observação |
+| :--- | :---: | :--- | :--- |
+| `DB_URL` | Sim | `jdbc:postgresql://db-host:5432/sipma_db` | String JDBC PostgreSQL + PostGIS |
+| `DB_USERNAME` | Sim | `sipma_app` | Usuário do banco |
+| `DB_PASSWORD` | Sim | *(segredo forte)* | Senha do banco |
+| `JWT_SECRET` | Sim | *(chave aleatória >= 32 chars)* | [`JwtService`](backend/src/main/java/br/com/SisTomPatrimonio/SisTomPatrimonio/services/JwtService.java) rejeita segredos menores que 32 caracteres |
+| `CORS_ALLOWED_ORIGINS` | Sim | `https://sipma.seudominio.gov.br` | Origens permitidas separadas por vírgula |
+| `COOKIE_SECURE` | Sim | `true` | Obrigatório `true` em HTTPS para o cookie `HttpOnly` de refresh |
+| `SIPMA_STORAGE_TYPE` (`sipma.storage.type`) | Não | `local` (padrão) | Use `local` com volume persistente em `sipma.storage.local-dir` (padrão `./storage/uploads`) |
+| `SECURITY_CLAMAV_ENABLED` (`security.clamav.enabled`) | Não | `false` (padrão) | Defina `true` + `security.clamav.host`/`port` se houver daemon ClamAV |
+
+### 3. Build e Execução do Backend (JAR)
+```bash
+cd backend
+./mvnw clean package -DskipTests
+java -jar target/SisTomPatrimonio-0.0.1-SNAPSHOT.jar
+```
+Na primeira inicialização, o Flyway aplicará automaticamente os scripts de [`backend/src/main/resources/db/migration/`](backend/src/main/resources/db/migration/) e o Spring Boot validará todas as entidades JPA.
+
+### 4. Cadastro do Primeiro Usuário `ADMIN` em Produção
+Como `POST /api/usuarios` exige autenticação `ADMIN` e o perfil padrão não cria usuários iniciais, cadastre o primeiro administrador diretamente no PostgreSQL após o Flyway criar as tabelas (usando hash BCrypt via `pgcrypto`):
+
+```sql
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+INSERT INTO usuario (id, nome, email, senha, perfil, ativo, dois_fatores)
+VALUES (
+    uuid_generate_v4(),
+    'Administrador SECMA',
+    'admin@seudominio.gov.br',
+    crypt('TroquePorSenhaForte@2026', gen_salt('bf', 10)),
+    'ADMIN',
+    TRUE,
+    FALSE
+);
+```
+Após autenticar em `/admin/login` com essa conta, os demais usuários (`TECNICO`, `JURIDICO`, `CONSULTOR`, `LEITOR`) podem ser gerenciados diretamente pela tela `/admin/usuarios`.
+
+### 5. Build do Frontend e Proxy Reverso (Nginx)
+O cookie de refresh utiliza `HttpOnly`, `SameSite=Strict` e `Path=/api/usuarios`. Para evitar bloqueios de cookie entre domínios e simplificar o CORS, recomenda-se servir o frontend estático e encaminhar `/api` sob o **mesmo domínio HTTPS**:
+
+```bash
+cd frontend
+npm ci
+VITE_API_URL=/api VITE_ENABLE_MOCK_FALLBACK=false npm run build
+```
+
+Publique o conteúdo gerado em `frontend/dist/` em um servidor web (ex.: Nginx) com fallback para rotas SPA e proxy para o backend na porta `8080`:
+
+```nginx
+server {
+    listen 80;
+    server_name sipma.seudominio.gov.br;
+
+    root /var/www/sipma/dist;
+    index index.html;
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /actuator/health {
+        proxy_pass http://127.0.0.1:8080;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+```
+
+### 6. Verificação Pós-Implantação e Solução de Problemas
+- **Saúde da API:** `curl -f https://sipma.seudominio.gov.br/actuator/health` -> `{"status":"UP"}`
+- **Portal público:** abra `/` e confira o carregamento de `/api/v1/public/mapa-bens` (HTTP `200`)
+- **Login administrativo:** acesse `/admin/login` e autentique com o usuário `ADMIN`
+- **Erros comuns:**
+  - *Login retorna "Usuário não encontrado ou inativo" em ambiente local:* o backend foi iniciado sem `SPRING_PROFILES_ACTIVE=dev`.
+  - *Erro na inicialização do `JwtService`:* `JWT_SECRET` possui menos de 32 caracteres.
+  - *Falha no refresh de sessão em HTTPS / localhost:* confira se `COOKIE_SECURE=true` (apenas HTTPS) ou `false` (HTTP local) e se `CORS_ALLOWED_ORIGINS` inclui exatamente a URL acessada pelo navegador.
+
+---
+
+## 11. Índice Vivo da Documentação Técnica e ADRs (Auto-Gerado)
 
 <!-- SIPMA:DOCS_INDEX:START -->
 <!-- GERADO AUTOMATICAMENTE por scripts/generate-context.mjs. NAO EDITE A MAO. -->
